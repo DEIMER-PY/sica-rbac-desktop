@@ -35,6 +35,7 @@ public final class ScreenshotTour {
         started.await();
 
         AppContext ctx = new AppContext(DataSourceProvider.get());
+        ctx.eventPoller().start();   // igual que SicaApp: escucha eventos de otros equipos
         Stage[] stage = new Stage[1];
         Navigator[] nav = new Navigator[1];
         runFx(() -> {
@@ -56,6 +57,11 @@ public final class ScreenshotTour {
 
         int i = 2;
         for (String v : vistas) {
+            if (v.startsWith("ESPERAR:")) {   // deja correr el poller para ver eventos de otros equipos
+                Thread.sleep(Long.parseLong(v.substring(8)) * 1000);
+                snap(stage[0], out.resolve(String.format("%02d-tras-espera.png", i++)));
+                continue;
+            }
             View view = View.valueOf(v);
             runFx(() -> nav[0].go(view));
             Thread.sleep(2500);
