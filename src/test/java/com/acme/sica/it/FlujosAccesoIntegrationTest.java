@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Pruebas de extremo a extremo de los 4 flujos del enunciado contra un MySQL real (Testcontainers). */
 @Tag("integration")
-class FlujosAccesoIT {
+class FlujosAccesoIntegrationTest {
 
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0")
             .withCopyFileToContainer(MountableFile.forHostPath("db/schema.sql"), "/docker-entrypoint-initdb.d/01-schema.sql")
@@ -186,6 +186,45 @@ class FlujosAccesoIT {
             assertThrows(SQLException.class, () -> c.createStatement().executeUpdate("UPDATE bitacora_auditoria SET detalles = 'x'"));
             assertThrows(SQLException.class, () -> c.createStatement().executeUpdate("DELETE FROM bitacora_auditoria"));
         }
+    }
+
+    @Test
+    void sondeoPublicaEventosDeOtrasInstanciasEnTiempoReal() throws Exception {
+        var recibidos = new java.util.concurrent.CopyOnWriteArrayList<String>();
+        var poller = new com.acme.sica.events.RemoteEventPoller(ctx.auditoriaRepository(),
+                com.acme.sica.events.EventBus.get(), 100);
+        try (var sub = com.acme.sica.events.EventBus.get().subscribe(e -> recibidos.add(e.accion()), AuditActions.VISITAS)) {
+            poller.start();
+            Thread.sleep(300);   // primer ciclo: fija el último id
+            login("guarda@acme.com", "Guarda2026*");
+            Persona nuevo = ctx.personaService().crear(Persona.builder().nombre("Invitado Tiempo Real")
+                    .documento("7070707070").tipo(TipoPersona.INVITADO).build());
+            ctx.accesoService().registrarIngreso(new SolicitudIngreso(nuevo.id(), false, 2, null, "Prueba"));
+            long limite = System.currentTimeMillis() + 3000;
+            while (!recibidos.contains(AuditActions.SOLICITUD_INGRESO) && System.currentTimeMillis() < limite) {
+                Thread.sleep(50);
+            }
+        } finally {
+            poller.close();
+        }
+        assertTrue(recibidos.contains(AuditActions.SOLICITUD_INGRESO));
+    }
+
+    @Test
+    void supervisorRegistraIncidenteYGeneraReportes() throws Exception {
+        login("supervisor@acme.com", "Super2026*");
+        var incidente = ctx.incidenteService().registrar(3, "Persona olvidó devolver la tarjeta de visitante.");
+        assertTrue(incidente.id() > 0);
+        assertEquals(AuditActions.REGISTRO_INCIDENTE, accionesRecientes(1).get(0));
+
+        var resumen = ctx.reporteService().resumen(LocalDateTime.now().minusDays(7), LocalDateTime.now().plusDays(1));
+        assertTrue(resumen.totalVisitas() > 0);
+
+        var tabla = ctx.reporteService().reporteEvacuacion();
+        var pdf = java.nio.file.Files.createTempFile("evacuacion", ".pdf");
+        ctx.reporteService().exportar(tabla, new com.acme.sica.report.PdfReportExporter(), pdf);
+        assertTrue(java.nio.file.Files.size(pdf) > 500);
+        assertEquals(AuditActions.EXPORTACION_REPORTE, accionesRecientes(1).get(0));
     }
 
     @Test
