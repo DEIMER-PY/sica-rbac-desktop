@@ -9,7 +9,10 @@ import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.scene.Scene;
+import javafx.scene.text.Font;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Objects;
 import java.util.prefs.Preferences;
 
@@ -28,7 +31,20 @@ public final class Theme {
     private Theme() {
     }
 
+    /** Tipografías incluidas (SIL OFL): Atkinson Hyperlegible para lectura y Overpass, de señalética vial, para títulos. */
+    private static final String[] FUENTES = {"AtkinsonHyperlegible-Regular", "AtkinsonHyperlegible-Bold",
+            "Overpass-SemiBold", "Overpass-Bold", "Overpass-ExtraBold"};
+
     public static void applyInitial() {
+        for (String f : FUENTES) {
+            try (InputStream in = Theme.class.getResourceAsStream("/fonts/" + f + ".ttf")) {
+                if (in != null) {
+                    Font.loadFont(in, 14);
+                }
+            } catch (IOException ignored) {
+                // sin la fuente se usa la del sistema: la UI sigue siendo funcional
+            }
+        }
         applyBase();
     }
 
