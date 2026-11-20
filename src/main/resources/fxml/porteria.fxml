@@ -19,6 +19,8 @@
             <graphic><FontIcon iconLiteral="mdmz-search" iconSize="20"/></graphic>
           </Button>
         </HBox>
+        <Label styleClass="muted" wrapText="true"
+               text="SICA reconoce el caso al buscar: invitado esperado, invitado sin anunciar, trabajador sin carnet o salida que quedó pendiente."/>
       </VBox>
 
       <!-- Ficha de la persona -->

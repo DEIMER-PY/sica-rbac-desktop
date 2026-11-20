@@ -97,7 +97,7 @@ public class ShellController {
                 .collect(Collectors.groupingBy(View::seccion, LinkedHashMap::new, Collectors.toList()));
         int[] atajo = {1};
         porSeccion.forEach((seccion, vistas) -> {
-            Label l = new Label(seccion.toUpperCase());
+            Label l = new Label(seccion);
             l.getStyleClass().add("section-label");
             navBox.getChildren().add(l);
             vistas.forEach(v -> {

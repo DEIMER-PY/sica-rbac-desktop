@@ -345,13 +345,14 @@ public class PorteriaController implements Disposable {
             Label info = new Label((v.empresaDestinoNombre() == null ? "" : v.empresaDestinoNombre() + " · ") + cuando);
             info.getStyleClass().add("muted");
             VBox textos = new VBox(2, nombre, info, Ui.badge(v.estado()));
-            Region sp = new Region();
-            HBox.setHgrow(sp, Priority.ALWAYS);
-            HBox fila = new HBox(10, Ui.avatar(v.personaFoto(), v.personaNombre(), 40), textos, sp);
+            textos.setMinWidth(0);   // el texto cede espacio; los botones nunca se recortan
+            HBox.setHgrow(textos, Priority.ALWAYS);
+            HBox fila = new HBox(10, Ui.avatar(v.personaFoto(), v.personaNombre(), 40), textos);
             fila.setAlignment(Pos.CENTER_LEFT);
             if (v.estado() == EstadoVisita.APROBADO) {
                 Button b = new Button("Permitir ingreso");
                 b.getStyleClass().addAll("success", "small");
+                b.setMinWidth(Region.USE_PREF_SIZE);
                 b.setAccessibleText("Permitir ingreso de " + v.personaNombre());
                 b.setOnAction(e -> confirmarIngreso(v));
                 fila.getChildren().add(b);
@@ -377,14 +378,16 @@ public class PorteriaController implements Disposable {
             nombre.getStyleClass().add("text-bold");
             Label info = new Label(v.empresaDestinoNombre() + " · desde " + Fx.fecha(v.fechaEntrada()));
             info.getStyleClass().add("muted");
-            Region sp = new Region();
-            HBox.setHgrow(sp, Priority.ALWAYS);
-            Button salida = new Button("Salida");
+            Button salida = new Button("Registrar salida");
             salida.getStyleClass().addAll("button-outlined", "small");
+            salida.setMinWidth(Region.USE_PREF_SIZE);
             salida.setAccessibleText("Registrar salida de " + v.personaNombre());
             salida.setDisable(!ctx.session().puede(Permiso.REGISTRAR_SALIDA));
             salida.setOnAction(e -> registrarSalida(v));
-            HBox fila = new HBox(10, Ui.avatar(v.personaFoto(), v.personaNombre(), 34), new VBox(2, nombre, info), sp, salida);
+            VBox textos = new VBox(2, nombre, info);
+            textos.setMinWidth(0);
+            HBox.setHgrow(textos, Priority.ALWAYS);
+            HBox fila = new HBox(10, Ui.avatar(v.personaFoto(), v.personaNombre(), 34), textos, salida);
             fila.setAlignment(Pos.CENTER_LEFT);
             setGraphic(fila);
         }

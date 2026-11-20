@@ -17,7 +17,7 @@
     <HBox spacing="18">
       <VBox fx:id="chartCard" styleClass="card" HBox.hgrow="ALWAYS" minHeight="340">
         <Label text="Ingresos por hora (últimos 7 días)" styleClass="card-title"/>
-        <BarChart fx:id="horaChart" legendVisible="false" animated="true" VBox.vgrow="ALWAYS">
+        <BarChart fx:id="horaChart" legendVisible="false" animated="false" VBox.vgrow="ALWAYS">
           <xAxis><CategoryAxis label="Hora"/></xAxis>
           <yAxis><NumberAxis label="Ingresos" minorTickVisible="false"/></yAxis>
         </BarChart>
