@@ -359,6 +359,25 @@ Luego apunta la app a ese puerto, con la variable de entorno
 ./mvnw javafx:run             # Windows: .\mvnw.cmd javafx:run
 ```
 
+### Instaladores nativos (sin Java instalado)
+Cada versión publicada (`v1.0.0`…) trae en **Releases** un instalador por sistema, generado por GitHub Actions
+(`.github/workflows/release.yml`):
+
+| Sistema | Archivo | Instalación |
+|---|---|---|
+| Windows | `SICA-1.0.0.msi` | Asistente con acceso directo en el escritorio y en el menú Inicio |
+| macOS | `SICA-1.0.0.dmg` | Arrastrar SICA a Aplicaciones |
+| Linux (Debian/Ubuntu) | `sica_1.0.0_amd64.deb` | `sudo apt install ./sica_1.0.0_amd64.deb` |
+
+Los instaladores llevan su propio runtime de Java reducido con `jlink` (unos 80 MB) a los módulos que la app usa.
+La base de datos sigue siendo la de los pasos anteriores; su dirección se cambia con la variable `SICA_DB_URL`.
+
+Para generar el instalador del sistema actual en local:
+```bash
+bash scripts/empaquetar.sh            # .msi (Windows, requiere WiX 3), .dmg (macOS) o .deb (Linux)
+bash scripts/empaquetar.sh app-image  # carpeta ejecutable, sin instalador ni WiX
+```
+
 ## 11. Credenciales de prueba por rol
 
 La pantalla de inicio de sesión tiene accesos rápidos a estas cuentas.
