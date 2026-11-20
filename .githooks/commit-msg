@@ -1,0 +1,16 @@
+#!/bin/sh
+# Valida que el mensaje de commit siga Conventional Commits 1.0.0
+# Activar con: git config core.hooksPath .githooks
+first_line=$(head -n1 "$1")
+pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._-]+\))?!?: .{1,100}$'
+merge_pattern='^Merge (branch|tag|remote-tracking branch) '
+
+if echo "$first_line" | grep -Eq "$pattern" || echo "$first_line" | grep -Eq "$merge_pattern"; then
+  exit 0
+fi
+
+echo "ERROR: el mensaje no cumple Conventional Commits." >&2
+echo "  Formato: <tipo>(<alcance opcional>): <descripción>" >&2
+echo "  Tipos:   feat fix docs style refactor perf test build ci chore revert" >&2
+echo "  Ejemplo: feat(acceso): registrar check-in de invitado pre-registrado" >&2
+exit 1
