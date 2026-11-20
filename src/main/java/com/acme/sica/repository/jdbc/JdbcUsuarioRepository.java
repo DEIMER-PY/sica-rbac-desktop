@@ -11,10 +11,11 @@ public class JdbcUsuarioRepository extends AbstractJdbcRepository implements Usu
 
     private static final String SELECT = """
             SELECT u.id, u.nombre, u.email, u.password, u.rol_id, r.nombre_rol, u.esta_activo,
-                   u.empresa_id, e.nombre AS empresa_nombre
+                   fe.empresa_id, e.nombre AS empresa_nombre
             FROM usuarios u
-            LEFT JOIN roles r ON r.id = u.rol_id
-            LEFT JOIN empresas e ON e.id = u.empresa_id
+            JOIN roles r ON r.id = u.rol_id
+            LEFT JOIN funcionarios_empresa fe ON fe.usuario_id = u.id
+            LEFT JOIN empresas e ON e.id = fe.empresa_id
             """;
 
     private static final RowMapper<Usuario> MAPPER = rs -> new Usuario(
@@ -49,21 +50,38 @@ public class JdbcUsuarioRepository extends AbstractJdbcRepository implements Usu
 
     @Override
     public List<Usuario> findFuncionariosByEmpresa(int empresaId) {
-        return query(SELECT + " WHERE u.empresa_id = ? AND u.esta_activo = TRUE AND r.nombre_rol = ?",
+        return query(SELECT + " WHERE fe.empresa_id = ? AND u.esta_activo = TRUE AND r.nombre_rol = ?",
                 MAPPER, empresaId, Rol.FUNCIONARIO);
     }
 
     @Override
     public Usuario insert(Usuario u) {
-        long id = insert("INSERT INTO usuarios (nombre, email, password, rol_id, esta_activo, empresa_id) VALUES (?,?,?,?,?,?)",
-                u.nombre(), u.email(), u.passwordHash(), u.rolId(), u.activo(), u.empresaId());
-        return u.conId((int) id);
+        // usuario + su especialización en una sola transacción (se une a la del servicio si ya existe)
+        return tx.inTransaction(() -> {
+            long id = insert("INSERT INTO usuarios (nombre, email, password, rol_id, esta_activo) VALUES (?,?,?,?,?)",
+                    u.nombre(), u.email(), u.passwordHash(), u.rolId(), u.activo());
+            guardarEmpresa((int) id, u.empresaId());
+            return u.conId((int) id);
+        });
     }
 
     @Override
     public void update(Usuario u) {
-        update("UPDATE usuarios SET nombre = ?, email = ?, rol_id = ?, esta_activo = ?, empresa_id = ? WHERE id = ?",
-                u.nombre(), u.email(), u.rolId(), u.activo(), u.empresaId(), u.id());
+        tx.inTransaction(() -> {
+            update("UPDATE usuarios SET nombre = ?, email = ?, rol_id = ?, esta_activo = ? WHERE id = ?",
+                    u.nombre(), u.email(), u.rolId(), u.activo(), u.id());
+            guardarEmpresa(u.id(), u.empresaId());
+            return null;
+        });
+    }
+
+    /** Reemplaza la fila de la especialización: sin empresa, el usuario deja de ser funcionario de alguna. */
+    private void guardarEmpresa(int usuarioId, Integer empresaId) {
+        update("DELETE FROM funcionarios_empresa WHERE usuario_id = ?", usuarioId);
+        if (empresaId != null) {
+            // la llave es la del usuario (no autogenerada): se usa update en lugar de insert
+            update("INSERT INTO funcionarios_empresa (usuario_id, empresa_id) VALUES (?, ?)", usuarioId, empresaId);
+        }
     }
 
     @Override

@@ -13,13 +13,14 @@ import java.util.Optional;
 public class JdbcVisitaRepository extends AbstractJdbcRepository implements VisitaRepository {
 
     private static final String SELECT = """
-            SELECT v.id, v.persona_id, p.nombre AS persona_nombre, p.documento_identidad, p.url_foto, p.tipo_persona,
+            SELECT v.id, v.persona_id, p.nombre AS persona_nombre, p.documento_identidad, p.url_foto, tp.nombre_tipo AS tipo_persona,
                    v.fecha_entrada, v.fecha_salida, v.estado_visita_id, v.vehiculo_placa,
                    v.visita_aprobada_por, ua.nombre AS aprobada_por_nombre,
                    v.empresa_destino_id, e.nombre AS empresa_nombre,
                    v.fecha_programada, v.motivo, v.codigo_pase, v.creado_por, v.creado_en
             FROM visitas v
             JOIN personas p ON p.id = v.persona_id
+            JOIN tipos_persona tp ON tp.id = p.tipo_persona_id
             LEFT JOIN usuarios ua ON ua.id = v.visita_aprobada_por
             LEFT JOIN empresas e ON e.id = v.empresa_destino_id
             """;

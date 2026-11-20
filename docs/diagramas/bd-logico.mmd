@@ -1,0 +1,102 @@
+---
+title: SICA - Modelo logico (DER, 13 tablas en 4FN)
+---
+erDiagram
+    roles ||--o{ usuarios : "tiene"
+    roles ||--o{ rol_permisos : "concede"
+    permisos ||--o{ rol_permisos : "otorgado en"
+    usuarios ||--o| funcionarios_empresa : "es"
+    empresas ||--o{ funcionarios_empresa : "emplea"
+    tipos_persona ||--o{ personas : "clasifica"
+    persona_estados_acceso ||--o{ personas : "restringe"
+    empresas |o--o{ personas : "vincula"
+    personas ||--o{ visitas : "realiza"
+    visita_estados ||--o{ visitas : "describe"
+    empresas |o--o{ visitas : "recibe"
+    usuarios |o--o{ visitas : "aprueba / registra"
+    visitas |o--o{ incidentes : "origina"
+    usuarios ||--o{ incidentes : "reporta"
+    usuarios |o--o{ bitacora_auditoria : "ejecuta"
+
+    roles {
+        int id PK
+        varchar nombre_rol UK
+    }
+    permisos {
+        int id PK
+        varchar nombre_permiso UK
+        text descripcion
+    }
+    rol_permisos {
+        int rol_id PK, FK
+        int permiso_id PK, FK
+    }
+    usuarios {
+        int id PK
+        varchar nombre
+        varchar email UK
+        varchar password "hash BCrypt"
+        int rol_id FK
+        boolean esta_activo
+    }
+    funcionarios_empresa {
+        int usuario_id PK, FK
+        int empresa_id FK
+    }
+    empresas {
+        int id PK
+        varchar nombre
+        varchar contacto_principal
+    }
+    tipos_persona {
+        int id PK
+        varchar nombre_tipo UK
+    }
+    persona_estados_acceso {
+        int id PK
+        varchar nombre_estado UK
+    }
+    personas {
+        int id PK
+        varchar nombre
+        varchar documento_identidad UK
+        int empresa_id FK
+        int tipo_persona_id FK
+        int estado_acceso_id FK
+        varchar url_foto
+    }
+    visita_estados {
+        int id PK
+        varchar nombre_estado UK
+    }
+    visitas {
+        int id PK
+        int persona_id FK
+        datetime fecha_entrada
+        datetime fecha_salida
+        int estado_visita_id FK
+        varchar vehiculo_placa
+        int visita_aprobada_por FK
+        int empresa_destino_id FK
+        datetime fecha_programada
+        varchar motivo
+        varchar codigo_pase UK
+        int creado_por FK
+        timestamp creado_en
+    }
+    incidentes {
+        int id PK
+        int visita_id FK
+        int reportado_por_id FK
+        datetime fecha
+        text descripcion
+    }
+    bitacora_auditoria {
+        bigint id PK
+        int usuario_id FK
+        timestamp fecha_hora
+        varchar accion_realizada
+        varchar tabla_afectada
+        int registro_id_afectado
+        text detalles "JSON"
+    }

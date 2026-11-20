@@ -3,13 +3,20 @@ package com.acme.sica.model;
 import java.util.Arrays;
 
 public enum TipoPersona implements DbValue {
-    TRABAJADOR("Trabajador"),
-    INVITADO("Invitado");
+    TRABAJADOR(1, "Trabajador"),
+    INVITADO(2, "Invitado");
 
+    /** Id en el catálogo {@code tipos_persona} (coincide con data.sql). */
+    private final int id;
     private final String etiqueta;
 
-    TipoPersona(String etiqueta) {
+    TipoPersona(int id, String etiqueta) {
+        this.id = id;
         this.etiqueta = etiqueta;
+    }
+
+    public int id() {
+        return id;
     }
 
     public static TipoPersona from(String valor) {
@@ -21,7 +28,7 @@ public enum TipoPersona implements DbValue {
 
     @Override
     public Object dbValue() {
-        return etiqueta;
+        return id;
     }
 
     @Override

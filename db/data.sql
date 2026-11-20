@@ -75,6 +75,11 @@ INSERT INTO persona_estados_acceso (id, nombre_estado) VALUES
     (1, 'Activo'),
     (2, 'Con Prohibicion de Ingreso');
 
+-- [NORM] Catálogo de tipos de persona (antes ENUM)
+INSERT INTO tipos_persona (id, nombre_tipo) VALUES
+    (1, 'Trabajador'),
+    (2, 'Invitado');
+
 INSERT INTO visita_estados (id, nombre_estado) VALUES
     (1, 'Pendiente de Aprobacion'),
     (2, 'Pendiente de Aprobacion por Olvido'),
@@ -94,25 +99,30 @@ INSERT INTO empresas (id, nombre, contacto_principal) VALUES
     (5, 'Quantum Legal', 'Paula Méndez');
 
 -- ---------- Usuarios (password = BCrypt) ----------
-INSERT INTO usuarios (id, nombre, email, password, rol_id, esta_activo, empresa_id) VALUES
-    (1, 'Administrador SICA',  'admin@acme.com',        '$2a$10$wPhzSRrGBC.Yrwn0CP.65.NnNw9Ssq8zRZJq5/RS08n2nnkzbFycu', 1, TRUE, NULL),
-    (2, 'Sofía Supervisora',   'supervisor@acme.com',   '$2a$10$qA.YiSPi.s5r6xddsQ7kD.iOkWOnXR0FCDRpPxfC.iAc/RwENXnJu', 2, TRUE, NULL),
-    (3, 'Gabriel Guarda',      'guarda@acme.com',       '$2a$10$t/9Y00m0zRffS7Tmm3TD.u6jysR/wmiX6jgMyjjw7oNbSafaZw.pG', 3, TRUE, NULL),
-    (4, 'Laura Gómez',         'funcionario@acme.com',  '$2a$10$4RFdoVmSwnScvpj9WH44g.db39QyE/45jrwcGzoPwCrBfrPIC7YD.', 4, TRUE, 1),
-    (5, 'Carlos Pérez',        'funcionaria2@acme.com', '$2a$10$4RFdoVmSwnScvpj9WH44g.db39QyE/45jrwcGzoPwCrBfrPIC7YD.', 4, TRUE, 2),
-    (6, 'Usuario Inactivo',    'inactivo@acme.com',     '$2a$10$t/9Y00m0zRffS7Tmm3TD.u6jysR/wmiX6jgMyjjw7oNbSafaZw.pG', 3, FALSE, NULL),
-    (7, 'Kiosco Móvil',        'kiosco@acme.com',       '$2a$10$sqEp4ADYR1GZjG74AFQb0OsgMW/q6SktZdYMgHOy.7u6rgUJkTk5C', 5, TRUE, NULL);
+INSERT INTO usuarios (id, nombre, email, password, rol_id, esta_activo) VALUES
+    (1, 'Administrador SICA',  'admin@acme.com',        '$2a$10$wPhzSRrGBC.Yrwn0CP.65.NnNw9Ssq8zRZJq5/RS08n2nnkzbFycu', 1, TRUE),
+    (2, 'Sofía Supervisora',   'supervisor@acme.com',   '$2a$10$qA.YiSPi.s5r6xddsQ7kD.iOkWOnXR0FCDRpPxfC.iAc/RwENXnJu', 2, TRUE),
+    (3, 'Gabriel Guarda',      'guarda@acme.com',       '$2a$10$t/9Y00m0zRffS7Tmm3TD.u6jysR/wmiX6jgMyjjw7oNbSafaZw.pG', 3, TRUE),
+    (4, 'Laura Gómez',         'funcionario@acme.com',  '$2a$10$4RFdoVmSwnScvpj9WH44g.db39QyE/45jrwcGzoPwCrBfrPIC7YD.', 4, TRUE),
+    (5, 'Carlos Pérez',        'funcionaria2@acme.com', '$2a$10$4RFdoVmSwnScvpj9WH44g.db39QyE/45jrwcGzoPwCrBfrPIC7YD.', 4, TRUE),
+    (6, 'Usuario Inactivo',    'inactivo@acme.com',     '$2a$10$t/9Y00m0zRffS7Tmm3TD.u6jysR/wmiX6jgMyjjw7oNbSafaZw.pG', 3, FALSE),
+    (7, 'Kiosco Móvil',        'kiosco@acme.com',       '$2a$10$sqEp4ADYR1GZjG74AFQb0OsgMW/q6SktZdYMgHOy.7u6rgUJkTk5C', 5, TRUE);
+
+-- [NORM] Especialización: empresa de cada Funcionario de Empresa
+INSERT INTO funcionarios_empresa (usuario_id, empresa_id) VALUES
+    (4, 1),
+    (5, 2);
 
 -- ---------- Personas ----------
-INSERT INTO personas (id, nombre, documento_identidad, empresa_id, tipo_persona, estado_acceso_id, url_foto) VALUES
-    (1, 'Ana Martínez',     '1001001001', 1, 'Trabajador', 1, 'https://randomuser.me/api/portraits/women/44.jpg'),
-    (2, 'Jorge Ramírez',    '1001001002', 1, 'Trabajador', 1, 'https://randomuser.me/api/portraits/men/32.jpg'),
-    (3, 'Valentina Ruiz',   '1001001003', 2, 'Trabajador', 1, 'https://randomuser.me/api/portraits/women/68.jpg'),
-    (4, 'Pedro Castillo',   '1001001004', 3, 'Trabajador', 1, 'https://randomuser.me/api/portraits/men/75.jpg'),
-    (5, 'Camila Herrera',   '2002002001', 1, 'Invitado',   1, 'https://randomuser.me/api/portraits/women/12.jpg'),
-    (6, 'Ricardo Salas',    '2002002002', 2, 'Invitado',   1, 'https://randomuser.me/api/portraits/men/41.jpg'),
-    (7, 'Mateo Bloqueado',  '3003003001', NULL, 'Invitado', 2, 'https://randomuser.me/api/portraits/men/90.jpg'),
-    (8, 'Lucía Fernández',  '1001001005', 4, 'Trabajador', 1, 'https://randomuser.me/api/portraits/women/21.jpg');
+INSERT INTO personas (id, nombre, documento_identidad, empresa_id, tipo_persona_id, estado_acceso_id, url_foto) VALUES
+    (1, 'Ana Martínez',     '1001001001', 1, 1, 1, 'https://randomuser.me/api/portraits/women/44.jpg'),
+    (2, 'Jorge Ramírez',    '1001001002', 1, 1, 1, 'https://randomuser.me/api/portraits/men/32.jpg'),
+    (3, 'Valentina Ruiz',   '1001001003', 2, 1, 1, 'https://randomuser.me/api/portraits/women/68.jpg'),
+    (4, 'Pedro Castillo',   '1001001004', 3, 1, 1, 'https://randomuser.me/api/portraits/men/75.jpg'),
+    (5, 'Camila Herrera',   '2002002001', 1, 2, 1, 'https://randomuser.me/api/portraits/women/12.jpg'),
+    (6, 'Ricardo Salas',    '2002002002', 2, 2, 1, 'https://randomuser.me/api/portraits/men/41.jpg'),
+    (7, 'Mateo Bloqueado',  '3003003001', NULL, 2, 2, 'https://randomuser.me/api/portraits/men/90.jpg'),
+    (8, 'Lucía Fernández',  '1001001005', 4, 1, 1, 'https://randomuser.me/api/portraits/women/21.jpg');
 
 -- ---------- Visitas de ejemplo (fechas relativas para que la demo funcione cualquier día) ----------
 INSERT INTO visitas (id, persona_id, fecha_entrada, fecha_salida, estado_visita_id, vehiculo_placa,
