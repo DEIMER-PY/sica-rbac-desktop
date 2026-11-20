@@ -12,8 +12,9 @@ public class JdbcPersonaRepository extends AbstractJdbcRepository implements Per
 
     private static final String SELECT = """
             SELECT p.id, p.nombre, p.documento_identidad, p.empresa_id, e.nombre AS empresa_nombre,
-                   p.tipo_persona, p.estado_acceso_id, p.url_foto
+                   tp.nombre_tipo AS tipo_persona, p.estado_acceso_id, p.url_foto
             FROM personas p
+            JOIN tipos_persona tp ON tp.id = p.tipo_persona_id
             LEFT JOIN empresas e ON e.id = p.empresa_id
             """;
 
@@ -49,7 +50,7 @@ public class JdbcPersonaRepository extends AbstractJdbcRepository implements Per
     @Override
     public Persona insert(Persona p) {
         long id = insert("""
-                        INSERT INTO personas (nombre, documento_identidad, empresa_id, tipo_persona, estado_acceso_id, url_foto)
+                        INSERT INTO personas (nombre, documento_identidad, empresa_id, tipo_persona_id, estado_acceso_id, url_foto)
                         VALUES (?, ?, ?, ?, ?, ?)""",
                 p.nombre(), p.documento(), p.empresaId(), p.tipo(), p.estadoAcceso(), p.urlFoto());
         return p.toBuilder().id((int) id).build();
@@ -58,7 +59,7 @@ public class JdbcPersonaRepository extends AbstractJdbcRepository implements Per
     @Override
     public void update(Persona p) {
         update("""
-                        UPDATE personas SET nombre = ?, documento_identidad = ?, empresa_id = ?, tipo_persona = ?, url_foto = ?
+                        UPDATE personas SET nombre = ?, documento_identidad = ?, empresa_id = ?, tipo_persona_id = ?, url_foto = ?
                         WHERE id = ?""",
                 p.nombre(), p.documento(), p.empresaId(), p.tipo(), p.urlFoto(), p.id());
     }

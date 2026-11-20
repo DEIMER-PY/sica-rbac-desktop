@@ -13,6 +13,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON sica.rol_permisos           TO 'sica_app
 GRANT SELECT, INSERT, UPDATE, DELETE ON sica.usuarios               TO 'sica_app'@'%';
 GRANT SELECT                         ON sica.persona_estados_acceso TO 'sica_app'@'%';
 GRANT SELECT                         ON sica.visita_estados         TO 'sica_app'@'%';
+GRANT SELECT                         ON sica.tipos_persona          TO 'sica_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON sica.funcionarios_empresa   TO 'sica_app'@'%';
 GRANT SELECT, INSERT, UPDATE, DELETE ON sica.empresas               TO 'sica_app'@'%';
 GRANT SELECT, INSERT, UPDATE, DELETE ON sica.personas               TO 'sica_app'@'%';
 GRANT SELECT, INSERT, UPDATE         ON sica.visitas                TO 'sica_app'@'%';

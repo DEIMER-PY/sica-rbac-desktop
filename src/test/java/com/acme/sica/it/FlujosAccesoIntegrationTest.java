@@ -13,6 +13,7 @@ import com.acme.sica.model.EstadoVisita;
 import com.acme.sica.model.Persona;
 import com.acme.sica.model.RegistroAuditoria;
 import com.acme.sica.model.TipoPersona;
+import com.acme.sica.model.Usuario;
 import com.acme.sica.model.Visita;
 import com.zaxxer.hikari.HikariDataSource;
 import org.junit.jupiter.api.AfterAll;
@@ -231,5 +232,29 @@ class FlujosAccesoIntegrationTest {
     void loginFallidoQuedaRegistrado() {
         assertThrows(BusinessException.class, () -> ctx.authService().login("guarda@acme.com", "incorrecta"));
         assertEquals(AuditActions.LOGIN_FALLIDO, accionesRecientes(1).get(0));
+    }
+
+    // ---------------------------------------------------------------- normalización (4FN)
+
+    @Test
+    void funcionario_guarda_su_empresa_en_la_especializacion_y_la_pierde_al_cambiar_de_rol() {
+        login("admin@acme.com", "Admin2026*");
+        Usuario creado = ctx.usuarioService().crear(
+                new Usuario(null, "Funcionaria Nueva", "nueva@acme.com", null, 4, null, true, 3, null), "Clave2026*");
+        Usuario leido = ctx.usuarioService().listar().stream().filter(u -> u.id().equals(creado.id())).findFirst().orElseThrow();
+        assertEquals(3, leido.empresaId());
+
+        ctx.usuarioService().actualizar(new Usuario(creado.id(), "Funcionaria Nueva", "nueva@acme.com", null, 3, null, true, null, null), null);
+        Usuario guarda = ctx.usuarioService().listar().stream().filter(u -> u.id().equals(creado.id())).findFirst().orElseThrow();
+        assertEquals(null, guarda.empresaId());
+    }
+
+    @Test
+    void la_base_rechaza_asociar_una_empresa_a_quien_no_es_funcionario() throws SQLException {
+        try (Connection c = ds.getConnection()) {
+            SQLException e = assertThrows(SQLException.class, () -> c.createStatement()
+                    .executeUpdate("INSERT INTO funcionarios_empresa (usuario_id, empresa_id) VALUES (3, 1)"));
+            assertTrue(e.getMessage().contains("Funcionario de Empresa"));
+        }
     }
 }
