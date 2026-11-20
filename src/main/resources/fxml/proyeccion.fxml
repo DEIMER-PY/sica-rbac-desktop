@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<HBox spacing="20" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acme.sica.controller.ProyeccionController">
+
+  <VBox styleClass="card, proyeccion-qr" alignment="CENTER" spacing="12" prefWidth="460" minWidth="380">
+    <Label text="Escanee para solicitar ingreso" styleClass="title-2" wrapText="true"/>
+    <ImageView fx:id="qrImage" fitWidth="340" fitHeight="340" preserveRatio="true"
+               accessibleText="Código QR del portal móvil de solicitud de ingreso"/>
+    <Label fx:id="urlLabel" styleClass="proyeccion-url" wrapText="true"/>
+    <Label text="Llene el formulario en su celular: la empresa que visita lo aprobará en vivo desde SICA."
+           styleClass="muted" wrapText="true" textAlignment="CENTER"/>
+    <Label fx:id="portalEstado" wrapText="true"/>
+    <Button text="Pantalla completa (Esc para salir)" onAction="#onPantallaCompleta" styleClass="button-outlined">
+      <graphic><FontIcon iconLiteral="mdmz-tv"/></graphic>
+    </Button>
+  </VBox>
+
+  <VBox spacing="16" HBox.hgrow="ALWAYS">
+    <HBox spacing="12" alignment="CENTER_LEFT">
+      <Label text="Actividad en vivo" styleClass="title-2" minWidth="-Infinity"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label text="Nombres abreviados por privacidad" styleClass="muted" minWidth="-Infinity">
+        <graphic><FontIcon iconLiteral="mdal-lock"/></graphic>
+      </Label>
+    </HBox>
+    <Label text="Contadores desde que se abrió esta pantalla" styleClass="muted"/>
+    <FlowPane fx:id="kpiPane" hgap="14" vgap="14"/>
+    <VBox styleClass="card" VBox.vgrow="ALWAYS">
+      <VBox fx:id="feedBox" spacing="8" accessibleText="Actividad reciente"/>
+      <Label fx:id="feedVacio" text="Esperando la primera solicitud…" styleClass="muted"/>
+    </VBox>
+  </VBox>
+</HBox>

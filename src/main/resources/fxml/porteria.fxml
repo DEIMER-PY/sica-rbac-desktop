@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<HBox spacing="20" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acme.sica.controller.PorteriaController">
+
+  <ScrollPane fitToWidth="true" HBox.hgrow="ALWAYS" styleClass="edge-to-edge">
+    <VBox spacing="16">
+      <!-- Búsqueda -->
+      <VBox styleClass="card, search-hero">
+        <Label text="Buscar persona por documento" styleClass="card-title"/>
+        <HBox spacing="10">
+          <TextField fx:id="documentoField" promptText="Número de documento y Enter" HBox.hgrow="ALWAYS"
+                     onAction="#onBuscar" accessibleText="Número de documento de la persona"/>
+          <Button text="Buscar" onAction="#onBuscar" styleClass="accent" prefHeight="52">
+            <graphic><FontIcon iconLiteral="mdmz-search" iconSize="20"/></graphic>
+          </Button>
+        </HBox>
+        <Label styleClass="muted" wrapText="true"
+               text="SICA reconoce el caso al buscar: invitado esperado, invitado sin anunciar, trabajador sin carnet o salida que quedó pendiente."/>
+      </VBox>
+
+      <!-- Ficha de la persona -->
+      <VBox fx:id="fichaCard" styleClass="card" visible="false" managed="false">
+        <HBox fx:id="personaBox" styleClass="person-card"/>
+        <VBox fx:id="bannerBox" spacing="8"/>
+        <GridPane hgap="14" vgap="10">
+          <columnConstraints>
+            <ColumnConstraints percentWidth="50"/>
+            <ColumnConstraints percentWidth="50"/>
+          </columnConstraints>
+          <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
+            <Label text="Empresa a visitar"/>
+            <ComboBox fx:id="empresaCombo" maxWidth="Infinity" accessibleText="Empresa a visitar"/>
+          </VBox>
+          <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+            <Label text="Placa del vehículo (opcional)"/>
+            <TextField fx:id="placaField" promptText="ABC123"/>
+          </VBox>
+          <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1">
+            <Label text="Motivo"/>
+            <TextField fx:id="motivoField" promptText="Reunión, entrega, entrevista…"/>
+          </VBox>
+          <CheckBox fx:id="sinCarnetCheck" text="Trabajador sin carnet (requiere aprobación)"
+                    GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        </GridPane>
+        <HBox spacing="10">
+          <Button fx:id="ingresoBtn" text="Registrar ingreso" onAction="#onIngreso" styleClass="success" prefHeight="44">
+            <graphic><FontIcon iconLiteral="mdal-login" iconSize="20"/></graphic>
+          </Button>
+          <Button fx:id="salidaBtn" text="Registrar salida" onAction="#onSalida" styleClass="button-outlined" prefHeight="44">
+            <graphic><FontIcon iconLiteral="mdal-exit_to_app" iconSize="20"/></graphic>
+          </Button>
+        </HBox>
+      </VBox>
+
+      <!-- Registro de invitado nuevo -->
+      <VBox fx:id="nuevoCard" styleClass="card" visible="false" managed="false">
+        <Label text="Invitado no registrado" styleClass="card-title"/>
+        <Label text="Capture sus datos: se enviará una solicitud de aprobación a la empresa que visita." styleClass="muted" wrapText="true"/>
+        <GridPane hgap="14" vgap="10">
+          <columnConstraints>
+            <ColumnConstraints percentWidth="50"/>
+            <ColumnConstraints percentWidth="50"/>
+          </columnConstraints>
+          <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
+            <Label text="Nombre completo *"/>
+            <TextField fx:id="nuevoNombre"/>
+          </VBox>
+          <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+            <Label text="Documento *"/>
+            <TextField fx:id="nuevoDocumento"/>
+          </VBox>
+          <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1">
+            <Label text="Empresa a visitar *"/>
+            <ComboBox fx:id="nuevoEmpresa" maxWidth="Infinity"/>
+          </VBox>
+          <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="1">
+            <Label text="URL de la foto (opcional)"/>
+            <TextField fx:id="nuevoFoto" promptText="https://…"/>
+          </VBox>
+          <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="2">
+            <Label text="Motivo"/>
+            <TextField fx:id="nuevoMotivo"/>
+          </VBox>
+          <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="2">
+            <Label text="Placa (opcional)"/>
+            <TextField fx:id="nuevoPlaca"/>
+          </VBox>
+        </GridPane>
+        <Button text="Registrar y solicitar aprobación" onAction="#onRegistrarNuevo" styleClass="accent" prefHeight="44">
+          <graphic><FontIcon iconLiteral="mdmz-send" iconSize="20"/></graphic>
+        </Button>
+      </VBox>
+    </VBox>
+  </ScrollPane>
+
+  <!-- Columna derecha en tiempo real -->
+  <VBox spacing="16" prefWidth="400" minWidth="340">
+    <VBox styleClass="card" VBox.vgrow="ALWAYS">
+      <HBox spacing="8">
+        <Label text="Esperados y solicitudes de hoy" styleClass="card-title"/>
+      </HBox>
+      <ListView fx:id="solicitudesList" VBox.vgrow="ALWAYS" accessibleText="Solicitudes de hoy"/>
+    </VBox>
+    <VBox styleClass="card" VBox.vgrow="ALWAYS">
+      <Label fx:id="dentroTitle" text="Personas dentro" styleClass="card-title"/>
+      <TextField fx:id="dentroFiltro" promptText="Filtrar por nombre o empresa"/>
+      <ListView fx:id="dentroList" VBox.vgrow="ALWAYS" accessibleText="Personas dentro del complejo"/>
+    </VBox>
+  </VBox>
+</HBox>

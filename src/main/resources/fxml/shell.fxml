@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.acme.sica.controller.ShellController">
+  <left>
+    <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" styleClass="edge-to-edge">
+      <VBox fx:id="sidebar" styleClass="sidebar">
+        <HBox spacing="10" alignment="CENTER_LEFT">
+          <FontIcon iconLiteral="mdmz-security" styleClass="brand-icon"/>
+          <VBox>
+            <Label text="SICA" styleClass="brand"/>
+            <Label text="Zona Acme" styleClass="brand-sub"/>
+          </VBox>
+        </HBox>
+        <VBox fx:id="navBox" spacing="2"/>
+        <Region VBox.vgrow="ALWAYS"/>
+        <HBox styleClass="sidebar-status" alignment="CENTER_LEFT" spacing="8">
+          <FontIcon fx:id="dbDot" iconLiteral="mdal-fiber_manual_record" iconSize="12"/>
+          <VBox>
+            <Label fx:id="dbEstado" text="Comprobando base de datos…" styleClass="status-title"/>
+            <Label fx:id="dbDetalle" styleClass="status-detail"/>
+          </VBox>
+        </HBox>
+      </VBox>
+    </ScrollPane>
+  </left>
+
+  <center>
+    <BorderPane>
+      <top>
+        <HBox styleClass="topbar">
+          <VBox>
+            <Label fx:id="pageSection" styleClass="breadcrumb"/>
+            <Label fx:id="pageTitle" styleClass="page-title"/>
+          </VBox>
+          <Region HBox.hgrow="ALWAYS"/>
+          <Button fx:id="searchButton" styleClass="search-launcher" onAction="#onPaleta"
+                  accessibleText="Buscar módulo o acción, atajo Control K">
+            <graphic>
+              <HBox spacing="10" alignment="CENTER_LEFT">
+                <FontIcon iconLiteral="mdmz-search" iconSize="18"/>
+                <Label text="Buscar módulo o acción"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label text="Ctrl" styleClass="kbd"/>
+                <Label text="K" styleClass="kbd"/>
+              </HBox>
+            </graphic>
+          </Button>
+          <Label fx:id="liveIndicator" text="EN VIVO" styleClass="live-indicator"
+                 accessibleText="Sincronización en tiempo real activa">
+            <graphic><FontIcon fx:id="liveDot" iconLiteral="mdal-fiber_manual_record" iconSize="12"/></graphic>
+            <tooltip><Tooltip text="Los cambios de otros puestos se reflejan automáticamente"/></tooltip>
+          </Label>
+          <Button fx:id="bellButton" styleClass="button-icon, flat" onAction="#onBell" accessibleText="Solicitudes pendientes">
+            <graphic><FontIcon iconLiteral="mdmz-notifications" iconSize="20"/></graphic>
+            <tooltip><Tooltip text="Solicitudes pendientes"/></tooltip>
+          </Button>
+          <MenuButton styleClass="flat" accessibleText="Opciones de accesibilidad">
+            <graphic><FontIcon iconLiteral="mdal-format_size" iconSize="20"/></graphic>
+            <items>
+              <MenuItem text="Cambiar tema claro/oscuro (Ctrl+T)" onAction="#onToggleTheme"/>
+              <MenuItem text="Alto contraste" onAction="#onToggleContrast"/>
+              <SeparatorMenuItem/>
+              <MenuItem text="Aumentar texto (Ctrl +)" onAction="#onZoomIn"/>
+              <MenuItem text="Reducir texto (Ctrl -)" onAction="#onZoomOut"/>
+              <SeparatorMenuItem/>
+              <MenuItem text="Pantalla completa (F11)" onAction="#onFullScreen"/>
+              <SeparatorMenuItem/>
+              <MenuItem text="Atajos de teclado (F1)" onAction="#onAtajos"/>
+            </items>
+          </MenuButton>
+          <HBox styleClass="user-chip">
+            <FontIcon iconLiteral="mdal-account_circle" iconSize="26"/>
+            <VBox>
+              <Label fx:id="userName" styleClass="text-bold"/>
+              <Label fx:id="userRole" styleClass="role"/>
+            </VBox>
+          </HBox>
+          <Button styleClass="button-icon, flat" onAction="#onLogout" accessibleText="Cerrar sesión">
+            <graphic><FontIcon iconLiteral="mdmz-power_settings_new" iconSize="20"/></graphic>
+            <tooltip><Tooltip text="Cerrar sesión (Ctrl+L)"/></tooltip>
+          </Button>
+        </HBox>
+      </top>
+      <center>
+        <StackPane fx:id="contentArea" styleClass="content-area"/>
+      </center>
+    </BorderPane>
+  </center>
+</BorderPane>

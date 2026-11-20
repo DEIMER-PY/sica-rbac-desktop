@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<HBox spacing="20" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acme.sica.controller.SolicitudesController">
+
+  <VBox spacing="16" HBox.hgrow="ALWAYS">
+    <VBox styleClass="card" VBox.vgrow="ALWAYS">
+      <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Solicitudes de ingreso pendientes" styleClass="card-title"/>
+        <Label fx:id="pendientesBadge" styleClass="badge, warning"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label text="Se actualiza en tiempo real" styleClass="muted">
+          <graphic><FontIcon iconLiteral="mdmz-wifi_tethering"/></graphic>
+        </Label>
+      </HBox>
+      <ListView fx:id="pendientesList" VBox.vgrow="ALWAYS" minHeight="220" accessibleText="Solicitudes pendientes"/>
+    </VBox>
+    <VBox styleClass="card" VBox.vgrow="ALWAYS">
+      <Label text="Visitas programadas (aprobadas)" styleClass="card-title"/>
+      <TableView fx:id="programadasTable" VBox.vgrow="ALWAYS" minHeight="200">
+        <columns>
+          <TableColumn fx:id="colPersona" text="Invitado" prefWidth="180"/>
+          <TableColumn fx:id="colDocumento" text="Documento" prefWidth="110"/>
+          <TableColumn fx:id="colFecha" text="Fecha programada" prefWidth="140"/>
+          <TableColumn fx:id="colMotivo" text="Motivo" prefWidth="160"/>
+          <TableColumn fx:id="colCodigo" text="Código de pase" prefWidth="120"/>
+        </columns>
+        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+      </TableView>
+    </VBox>
+  </VBox>
+
+  <ScrollPane fitToWidth="true" prefWidth="400" minWidth="360" styleClass="edge-to-edge">
+    <VBox spacing="16">
+      <VBox fx:id="preRegistroCard" styleClass="card">
+        <Label text="Pre-registrar invitado" styleClass="card-title"/>
+        <Label text="El invitado quedará aprobado y el guarda lo verá al instante." styleClass="muted" wrapText="true"/>
+        <Label text="Nombre completo *"/>
+        <TextField fx:id="nombreField"/>
+        <Label text="Documento *"/>
+        <TextField fx:id="documentoField"/>
+        <VBox fx:id="empresaBox" spacing="4">
+          <Label text="Empresa anfitriona *"/>
+          <ComboBox fx:id="empresaCombo" maxWidth="Infinity"/>
+        </VBox>
+        <HBox spacing="10">
+          <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="Fecha *"/>
+            <DatePicker fx:id="fechaPicker" maxWidth="Infinity"/>
+          </VBox>
+          <VBox spacing="4" prefWidth="110">
+            <Label text="Hora *"/>
+            <TextField fx:id="horaField" promptText="HH:mm"/>
+          </VBox>
+        </HBox>
+        <Label text="Motivo *"/>
+        <TextField fx:id="motivoField"/>
+        <HBox spacing="10">
+          <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="Placa (opcional)"/>
+            <TextField fx:id="placaField"/>
+          </VBox>
+          <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="URL foto (opcional)"/>
+            <TextField fx:id="fotoField"/>
+          </VBox>
+        </HBox>
+        <Button text="Pre-registrar" onAction="#onPreRegistrar" styleClass="accent" maxWidth="Infinity" prefHeight="42">
+          <graphic><FontIcon iconLiteral="mdmz-person_add" iconSize="20"/></graphic>
+        </Button>
+      </VBox>
+
+      <VBox fx:id="qrCard" styleClass="card" alignment="CENTER" visible="false" managed="false">
+        <Label text="Pase de visita" styleClass="card-title"/>
+        <ImageView fx:id="qrImage" fitWidth="200" fitHeight="200" preserveRatio="true"/>
+        <Label fx:id="qrCodigo" styleClass="title-3"/>
+        <Label fx:id="qrInfo" styleClass="muted" wrapText="true"/>
+        <Button text="Guardar imagen del pase" onAction="#onGuardarQr" styleClass="button-outlined">
+          <graphic><FontIcon iconLiteral="mdmz-qr_code"/></graphic>
+        </Button>
+      </VBox>
+    </VBox>
+  </ScrollPane>
+</HBox>

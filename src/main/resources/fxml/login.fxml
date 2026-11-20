@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acme.sica.controller.LoginController">
+
+  <!-- Panel de marca -->
+  <VBox styleClass="login-hero" spacing="22" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT" minWidth="420">
+    <FontIcon iconLiteral="mdmz-security" styleClass="hero-logo"/>
+    <Label text="SICA" styleClass="hero-title"/>
+    <Label text="Sistema Integrado de Control de Acceso para Zona Acme. Registro confiable de quién está dentro, aprobaciones en tiempo real y trazabilidad total."
+           styleClass="hero-subtitle" maxWidth="460"/>
+    <VBox spacing="12">
+      <padding><Insets top="18"/></padding>
+      <Label text="Control de acceso basado en roles y permisos" styleClass="hero-feature">
+        <graphic><FontIcon iconLiteral="mdal-admin_panel_settings" iconSize="20"/></graphic>
+      </Label>
+      <Label text="Aprobación de invitados en tiempo real" styleClass="hero-feature">
+        <graphic><FontIcon iconLiteral="mdmz-wifi_tethering" iconSize="20"/></graphic>
+      </Label>
+      <Label text="Bitácora de auditoría inmutable" styleClass="hero-feature">
+        <graphic><FontIcon iconLiteral="mdmz-verified_user" iconSize="20"/></graphic>
+      </Label>
+      <Label text="Modo evacuación con recuento instantáneo" styleClass="hero-feature">
+        <graphic><FontIcon iconLiteral="mdal-directions_run" iconSize="20"/></graphic>
+      </Label>
+    </VBox>
+  </VBox>
+
+  <!-- Formulario -->
+  <VBox styleClass="login-card" alignment="CENTER_LEFT" prefWidth="520" minWidth="440">
+    <Label text="Iniciar sesión" styleClass="title-1"/>
+    <Label text="Ingrese con su correo institucional." styleClass="muted"/>
+
+    <Label text="Correo">
+      <padding><Insets top="14"/></padding>
+    </Label>
+    <TextField fx:id="emailField" promptText="usuario@acme.com" accessibleText="Correo electrónico"/>
+
+    <Label text="Contraseña"/>
+    <PasswordField fx:id="passwordField" promptText="••••••••" accessibleText="Contraseña" onAction="#onLogin"/>
+
+    <Label fx:id="errorLabel" styleClass="danger" wrapText="true" visible="false" managed="false"/>
+
+    <Button fx:id="loginButton" text="Ingresar" defaultButton="true" onAction="#onLogin"
+            maxWidth="Infinity" prefHeight="42" styleClass="accent">
+      <graphic><FontIcon iconLiteral="mdal-login"/></graphic>
+    </Button>
+    <ProgressBar fx:id="progress" maxWidth="Infinity" visible="false" managed="false"/>
+
+    <VBox fx:id="demoBox" spacing="8">
+      <padding><Insets top="26"/></padding>
+      <Label text="Acceso rápido de demostración" styleClass="text-bold"/>
+      <FlowPane fx:id="demoChips" hgap="8" vgap="8"/>
+    </VBox>
+
+    <Region VBox.vgrow="ALWAYS"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+      <Button text="Tema" onAction="#onToggleTheme" styleClass="flat" accessibleText="Cambiar tema claro u oscuro">
+        <graphic><FontIcon iconLiteral="mdal-brightness_4"/></graphic>
+      </Button>
+      <Button text="Contraste" onAction="#onToggleContrast" styleClass="flat" accessibleText="Activar alto contraste">
+        <graphic><FontIcon iconLiteral="mdal-invert_colors"/></graphic>
+      </Button>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label fx:id="dbStatus" styleClass="muted"/>
+    </HBox>
+  </VBox>
+</HBox>

@@ -26,3 +26,6 @@ Proyecto_Java_Arquitectura_Hexagonal_SOLID_MySQL.md
 
 # Reportes exportados en local
 exports/
+
+# Artefactos de pruebas de navegador
+.playwright-mcp/
