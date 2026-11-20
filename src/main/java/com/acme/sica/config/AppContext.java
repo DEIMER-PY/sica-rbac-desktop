@@ -10,7 +10,17 @@ import com.acme.sica.acceso.strategy.IngresoStrategyResolver;
 import com.acme.sica.acceso.strategy.PreRegistradoStrategy;
 import com.acme.sica.acceso.strategy.SolicitudAprobacionStrategy;
 import com.acme.sica.acceso.strategy.TrabajadorStrategy;
+import com.acme.sica.events.EventBus;
+import com.acme.sica.events.RemoteEventPoller;
 import com.acme.sica.repository.AuditoriaRepository;
+import com.acme.sica.repository.IncidenteRepository;
+import com.acme.sica.repository.jdbc.JdbcIncidenteRepository;
+import com.acme.sica.service.BitacoraService;
+import com.acme.sica.service.IncidenteService;
+import com.acme.sica.service.ReporteService;
+import com.acme.sica.service.impl.BitacoraServiceImpl;
+import com.acme.sica.service.impl.IncidenteServiceImpl;
+import com.acme.sica.service.impl.ReporteServiceImpl;
 import com.acme.sica.repository.EmpresaRepository;
 import com.acme.sica.repository.PersonaRepository;
 import com.acme.sica.repository.RolRepository;
@@ -68,6 +78,10 @@ public final class AppContext {
     private final EmpresaService empresaService;
     private final PersonaService personaService;
     private final AccesoService accesoService;
+    private final IncidenteService incidenteService;
+    private final BitacoraService bitacoraService;
+    private final ReporteService reporteService;
+    private final RemoteEventPoller eventPoller;
 
     public AppContext(DataSource dataSource) {
         this.tx = new TransactionManager(dataSource);
@@ -87,6 +101,15 @@ public final class AppContext {
         empresaService = secured(EmpresaService.class, new EmpresaServiceImpl(empresaRepository));
         personaService = secured(PersonaService.class, new PersonaServiceImpl(personaRepository));
         accesoService = secured(AccesoService.class, buildAccesoService());
+
+        IncidenteRepository incidenteRepository = new JdbcIncidenteRepository(tx);
+        incidenteService = secured(IncidenteService.class,
+                new IncidenteServiceImpl(incidenteRepository, visitaRepository, session, LocalDateTime::now));
+        bitacoraService = secured(BitacoraService.class, new BitacoraServiceImpl(auditoriaRepository));
+        reporteService = secured(ReporteService.class,
+                new ReporteServiceImpl(visitaRepository, incidenteRepository, auditoriaRepository, session));
+        eventPoller = new RemoteEventPoller(auditoriaRepository, EventBus.get(),
+                AppConfig.get().intValue("sica.realtime.poll.ms", 1500));
     }
 
     private AccesoServiceImpl buildAccesoService() {
@@ -161,5 +184,21 @@ public final class AppContext {
 
     public AccesoService accesoService() {
         return accesoService;
+    }
+
+    public IncidenteService incidenteService() {
+        return incidenteService;
+    }
+
+    public BitacoraService bitacoraService() {
+        return bitacoraService;
+    }
+
+    public ReporteService reporteService() {
+        return reporteService;
+    }
+
+    public RemoteEventPoller eventPoller() {
+        return eventPoller;
     }
 }
