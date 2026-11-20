@@ -34,10 +34,18 @@ public final class Json {
     }
 
     private static String render(Object v) {
-        if (v instanceof Number || v instanceof Boolean) {
+        if (v instanceof Number || v instanceof Boolean || v instanceof Json) {
             return v.toString();
         }
+        if (v instanceof java.util.Collection<?> c) {
+            return c.stream().map(Json::render).collect(Collectors.joining(",", "[", "]"));
+        }
         return quote(String.valueOf(v));
+    }
+
+    /** Serializa una colección como arreglo JSON (objetos {@link Json}, números o textos). */
+    public static String array(java.util.Collection<?> items) {
+        return render(items);
     }
 
     public static String quote(String s) {

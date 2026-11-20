@@ -6,6 +6,7 @@
 --   guarda@acme.com       / Guarda2026*  (Guarda de Seguridad)
 --   funcionario@acme.com  / Func2026*    (Funcionario de Empresa - NovaTech)
 --   funcionaria2@acme.com / Func2026*    (Funcionario de Empresa - Andina Data)
+--   kiosco@acme.com       / Kiosco2026*  (Kiosco de Autoservicio: identidad del portal móvil)
 -- =====================================================================
 USE sica;
 -- Las fechas de ejemplo se calculan en hora de Colombia (el contenedor suele estar en UTC).
@@ -16,7 +17,8 @@ INSERT INTO roles (id, nombre_rol) VALUES
     (1, 'Superusuario'),
     (2, 'Supervisor de Seguridad'),
     (3, 'Guarda de Seguridad'),
-    (4, 'Funcionario de Empresa');
+    (4, 'Funcionario de Empresa'),
+    (5, 'Kiosco de Autoservicio');
 
 -- ---------- Permisos granulares ----------
 INSERT INTO permisos (id, nombre_permiso, descripcion) VALUES
@@ -64,6 +66,10 @@ INSERT INTO rol_permisos (rol_id, permiso_id) SELECT 3, id FROM permisos WHERE n
 INSERT INTO rol_permisos (rol_id, permiso_id) SELECT 4, id FROM permisos WHERE nombre_permiso IN (
     'ver_empresas', 'ver_personas', 'crear_persona', 'ver_visitas', 'pre_registrar_visita', 'aprobar_visita');
 
+-- [EXT] Kiosco de Autoservicio (portal móvil): mínimo privilegio, solo puede crear solicitudes de ingreso
+INSERT INTO rol_permisos (rol_id, permiso_id) SELECT 5, id FROM permisos WHERE nombre_permiso IN (
+    'ver_empresas', 'ver_personas', 'crear_persona', 'ver_visitas', 'registrar_visita');
+
 -- ---------- Estados ----------
 INSERT INTO persona_estados_acceso (id, nombre_estado) VALUES
     (1, 'Activo'),
@@ -94,7 +100,8 @@ INSERT INTO usuarios (id, nombre, email, password, rol_id, esta_activo, empresa_
     (3, 'Gabriel Guarda',      'guarda@acme.com',       '$2a$10$t/9Y00m0zRffS7Tmm3TD.u6jysR/wmiX6jgMyjjw7oNbSafaZw.pG', 3, TRUE, NULL),
     (4, 'Laura Gómez',         'funcionario@acme.com',  '$2a$10$4RFdoVmSwnScvpj9WH44g.db39QyE/45jrwcGzoPwCrBfrPIC7YD.', 4, TRUE, 1),
     (5, 'Carlos Pérez',        'funcionaria2@acme.com', '$2a$10$4RFdoVmSwnScvpj9WH44g.db39QyE/45jrwcGzoPwCrBfrPIC7YD.', 4, TRUE, 2),
-    (6, 'Usuario Inactivo',    'inactivo@acme.com',     '$2a$10$t/9Y00m0zRffS7Tmm3TD.u6jysR/wmiX6jgMyjjw7oNbSafaZw.pG', 3, FALSE, NULL);
+    (6, 'Usuario Inactivo',    'inactivo@acme.com',     '$2a$10$t/9Y00m0zRffS7Tmm3TD.u6jysR/wmiX6jgMyjjw7oNbSafaZw.pG', 3, FALSE, NULL),
+    (7, 'Kiosco Móvil',        'kiosco@acme.com',       '$2a$10$sqEp4ADYR1GZjG74AFQb0OsgMW/q6SktZdYMgHOy.7u6rgUJkTk5C', 5, TRUE, NULL);
 
 -- ---------- Personas ----------
 INSERT INTO personas (id, nombre, documento_identidad, empresa_id, tipo_persona, estado_acceso_id, url_foto) VALUES
