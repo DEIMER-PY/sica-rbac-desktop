@@ -6,13 +6,17 @@ import com.acme.sica.events.DomainEvent;
 import com.acme.sica.events.EventBus;
 import com.acme.sica.model.Permiso;
 import com.acme.sica.model.Usuario;
+import com.acme.sica.view.CommandPalette;
 import com.acme.sica.view.Fx;
 import com.acme.sica.view.Navigator;
 import com.acme.sica.view.Theme;
 import com.acme.sica.view.View;
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -22,11 +26,16 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 import org.controlsfx.control.Notifications;
 import org.kordamp.ikonli.javafx.FontIcon;
+import org.kordamp.ikonli.material2.Material2AL;
+import org.kordamp.ikonli.material2.Material2MZ;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -56,6 +65,11 @@ public class ShellController {
     @FXML private Label liveIndicator;
     @FXML private FontIcon liveDot;
     @FXML private Button bellButton;
+    @FXML private Label pageSection;
+    @FXML private Label dbEstado;
+    @FXML private Label dbDetalle;
+    @FXML private FontIcon dbDot;
+    private Timeline sondeoBd;
 
     public ShellController(AppContext context, Navigator navigator) {
         this.context = context;
@@ -70,12 +84,14 @@ public class ShellController {
         navigator.setContentArea(contentArea);
         construirMenu();
         animarIndicadorEnVivo();
+        vigilarBaseDeDatos();
         suscribirNotificaciones(u);
         actualizarCampana();
 
         navigator.currentProperty().addListener((o, a, v) -> {
             if (v != null) {
                 pageTitle.setText(v.titulo());
+                pageSection.setText(v.seccion());
                 ToggleButton b = navButtons.get(v);
                 if (b != null) {
                     b.setSelected(true);
@@ -105,9 +121,21 @@ public class ShellController {
                 b.getStyleClass().add("nav-button");
                 b.setMaxWidth(Double.MAX_VALUE);
                 b.setToggleGroup(group);
-                b.setAccessibleText("Abrir " + v.titulo());
                 if (atajo[0] <= 9) {
+                    // el número del atajo va a la derecha, como en una placa de señalética
+                    Label tecla = new Label(String.valueOf(atajo[0]));
+                    tecla.getStyleClass().add("nav-key");
+                    Region sp = new Region();
+                    HBox.setHgrow(sp, Priority.ALWAYS);
+                    HBox contenido = new HBox(14, new FontIcon(v.icono()), new Label(v.titulo()), sp, tecla);
+                    contenido.setAlignment(Pos.CENTER_LEFT);
+                    contenido.prefWidthProperty().bind(b.widthProperty().subtract(40));
+                    b.setGraphic(contenido);
+                    b.setText(null);
                     b.setTooltip(new Tooltip("Ctrl+" + atajo[0]));
+                    b.setAccessibleText("Abrir " + v.titulo() + ", atajo Control " + atajo[0]);
+                } else {
+                    b.setAccessibleText("Abrir " + v.titulo());
                 }
                 atajo[0]++;
                 b.setOnAction(e -> {
@@ -219,6 +247,57 @@ public class ShellController {
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.MINUS, KeyCombination.SHORTCUT_DOWN), this::onZoomOut);
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.SUBTRACT, KeyCombination.SHORTCUT_DOWN), this::onZoomOut);
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.F11), this::onFullScreen);
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.K, KeyCombination.SHORTCUT_DOWN), this::onPaleta);
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.F1), this::onAtajos);
+    }
+
+    /** Todas las acciones de la interfaz como comandos (patrón Command): alimentan la paleta y la ayuda de atajos. */
+    private List<CommandPalette.Comando> comandos() {
+        List<CommandPalette.Comando> lista = new ArrayList<>();
+        List<View> visibles = new ArrayList<>(navButtons.keySet());
+        for (int i = 0; i < visibles.size(); i++) {
+            View v = visibles.get(i);
+            lista.add(new CommandPalette.Comando(v.titulo(), "Ir a " + v.seccion(), v.icono(),
+                    i < 9 ? "Ctrl+" + (i + 1) : null, () -> navigator.go(v)));
+        }
+        lista.add(new CommandPalette.Comando("Buscar módulo o acción", "General", Material2MZ.SEARCH, "Ctrl+K", this::onPaleta));
+        lista.add(new CommandPalette.Comando("Atajos de teclado", "General", Material2AL.KEYBOARD, "F1", this::onAtajos));
+        lista.add(new CommandPalette.Comando("Cambiar tema claro u oscuro", "Accesibilidad", Material2AL.BRIGHTNESS_6, "Ctrl+T", Theme::toggleDark));
+        lista.add(new CommandPalette.Comando("Alto contraste", "Accesibilidad", Material2AL.BRIGHTNESS_MEDIUM, null, Theme::toggleHighContrast));
+        lista.add(new CommandPalette.Comando("Aumentar texto", "Accesibilidad", Material2AL.ADD, "Ctrl++", this::onZoomIn));
+        lista.add(new CommandPalette.Comando("Reducir texto", "Accesibilidad", Material2MZ.REMOVE, "Ctrl+-", this::onZoomOut));
+        lista.add(new CommandPalette.Comando("Pantalla completa", "Accesibilidad", Material2AL.FULLSCREEN, "F11", this::onFullScreen));
+        lista.add(new CommandPalette.Comando("Cerrar sesión", "Sesión", Material2MZ.POWER_SETTINGS_NEW, "Ctrl+L", this::onLogout));
+        return lista;
+    }
+
+    @FXML
+    private void onPaleta() {
+        CommandPalette.abrir(navigator.stage(), comandos());
+    }
+
+    @FXML
+    private void onAtajos() {
+        CommandPalette.mostrarAtajos(navigator.stage(), comandos());
+    }
+
+    /** Estado de la conexión en el pie del menú: se comprueba cada 20 s sin bloquear la interfaz. */
+    private void vigilarBaseDeDatos() {
+        Runnable comprobar = () -> Fx.async(() -> {
+            long t0 = System.nanoTime();
+            boolean ok = context.authService().baseDeDatosDisponible();
+            return ok ? (System.nanoTime() - t0) / 1_000_000 : -1L;
+        }, ms -> mostrarEstadoBd(ms >= 0, ms), err -> mostrarEstadoBd(false, -1));
+        comprobar.run();
+        sondeoBd = new Timeline(new KeyFrame(Duration.seconds(20), e -> comprobar.run()));
+        sondeoBd.setCycleCount(Animation.INDEFINITE);
+        sondeoBd.play();
+    }
+
+    private void mostrarEstadoBd(boolean ok, long ms) {
+        dbEstado.setText(ok ? "Base de datos en línea" : "Sin conexión a la base de datos");
+        dbDetalle.setText(ok ? "Respuesta en " + ms + " ms" : "Se reintenta cada 20 s");
+        dbDot.getStyleClass().setAll("ikonli-font-icon", ok ? "status-ok" : "status-error");
     }
 
     private void limpiarAtajos() {
@@ -238,6 +317,9 @@ public class ShellController {
 
     @FXML
     private void onLogout() {
+        if (sondeoBd != null) {
+            sondeoBd.stop();
+        }
         subs.forEach(EventBus.Subscription::close);
         subs.clear();
         limpiarAtajos();

@@ -91,7 +91,7 @@ public final class Ui {
 
     /** Avatar circular con la foto (carga asíncrona) o las iniciales si no hay URL. */
     public static StackPane avatar(String url, String nombre, double size) {
-        Circle fondo = new Circle(size / 2, Color.web("#6366f1"));
+        Circle fondo = new Circle(size / 2, Color.web("#1f3a6b"));
         Label iniciales = new Label(iniciales(nombre));
         iniciales.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: " + (size / 2.6) + "px;");
         StackPane pane = new StackPane(fondo, iniciales);

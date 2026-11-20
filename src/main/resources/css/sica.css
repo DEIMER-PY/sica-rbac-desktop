@@ -119,7 +119,7 @@
   -fx-background-color: -sica-senal;
   -fx-padding: 20 0 20 0;
   -fx-spacing: 2;
-  -fx-pref-width: 250;
+  -fx-pref-width: 276;
 }
 .sidebar .brand {
   -fx-font-size: 1.7em;
@@ -195,6 +195,75 @@
   -fx-font-size: 0.9em;
 }
 .live-indicator .ikonli-font-icon { -fx-icon-color: -color-success-fg; }
+
+/* Número del atajo en cada placa del menú */
+.nav-key {
+  -fx-font-family: "Overpass SemiBold";
+  -fx-font-size: 0.8em;
+  -fx-text-fill: -sica-sobre-senal-suave;
+  -fx-padding: 0 6 0 6;
+  -fx-border-color: -sica-senal-claro;
+  -fx-border-radius: 4;
+}
+.nav-button .label { -fx-text-fill: -sica-sobre-senal; }
+.nav-button:selected .label { -fx-text-fill: white; }
+.nav-button:selected .nav-key { -fx-text-fill: -sica-ambar; -fx-border-color: -sica-ambar; }
+
+.sidebar-status {
+  -fx-padding: 14 22 4 22;
+  -fx-border-color: -sica-senal-claro transparent transparent transparent;
+}
+.sidebar-status .status-title { -fx-text-fill: -sica-sobre-senal; -fx-font-size: 0.88em; }
+.sidebar-status .status-detail { -fx-text-fill: -sica-sobre-senal-suave; -fx-font-size: 0.8em; }
+.ikonli-font-icon.status-ok    { -fx-icon-color: #4cd18f; }
+.ikonli-font-icon.status-error { -fx-icon-color: #ff8a80; }
+
+.breadcrumb { -fx-text-fill: -color-fg-muted; -fx-font-size: 0.85em; }
+
+/* Lanzador de la paleta de comandos en la barra superior */
+.search-launcher {
+  -fx-background-color: -color-bg-default;
+  -fx-border-color: -color-border-default;
+  -fx-background-radius: 8;
+  -fx-border-radius: 8;
+  -fx-padding: 7 10 7 12;
+  -fx-pref-width: 300;
+  -fx-cursor: hand;
+}
+.search-launcher .label { -fx-text-fill: -color-fg-muted; }
+.search-launcher:hover, .search-launcher:focused { -fx-border-color: -color-accent-emphasis; }
+
+/* Teclas */
+.kbd {
+  -fx-font-family: "Overpass SemiBold";
+  -fx-font-size: 0.8em;
+  -fx-text-fill: -color-fg-muted;
+  -fx-background-color: -color-bg-inset;
+  -fx-border-color: -color-border-default;
+  -fx-background-radius: 4;
+  -fx-border-radius: 4;
+  -fx-padding: 1 6 1 6;
+}
+
+/* Paleta de comandos y ayuda de atajos: único elemento con sombra, porque flota sobre la app */
+.palette {
+  -fx-background-color: -color-bg-default;
+  -fx-border-color: -color-border-default;
+  -fx-background-radius: 12;
+  -fx-border-radius: 12;
+  -fx-padding: 18;
+  -fx-effect: dropshadow(gaussian, rgba(10, 20, 40, 0.35), 32, 0.1, 0, 10);
+}
+.palette .palette-search {
+  -fx-font-size: 1.25em;
+  -fx-pref-height: 48px;
+}
+.palette .list-view { -fx-background-color: transparent; -fx-border-color: transparent; }
+.palette .list-cell { -fx-padding: 8 10 8 10; -fx-background-radius: 8; }
+.palette .list-cell:selected { -fx-background-color: -color-accent-subtle; }
+.palette .list-cell:selected .label { -fx-text-fill: -color-fg-default; }
+.palette .list-cell:selected .muted { -fx-text-fill: -color-fg-muted; }
+.palette .list-cell:selected .ikonli-font-icon { -fx-icon-color: -color-accent-fg; }
 
 /* ---------- 4. Login: el pase de acceso ---------------------------------- */
 .login-hero {
