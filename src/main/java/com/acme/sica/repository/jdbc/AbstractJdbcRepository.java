@@ -1,6 +1,7 @@
 package com.acme.sica.repository.jdbc;
 
 import com.acme.sica.exception.DataAccessException;
+import com.acme.sica.model.DbValue;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -112,10 +113,5 @@ public abstract class AbstractJdbcRepository {
     protected static Integer intOrNull(ResultSet rs, String col) throws SQLException {
         int v = rs.getInt(col);
         return rs.wasNull() ? null : v;
-    }
-
-    /** Valor que un enum persiste en la base de datos (id o texto). */
-    public interface DbValue {
-        Object dbValue();
     }
 }
