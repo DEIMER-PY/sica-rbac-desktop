@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<ScrollPane fitToWidth="true" styleClass="edge-to-edge" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.acme.sica.controller.ReportesController">
+  <VBox spacing="18">
+    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+      <Label text="Periodo" styleClass="card-title"/>
+      <DatePicker fx:id="desde" prefWidth="140"/>
+      <Label text="a"/>
+      <DatePicker fx:id="hasta" prefWidth="140"/>
+      <Button text="Hoy" onAction="#onHoy" styleClass="flat"/>
+      <Button text="7 días" onAction="#onSemana" styleClass="flat"/>
+      <Button text="30 días" onAction="#onMes" styleClass="flat"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <MenuButton text="Exportar" styleClass="accent">
+        <graphic><FontIcon iconLiteral="mdmz-save_alt"/></graphic>
+        <items>
+          <MenuItem text="Visitas del periodo (PDF)" onAction="#onVisitasPdf"/>
+          <MenuItem text="Visitas del periodo (CSV)" onAction="#onVisitasCsv"/>
+          <MenuItem text="Incidentes (PDF)" onAction="#onIncidentesPdf"/>
+          <MenuItem fx:id="bitacoraPdf" text="Bitácora del periodo (PDF)" onAction="#onBitacoraPdf"/>
+          <MenuItem fx:id="bitacoraCsv" text="Bitácora del periodo (CSV)" onAction="#onBitacoraCsv"/>
+          <SeparatorMenuItem/>
+          <MenuItem text="Listado de evacuación (PDF)" onAction="#onEvacuacionPdf"/>
+        </items>
+      </MenuButton>
+    </HBox>
+
+    <FlowPane fx:id="kpiPane" hgap="16" vgap="16"/>
+
+    <HBox spacing="18">
+      <VBox styleClass="card" HBox.hgrow="ALWAYS" prefWidth="400">
+        <Label text="Visitas por estado" styleClass="card-title"/>
+        <PieChart fx:id="estadoChart" labelsVisible="false" legendSide="RIGHT" prefHeight="300"/>
+      </VBox>
+      <VBox styleClass="card" HBox.hgrow="ALWAYS" prefWidth="400">
+        <Label text="Visitas por empresa" styleClass="card-title"/>
+        <VBox fx:id="empresaBox" spacing="14" style="-fx-padding: 12 0 0 0;"/>
+      </VBox>
+    </HBox>
+
+    <VBox styleClass="card" minHeight="300">
+      <Label text="Ingresos por hora del día" styleClass="card-title"/>
+      <AreaChart fx:id="horaChart" legendVisible="false" prefHeight="280">
+        <xAxis><CategoryAxis/></xAxis>
+        <yAxis><NumberAxis minorTickVisible="false" tickUnit="1"/></yAxis>
+      </AreaChart>
+    </VBox>
+  </VBox>
+</ScrollPane>

@@ -283,3 +283,20 @@
 .default-color5.chart-pie { -fx-pie-color: #14b8a6; }
 .default-color6.chart-pie { -fx-pie-color: #64748b; }
 .default-color7.chart-pie { -fx-pie-color: #ec4899; }
+
+.table-row-cell.row-danger { -fx-background-color: derive(-color-danger-muted, 0%); }
+.table-row-cell.row-warning { -fx-background-color: derive(-color-warning-muted, 0%); }
+.table-row-cell.row-danger:selected, .table-row-cell.row-warning:selected { -fx-background-color: -color-accent-muted; }
+
+.hbar-track {
+  -fx-background-color: -color-bg-subtle;
+  -fx-background-radius: 6;
+  -fx-pref-height: 14;
+  -fx-min-height: 14;
+}
+.hbar-fill {
+  -fx-background-color: linear-gradient(to right, -color-accent-emphasis, #8b5cf6);
+  -fx-background-radius: 6;
+  -fx-pref-height: 14;
+  -fx-min-height: 14;
+}

@@ -128,4 +128,21 @@ public final class Fx {
     public static String fecha(LocalDateTime t) {
         return t == null ? "—" : t.format(FECHA_HORA);
     }
+
+    /** Eje numérico que solo muestra enteros (conteos de visitas). */
+    public static void ejeEntero(javafx.scene.chart.NumberAxis eje) {
+        eje.setTickUnit(1);
+        eje.setMinorTickVisible(false);
+        eje.setTickLabelFormatter(new javafx.util.StringConverter<>() {
+            @Override
+            public String toString(Number n) {
+                return n.doubleValue() == Math.rint(n.doubleValue()) ? String.valueOf(n.intValue()) : "";
+            }
+
+            @Override
+            public Number fromString(String s) {
+                return Integer.parseInt(s);
+            }
+        });
+    }
 }

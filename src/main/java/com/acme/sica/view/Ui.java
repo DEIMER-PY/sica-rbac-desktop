@@ -23,6 +23,36 @@ public final class Ui {
     private Ui() {
     }
 
+    /** Barra horizontal proporcional (etiqueta + barra animada + valor), legible con lector de pantalla. */
+    public static Node barra(String etiqueta, long valor, long maximo) {
+        Label nombre = new Label(etiqueta);
+        Label cifra = new Label(String.valueOf(valor));
+        cifra.getStyleClass().add("text-bold");
+        HBox cabecera = new HBox(nombre, new javafx.scene.layout.Region(), cifra);
+        HBox.setHgrow(cabecera.getChildren().get(1), javafx.scene.layout.Priority.ALWAYS);
+
+        javafx.scene.layout.Region relleno = new javafx.scene.layout.Region();
+        relleno.getStyleClass().add("hbar-fill");
+        javafx.scene.layout.Region pista = new javafx.scene.layout.Region();
+        pista.getStyleClass().add("hbar-track");
+        StackPane barra = new StackPane(pista, relleno);
+        StackPane.setAlignment(relleno, Pos.CENTER_LEFT);
+        double proporcion = maximo <= 0 ? 0 : (double) valor / maximo;
+        relleno.maxWidthProperty().bind(barra.widthProperty().multiply(proporcion));
+        relleno.setScaleX(0);
+        relleno.setTranslateX(0);
+        javafx.animation.ScaleTransition st = new javafx.animation.ScaleTransition(javafx.util.Duration.millis(600), relleno);
+        st.setToX(1);
+        // escala desde el borde izquierdo
+        relleno.widthProperty().addListener((o, a, w) -> relleno.setTranslateX(-(w.doubleValue() * (1 - relleno.getScaleX())) / 2));
+        relleno.scaleXProperty().addListener((o, a, s) -> relleno.setTranslateX(-(relleno.getWidth() * (1 - s.doubleValue())) / 2));
+        st.play();
+
+        VBox fila = new VBox(6, cabecera, barra);
+        fila.setAccessibleText(etiqueta + ": " + valor);
+        return fila;
+    }
+
     /** Tarjeta KPI; el valor se actualiza con {@code ((Label) kpi.getUserData()).setText(...)}. */
     public static VBox kpi(Ikon icon, String etiqueta, String variante) {
         Label valor = new Label("—");

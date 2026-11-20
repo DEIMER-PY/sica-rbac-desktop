@@ -80,19 +80,7 @@ public class DashboardController implements Disposable {
         subtitulo.setText(u.rolNombre() + " · " + LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE d 'de' MMMM yyyy",
                 new java.util.Locale("es", "CO"))));
 
-        javafx.scene.chart.NumberAxis y = (javafx.scene.chart.NumberAxis) horaChart.getYAxis();
-        y.setTickUnit(1);
-        y.setTickLabelFormatter(new javafx.util.StringConverter<>() {
-            @Override
-            public String toString(Number n) {
-                return n.doubleValue() == Math.rint(n.doubleValue()) ? String.valueOf(n.intValue()) : "";
-            }
-
-            @Override
-            public Number fromString(String s) {
-                return Integer.parseInt(s);
-            }
-        });
+        Fx.ejeEntero((javafx.scene.chart.NumberAxis) horaChart.getYAxis());
 
         boolean reportes = ctx.session().puede(Permiso.GENERAR_REPORTE);
         Ui.show(chartCard, reportes);
