@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<TabPane tabClosingPolicy="UNAVAILABLE" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="com.acme.sica.controller.UsuariosController">
+  <Tab text="Usuarios">
+    <graphic><FontIcon iconLiteral="mdal-account_circle"/></graphic>
+    <VBox spacing="14" styleClass="card">
+      <HBox spacing="10" alignment="CENTER_LEFT">
+        <TextField fx:id="buscar" promptText="Buscar por nombre, correo o rol" prefWidth="300"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="nuevoBtn" text="Nuevo usuario" onAction="#onNuevo" styleClass="accent">
+          <graphic><FontIcon iconLiteral="mdal-add"/></graphic>
+        </Button>
+        <Button fx:id="editarBtn" text="Editar" onAction="#onEditar">
+          <graphic><FontIcon iconLiteral="mdal-edit"/></graphic>
+        </Button>
+        <Button fx:id="eliminarBtn" text="Eliminar" onAction="#onEliminar" styleClass="danger, button-outlined">
+          <graphic><FontIcon iconLiteral="mdal-delete"/></graphic>
+        </Button>
+      </HBox>
+      <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+        <columns>
+          <TableColumn fx:id="colNombre" text="Nombre" prefWidth="200"/>
+          <TableColumn fx:id="colEmail" text="Correo" prefWidth="220"/>
+          <TableColumn fx:id="colRol" text="Rol" prefWidth="180"/>
+          <TableColumn fx:id="colEmpresa" text="Empresa" prefWidth="180"/>
+          <TableColumn fx:id="colActivo" text="Estado" prefWidth="100"/>
+        </columns>
+        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+      </TableView>
+    </VBox>
+  </Tab>
+  <Tab fx:id="rolesTab" text="Roles y permisos">
+    <graphic><FontIcon iconLiteral="mdal-lock"/></graphic>
+    <VBox spacing="14" styleClass="card">
+      <Label text="Matriz de permisos por rol (RBAC). Los cambios se aplican de inmediato porque cada operación consulta la base de datos."
+             styleClass="muted" wrapText="true"/>
+      <TableView fx:id="matriz" VBox.vgrow="ALWAYS" editable="true">
+        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+      </TableView>
+      <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Label fx:id="matrizEstado" styleClass="muted"/>
+        <Button text="Guardar cambios" onAction="#onGuardarMatriz" styleClass="accent">
+          <graphic><FontIcon iconLiteral="mdmz-save"/></graphic>
+        </Button>
+      </HBox>
+    </VBox>
+  </Tab>
+</TabPane>

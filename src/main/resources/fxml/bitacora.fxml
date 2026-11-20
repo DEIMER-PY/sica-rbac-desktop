@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox spacing="14" styleClass="card" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acme.sica.controller.BitacoraController">
+  <HBox spacing="10" alignment="CENTER_LEFT">
+    <FontIcon iconLiteral="mdal-lock" iconSize="18"/>
+    <Label text="Registro inmutable: la base de datos rechaza cualquier modificación o borrado (triggers + permisos)."
+           styleClass="muted" wrapText="true" HBox.hgrow="ALWAYS"/>
+  </HBox>
+  <HBox spacing="10" alignment="CENTER_LEFT">
+    <Label text="Desde" minWidth="-Infinity"/>
+    <DatePicker fx:id="desde" prefWidth="140" minWidth="-Infinity"/>
+    <Label text="Hasta" minWidth="-Infinity"/>
+    <DatePicker fx:id="hasta" prefWidth="140" minWidth="-Infinity"/>
+    <ComboBox fx:id="accion" promptText="Acción" prefWidth="190"/>
+    <ComboBox fx:id="usuario" promptText="Usuario" prefWidth="150"/>
+    <TextField fx:id="buscar" promptText="Buscar en detalles" HBox.hgrow="ALWAYS" prefWidth="160" minWidth="120"/>
+    <Button text="PDF" onAction="#onPdf" minWidth="-Infinity">
+      <graphic><FontIcon iconLiteral="mdmz-picture_as_pdf"/></graphic>
+    </Button>
+    <Button text="CSV" onAction="#onCsv" minWidth="-Infinity">
+      <graphic><FontIcon iconLiteral="mdmz-table_view"/></graphic>
+    </Button>
+  </HBox>
+  <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+    <columns>
+      <TableColumn fx:id="colId" text="#" prefWidth="60"/>
+      <TableColumn fx:id="colFecha" text="Fecha y hora" prefWidth="140"/>
+      <TableColumn fx:id="colUsuario" text="Usuario" prefWidth="160"/>
+      <TableColumn fx:id="colAccion" text="Acción" prefWidth="210"/>
+      <TableColumn fx:id="colTabla" text="Tabla" prefWidth="120"/>
+      <TableColumn fx:id="colRegistro" text="Registro" prefWidth="70"/>
+      <TableColumn fx:id="colDetalles" text="Detalles" prefWidth="300"/>
+    </columns>
+    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+  </TableView>
+  <HBox spacing="10" alignment="CENTER_LEFT">
+    <Label fx:id="resumen" styleClass="muted"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Label fx:id="vivo" text="Nuevos eventos aparecen automáticamente" styleClass="muted">
+      <graphic><FontIcon iconLiteral="mdmz-wifi_tethering"/></graphic>
+    </Label>
+  </HBox>
+</VBox>

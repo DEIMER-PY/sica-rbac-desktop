@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox spacing="14" styleClass="card" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acme.sica.controller.PersonasController">
+  <HBox spacing="10" alignment="CENTER_LEFT">
+    <TextField fx:id="buscar" promptText="Buscar por nombre, documento o empresa" prefWidth="200" HBox.hgrow="ALWAYS"
+               accessibleText="Buscar personas"/>
+    <ComboBox fx:id="filtroTipo" promptText="Tipo" minWidth="-Infinity"/>
+    <CheckBox fx:id="soloBloqueadas" text="Con prohibición" minWidth="-Infinity"/>
+    <Button minWidth="-Infinity" fx:id="nuevoBtn" text="Nueva persona" onAction="#onNuevo" styleClass="accent">
+      <graphic><FontIcon iconLiteral="mdmz-person_add"/></graphic>
+    </Button>
+    <Button minWidth="-Infinity" fx:id="editarBtn" text="Editar" onAction="#onEditar">
+      <graphic><FontIcon iconLiteral="mdal-edit"/></graphic>
+    </Button>
+    <Button minWidth="-Infinity" fx:id="bloquearBtn" text="Bloquear/Desbloquear" onAction="#onBloquear" styleClass="danger, button-outlined">
+      <graphic><FontIcon iconLiteral="mdal-block"/></graphic>
+    </Button>
+    <Button minWidth="-Infinity" fx:id="eliminarBtn" onAction="#onEliminar" styleClass="danger, flat" accessibleText="Eliminar persona">
+      <graphic><FontIcon iconLiteral="mdal-delete"/></graphic>
+      <tooltip><Tooltip text="Eliminar"/></tooltip>
+    </Button>
+  </HBox>
+  <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+    <columns>
+      <TableColumn fx:id="colFoto" text="" prefWidth="56" sortable="false"/>
+      <TableColumn fx:id="colNombre" text="Nombre" prefWidth="220"/>
+      <TableColumn fx:id="colDocumento" text="Documento" prefWidth="130"/>
+      <TableColumn fx:id="colTipo" text="Tipo" prefWidth="110"/>
+      <TableColumn fx:id="colEmpresa" text="Empresa" prefWidth="200"/>
+      <TableColumn fx:id="colEstado" text="Estado de acceso" prefWidth="200"/>
+    </columns>
+    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+  </TableView>
+  <Label fx:id="resumen" styleClass="muted"/>
+</VBox>

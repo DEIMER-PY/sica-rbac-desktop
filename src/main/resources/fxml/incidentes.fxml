@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox spacing="14" styleClass="card" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acme.sica.controller.IncidentesController">
+  <HBox spacing="10" alignment="CENTER_LEFT">
+    <TextField fx:id="buscar" promptText="Buscar en descripción, persona o reportante" HBox.hgrow="ALWAYS" prefWidth="200"/>
+    <Label text="Para registrar un incidente, selecciónelo desde Historial de visitas." styleClass="muted" minWidth="-Infinity"/>
+    <Button fx:id="pdfBtn" text="PDF" onAction="#onPdf" minWidth="-Infinity">
+      <graphic><FontIcon iconLiteral="mdmz-picture_as_pdf"/></graphic>
+    </Button>
+    <Button fx:id="csvBtn" text="CSV" onAction="#onCsv" minWidth="-Infinity">
+      <graphic><FontIcon iconLiteral="mdmz-table_view"/></graphic>
+    </Button>
+  </HBox>
+  <SplitPane dividerPositions="0.62" VBox.vgrow="ALWAYS">
+    <TableView fx:id="tabla">
+      <columns>
+        <TableColumn fx:id="colId" text="#" prefWidth="50"/>
+        <TableColumn fx:id="colFecha" text="Fecha" prefWidth="130"/>
+        <TableColumn fx:id="colPersona" text="Persona" prefWidth="160"/>
+        <TableColumn fx:id="colVisita" text="Visita" prefWidth="70"/>
+        <TableColumn fx:id="colReporta" text="Reportado por" prefWidth="150"/>
+      </columns>
+      <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+    </TableView>
+    <VBox spacing="10" style="-fx-padding: 0 0 0 16;">
+      <Label text="Detalle del incidente" styleClass="card-title"/>
+      <Label fx:id="detalleMeta" styleClass="muted" wrapText="true"/>
+      <TextArea fx:id="detalle" editable="false" wrapText="true" VBox.vgrow="ALWAYS"/>
+    </VBox>
+  </SplitPane>
+</VBox>
