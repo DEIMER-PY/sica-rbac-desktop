@@ -124,6 +124,16 @@ public final class Ui {
         Sparkline sp = g.getChildren().isEmpty() || !(g.getChildren().get(0) instanceof Sparkline s0) ? new Sparkline() : s0;
         sp.setValores(valores);
         g.getChildren().setAll(sp);
+        // A sangre (patrón Tabler): el gráfico toca los bordes inferiores de la tarjeta
+        VBox.setMargin(g, new javafx.geometry.Insets(4, -18, -14, -18));
+        if (kpi.getClip() == null) {
+            javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle();
+            clip.setArcWidth(28);
+            clip.setArcHeight(28);
+            clip.widthProperty().bind(kpi.widthProperty());
+            clip.heightProperty().bind(kpi.heightProperty());
+            kpi.setClip(clip);
+        }
         show(g, true);
     }
 

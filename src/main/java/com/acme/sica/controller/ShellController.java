@@ -62,6 +62,7 @@ public class ShellController {
     @FXML private Label pageTitle;
     @FXML private Label userName;
     @FXML private Label userRole;
+    @FXML private javafx.scene.layout.StackPane avatarSlot;
     @FXML private Label liveIndicator;
     @FXML private FontIcon liveDot;
     @FXML private Button bellButton;
@@ -80,6 +81,7 @@ public class ShellController {
     private void initialize() {
         Usuario u = context.session().usuario().orElseThrow();
         userName.setText(u.nombre());
+        avatarSlot.getChildren().setAll(com.acme.sica.view.Ui.avatar(null, u.nombre(), 32));
         userRole.setText(u.rolNombre() + (u.empresaNombre() != null ? " · " + u.empresaNombre() : ""));
         navigator.setContentArea(contentArea);
         construirMenu();

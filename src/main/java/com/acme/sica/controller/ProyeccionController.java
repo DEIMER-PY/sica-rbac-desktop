@@ -30,7 +30,6 @@ import javafx.util.Duration;
 import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2AL;
-import org.kordamp.ikonli.material2.Material2MZ;
 
 import java.net.HttpURLConnection;
 import java.net.URI;
@@ -90,10 +89,10 @@ public class ProyeccionController implements Disposable {
         urlLabel.setText(url);
         verificarPortal(url);
 
-        kSolicitudes = Ui.kpi(Material2AL.HOURGLASS_EMPTY, "Solicitudes", "desde que se abrió", "warning");
-        kAprobadas = Ui.kpi(Material2AL.CHECK_CIRCLE, "Aprobadas", "desde que se abrió", "success");
-        kRechazadas = Ui.kpi(Material2AL.CANCEL, "Rechazadas", "desde que se abrió", "danger");
-        kDentro = Ui.kpi(Material2MZ.PEOPLE, "Dentro ahora", "en el complejo", "accent");
+        kSolicitudes = Ui.kpi(org.kordamp.ikonli.feather.Feather.INBOX, "Solicitudes", "desde que se abrió", "warning");
+        kAprobadas = Ui.kpi(org.kordamp.ikonli.feather.Feather.CHECK_CIRCLE, "Aprobadas", "desde que se abrió", "success");
+        kRechazadas = Ui.kpi(org.kordamp.ikonli.feather.Feather.X_CIRCLE, "Rechazadas", "desde que se abrió", "danger");
+        kDentro = Ui.kpi(org.kordamp.ikonli.feather.Feather.USERS, "Dentro", "en el complejo", "accent");
         kpiPane.getChildren().setAll(kSolicitudes, kAprobadas, kRechazadas, kDentro);
         actualizarContadores();
         cargarDentro();

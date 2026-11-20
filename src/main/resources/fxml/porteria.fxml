@@ -16,11 +16,48 @@
           <TextField fx:id="documentoField" promptText="Número de documento y Enter" HBox.hgrow="ALWAYS"
                      onAction="#onBuscar" accessibleText="Número de documento de la persona"/>
           <Button text="Buscar" onAction="#onBuscar" styleClass="accent" prefHeight="52">
-            <graphic><FontIcon iconLiteral="mdmz-search" iconSize="20"/></graphic>
+            <graphic><FontIcon iconLiteral="fth-search" iconSize="18"/></graphic>
           </Button>
         </HBox>
-        <Label styleClass="muted" wrapText="true"
-               text="SICA reconoce el caso al buscar: invitado esperado, invitado sin anunciar, trabajador sin carnet o salida que quedó pendiente."/>
+      </VBox>
+
+      <!-- Guía visual: lo que SICA resuelve al buscar (se oculta al abrir una ficha) -->
+      <VBox fx:id="guiaCasos" spacing="12">
+        <Label text="Al buscar, SICA reconoce el caso por usted" styleClass="seccion-titulo"/>
+        <GridPane hgap="14" vgap="14">
+          <columnConstraints>
+            <ColumnConstraints percentWidth="50"/>
+            <ColumnConstraints percentWidth="50"/>
+          </columnConstraints>
+          <VBox GridPane.columnIndex="0" GridPane.rowIndex="0">
+          <VBox styleClass="caso, accent" spacing="8" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <StackPane styleClass="kpi-icono" maxWidth="-Infinity"><FontIcon iconLiteral="fth-calendar"/></StackPane>
+            <Label text="Invitado esperado" styleClass="caso-titulo"/>
+            <Label text="Su empresa lo pre-registró: el ingreso se permite con un clic." styleClass="caso-texto" wrapText="true"/>
+          </VBox>
+          </VBox>
+          <VBox GridPane.columnIndex="1" GridPane.rowIndex="0">
+          <VBox styleClass="caso, warning" spacing="8" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <StackPane styleClass="kpi-icono" maxWidth="-Infinity"><FontIcon iconLiteral="fth-user-plus"/></StackPane>
+            <Label text="Invitado sin anunciar" styleClass="caso-titulo"/>
+            <Label text="Capture sus datos y la empresa que visita lo aprueba en vivo." styleClass="caso-texto" wrapText="true"/>
+          </VBox>
+          </VBox>
+          <VBox GridPane.columnIndex="0" GridPane.rowIndex="1">
+          <VBox styleClass="caso, warning" spacing="8" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <StackPane styleClass="kpi-icono" maxWidth="-Infinity"><FontIcon iconLiteral="fth-credit-card"/></StackPane>
+            <Label text="Trabajador sin carnet" styleClass="caso-titulo"/>
+            <Label text="Queda pendiente hasta que su empresa confirme que es él." styleClass="caso-texto" wrapText="true"/>
+          </VBox>
+          </VBox>
+          <VBox GridPane.columnIndex="1" GridPane.rowIndex="1">
+          <VBox styleClass="caso, danger" spacing="8" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <StackPane styleClass="kpi-icono" maxWidth="-Infinity"><FontIcon iconLiteral="fth-corner-down-right"/></StackPane>
+            <Label text="Salida que quedó pendiente" styleClass="caso-titulo"/>
+            <Label text="SICA cierra la visita anterior antes de registrar el nuevo ingreso." styleClass="caso-texto" wrapText="true"/>
+          </VBox>
+          </VBox>
+        </GridPane>
       </VBox>
 
       <!-- Ficha de la persona -->

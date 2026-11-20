@@ -6,7 +6,7 @@
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.acme.sica.controller.ShellController">
+            fx:controller="com.acme.sica.controller.ShellController" styleClass="shell-raiz">
   <left>
     <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" styleClass="edge-to-edge">
       <VBox fx:id="sidebar" styleClass="sidebar">
@@ -32,7 +32,9 @@
   </left>
 
   <center>
-    <BorderPane>
+    <!-- La "hoja": el área de trabajo flota sobre el tono del menú -->
+    <BorderPane styleClass="hoja">
+      <BorderPane.margin><Insets top="10" right="10" bottom="10"/></BorderPane.margin>
       <top>
         <HBox styleClass="topbar">
           <VBox>
@@ -44,7 +46,7 @@
                   accessibleText="Buscar módulo o acción, atajo Control K">
             <graphic>
               <HBox spacing="10" alignment="CENTER_LEFT">
-                <FontIcon iconLiteral="mdmz-search" iconSize="18"/>
+                <FontIcon iconLiteral="fth-search" iconSize="16"/>
                 <Label text="Buscar módulo o acción"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Label text="Ctrl" styleClass="kbd"/>
@@ -58,11 +60,11 @@
             <tooltip><Tooltip text="Los cambios de otros puestos se reflejan automáticamente"/></tooltip>
           </Label>
           <Button fx:id="bellButton" styleClass="button-icon, flat" onAction="#onBell" accessibleText="Solicitudes pendientes">
-            <graphic><FontIcon iconLiteral="mdmz-notifications" iconSize="20"/></graphic>
+            <graphic><FontIcon iconLiteral="fth-bell" iconSize="18"/></graphic>
             <tooltip><Tooltip text="Solicitudes pendientes"/></tooltip>
           </Button>
           <MenuButton styleClass="flat" accessibleText="Opciones de accesibilidad">
-            <graphic><FontIcon iconLiteral="mdal-format_size" iconSize="20"/></graphic>
+            <graphic><FontIcon iconLiteral="fth-sliders" iconSize="18"/></graphic>
             <items>
               <MenuItem text="Cambiar tema claro/oscuro (Ctrl+T)" onAction="#onToggleTheme"/>
               <MenuItem text="Alto contraste" onAction="#onToggleContrast"/>
@@ -76,14 +78,14 @@
             </items>
           </MenuButton>
           <HBox styleClass="user-chip">
-            <FontIcon iconLiteral="mdal-account_circle" iconSize="26"/>
+            <StackPane fx:id="avatarSlot"/>
             <VBox>
               <Label fx:id="userName" styleClass="text-bold"/>
               <Label fx:id="userRole" styleClass="role"/>
             </VBox>
           </HBox>
           <Button styleClass="button-icon, flat" onAction="#onLogout" accessibleText="Cerrar sesión">
-            <graphic><FontIcon iconLiteral="mdmz-power_settings_new" iconSize="20"/></graphic>
+            <graphic><FontIcon iconLiteral="fth-log-out" iconSize="18"/></graphic>
             <tooltip><Tooltip text="Cerrar sesión (Ctrl+L)"/></tooltip>
           </Button>
         </HBox>

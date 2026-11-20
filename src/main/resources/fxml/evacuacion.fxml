@@ -8,11 +8,11 @@
 <VBox spacing="18" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acme.sica.controller.EvacuacionController">
   <HBox spacing="18">
-    <VBox spacing="14" styleClass="card" prefWidth="300" minWidth="260">
+    <VBox spacing="14" styleClass="card, evac-panel" prefWidth="300" minWidth="260">
       <FontIcon iconLiteral="mdal-directions_run" styleClass="evac-icon"/>
       <Label fx:id="contador" text="0" styleClass="evac-counter" accessibleText="Personas dentro del complejo"/>
-      <Label text="personas dentro del complejo en este momento" styleClass="title-4" wrapText="true"/>
-      <Label fx:id="actualizado" styleClass="muted" wrapText="true"/>
+      <Label text="personas dentro del complejo en este momento" styleClass="title-4" wrapText="true" minHeight="-Infinity"/>
+      <Label fx:id="actualizado" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
       <Region VBox.vgrow="ALWAYS"/>
       <Button text="Exportar listado PDF" onAction="#onPdf" styleClass="danger" prefHeight="44" maxWidth="Infinity">
         <graphic><FontIcon iconLiteral="mdmz-picture_as_pdf" iconSize="20"/></graphic>

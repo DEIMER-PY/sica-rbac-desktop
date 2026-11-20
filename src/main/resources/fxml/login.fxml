@@ -4,35 +4,43 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import com.acme.sica.view.plano.PlanoComplejo?>
 
 <HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acme.sica.controller.LoginController">
 
-  <!-- Panel de marca -->
-  <VBox styleClass="login-hero" spacing="22" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT" minWidth="420">
-    <FontIcon iconLiteral="mdmz-security" styleClass="hero-logo"/>
-    <Label text="SICA" styleClass="hero-title"/>
-    <Label text="Sistema Integrado de Control de Acceso para Zona Acme. Registro confiable de quién está dentro, aprobaciones en tiempo real y trazabilidad total."
-           styleClass="hero-subtitle" maxWidth="460"/>
-    <VBox spacing="12">
-      <padding><Insets top="18"/></padding>
-      <Label text="Control de acceso basado en roles y permisos" styleClass="hero-feature">
-        <graphic><FontIcon iconLiteral="mdal-admin_panel_settings" iconSize="20"/></graphic>
-      </Label>
-      <Label text="Aprobación de invitados en tiempo real" styleClass="hero-feature">
-        <graphic><FontIcon iconLiteral="mdmz-wifi_tethering" iconSize="20"/></graphic>
-      </Label>
-      <Label text="Bitácora de auditoría inmutable" styleClass="hero-feature">
-        <graphic><FontIcon iconLiteral="mdmz-verified_user" iconSize="20"/></graphic>
-      </Label>
-      <Label text="Modo evacuación con recuento instantáneo" styleClass="hero-feature">
-        <graphic><FontIcon iconLiteral="mdal-directions_run" iconSize="20"/></graphic>
-      </Label>
+  <!-- Panel de marca: el plano del complejo de noche, con la identidad encima -->
+  <StackPane styleClass="login-hero" HBox.hgrow="ALWAYS" minWidth="420">
+    <PlanoComplejo fx:id="planoFondo" styleClass="plano-fondo"/>
+    <Region styleClass="login-velo"/>
+    <VBox spacing="20" alignment="BOTTOM_LEFT" styleClass="login-hero-texto">
+      <StackPane styleClass="brand-mark, brand-mark-grande" maxWidth="-Infinity">
+        <FontIcon iconLiteral="fth-shield"/>
+      </StackPane>
+      <Label text="SICA" styleClass="hero-title"/>
+      <Label text="Control de acceso de Zona Acme: quién está dentro, quién espera y qué pasó, en tiempo real."
+             styleClass="hero-subtitle" maxWidth="470"/>
+      <FlowPane hgap="10" vgap="10" maxWidth="520">
+        <padding><Insets top="8"/></padding>
+        <Label text="Permisos por rol" styleClass="hero-feature">
+          <graphic><FontIcon iconLiteral="fth-key"/></graphic>
+        </Label>
+        <Label text="Aprobación en vivo" styleClass="hero-feature">
+          <graphic><FontIcon iconLiteral="fth-radio"/></graphic>
+        </Label>
+        <Label text="Bitácora inmutable" styleClass="hero-feature">
+          <graphic><FontIcon iconLiteral="fth-lock"/></graphic>
+        </Label>
+        <Label text="Evacuación al instante" styleClass="hero-feature">
+          <graphic><FontIcon iconLiteral="fth-life-buoy"/></graphic>
+        </Label>
+      </FlowPane>
     </VBox>
-  </VBox>
+  </StackPane>
 
   <!-- Formulario -->
   <VBox styleClass="login-card" alignment="CENTER_LEFT" prefWidth="520" minWidth="440">
+    <Label text="Bienvenido de nuevo" styleClass="login-saludo"/>
     <Label text="Iniciar sesión" styleClass="title-1"/>
     <Label text="Ingrese con su correo institucional." styleClass="muted"/>
 
@@ -48,7 +56,7 @@
 
     <Button fx:id="loginButton" text="Ingresar" defaultButton="true" onAction="#onLogin"
             maxWidth="Infinity" prefHeight="42" styleClass="accent">
-      <graphic><FontIcon iconLiteral="mdal-login"/></graphic>
+      <graphic><FontIcon iconLiteral="fth-log-in"/></graphic>
     </Button>
     <ProgressBar fx:id="progress" maxWidth="Infinity" visible="false" managed="false"/>
 
@@ -61,10 +69,10 @@
     <Region VBox.vgrow="ALWAYS"/>
     <HBox spacing="10" alignment="CENTER_LEFT">
       <Button text="Tema" onAction="#onToggleTheme" styleClass="flat" accessibleText="Cambiar tema claro u oscuro">
-        <graphic><FontIcon iconLiteral="mdal-brightness_4"/></graphic>
+        <graphic><FontIcon iconLiteral="fth-moon"/></graphic>
       </Button>
       <Button text="Contraste" onAction="#onToggleContrast" styleClass="flat" accessibleText="Activar alto contraste">
-        <graphic><FontIcon iconLiteral="mdal-invert_colors"/></graphic>
+        <graphic><FontIcon iconLiteral="fth-eye"/></graphic>
       </Button>
       <Region HBox.hgrow="ALWAYS"/>
       <Label fx:id="dbStatus" styleClass="muted"/>

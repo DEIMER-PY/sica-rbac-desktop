@@ -43,6 +43,7 @@ public class LoginController {
     @FXML private VBox demoBox;
     @FXML private FlowPane demoChips;
     @FXML private Label dbStatus;
+    @FXML private com.acme.sica.view.plano.PlanoComplejo planoFondo;
 
     public LoginController(AppContext context, Navigator navigator) {
         this.context = context;
@@ -66,7 +67,23 @@ public class LoginController {
             demoChips.getChildren().add(chip);
         });
         Platform.runLater(emailField::requestFocus);
+        pintarPlanoFondo();
         verificarConexion();
+    }
+
+    /** Ilustración del complejo (sin datos reales: aún no hay sesión). */
+    private void pintarPlanoFondo() {
+        planoFondo.decorativo();
+        javafx.scene.shape.Rectangle recorte = new javafx.scene.shape.Rectangle();
+        javafx.scene.layout.Region hero = (javafx.scene.layout.Region) planoFondo.getParent();
+        recorte.widthProperty().bind(hero.widthProperty());
+        recorte.heightProperty().bind(hero.heightProperty());
+        hero.setClip(recorte);
+        java.util.List<com.acme.sica.model.Empresa> edificios = java.util.stream.IntStream.rangeClosed(1, 6)
+                .mapToObj(i -> new com.acme.sica.model.Empresa(i, java.util.List.of("Torre Norte", "Torre Sur",
+                        "Logística", "Laboratorios", "Oficinas", "Servicios").get(i - 1), null))
+                .toList();
+        planoFondo.actualizar(com.acme.sica.view.plano.EstadoPlano.de(edificios, java.util.List.of(), java.util.List.of()));
     }
 
     private void verificarConexion() {

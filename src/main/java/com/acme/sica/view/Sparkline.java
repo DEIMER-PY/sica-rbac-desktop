@@ -47,12 +47,13 @@ public class Sparkline extends Region {
             return;
         }
         double w = getWidth() - 8;
-        double h = getHeight() - 8;
+        double h = getHeight() - 10;
         double max = valores.stream().mapToDouble(Number::doubleValue).max().orElse(1);
         double min = valores.stream().mapToDouble(Number::doubleValue).min().orElse(0);
         double rango = Math.max(1e-9, max - min);
-        double x0 = 4;
-        double base = 4 + h;
+        double x0 = 0;
+        w = getWidth() - 6;
+        double base = getHeight();
         area.getPoints().addAll(x0, base);
         for (int i = 0; i < n; i++) {
             double x = x0 + w * i / (n - 1);

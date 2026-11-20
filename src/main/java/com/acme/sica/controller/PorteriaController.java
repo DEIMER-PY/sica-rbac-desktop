@@ -58,6 +58,7 @@ public class PorteriaController implements Disposable {
 
     @FXML private TextField documentoField;
     @FXML private VBox fichaCard;
+    @FXML private VBox guiaCasos;
     @FXML private HBox personaBox;
     @FXML private VBox bannerBox;
     @FXML private ComboBox<Empresa> empresaCombo;
@@ -84,6 +85,8 @@ public class PorteriaController implements Disposable {
 
     @FXML
     private void initialize() {
+        guiaCasos.visibleProperty().bind(fichaCard.visibleProperty().or(nuevoCard.visibleProperty()).not());
+        guiaCasos.managedProperty().bind(guiaCasos.visibleProperty());
         Fx.async(() -> ctx.empresaService().listar(), empresas -> {
             empresaCombo.getItems().setAll(empresas);
             nuevoEmpresa.getItems().setAll(empresas);
