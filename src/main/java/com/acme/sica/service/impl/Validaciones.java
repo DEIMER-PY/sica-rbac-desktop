@@ -1,9 +1,8 @@
 package com.acme.sica.service.impl;
 
 import com.acme.sica.exception.BusinessException;
-import com.acme.sica.exception.DataAccessException;
+import com.acme.sica.exception.ConstraintViolationException;
 
-import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.regex.Pattern;
 
 /** Reglas de validación reutilizables por los servicios. */
@@ -63,12 +62,9 @@ final class Validaciones {
     static void borrar(Runnable delete, String entidad) {
         try {
             delete.run();
-        } catch (DataAccessException e) {
-            if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
-                throw new BusinessException("No se puede eliminar " + entidad
+        } catch (ConstraintViolationException e) {
+            throw new BusinessException("No se puede eliminar " + entidad
                         + " porque tiene registros asociados (visitas, usuarios o incidentes).");
-            }
-            throw e;
         }
     }
 
@@ -76,11 +72,8 @@ final class Validaciones {
     static <T> T unico(java.util.function.Supplier<T> op, String mensaje) {
         try {
             return op.get();
-        } catch (DataAccessException e) {
-            if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
-                throw new BusinessException(mensaje);
-            }
-            throw e;
+        } catch (ConstraintViolationException e) {
+            throw new BusinessException(mensaje);
         }
     }
 }

@@ -41,6 +41,8 @@ public abstract class AbstractJdbcRepository {
             try (Connection con = tx.dataSource().getConnection()) {
                 return callback.doWith(con);
             }
+        } catch (java.sql.SQLIntegrityConstraintViolationException e) {
+            throw new com.acme.sica.exception.ConstraintViolationException("Restricción de integridad: " + e.getMessage(), e);
         } catch (SQLException e) {
             throw new DataAccessException("Error de base de datos: " + e.getMessage(), e);
         }

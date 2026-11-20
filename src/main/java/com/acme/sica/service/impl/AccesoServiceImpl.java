@@ -17,10 +17,10 @@ import com.acme.sica.model.Usuario;
 import com.acme.sica.model.Visita;
 import com.acme.sica.repository.PersonaRepository;
 import com.acme.sica.repository.VisitaRepository;
-import com.acme.sica.repository.jdbc.TransactionManager;
+import com.acme.sica.repository.UnitOfWork;
 import com.acme.sica.security.SessionContext;
 import com.acme.sica.service.AccesoService;
-import com.acme.sica.service.AuditLogger;
+import com.acme.sica.events.AuditLogger;
 import com.acme.sica.util.Json;
 
 import java.time.LocalDateTime;
@@ -37,13 +37,13 @@ public class AccesoServiceImpl implements AccesoService {
     private final IngresoStrategyResolver resolver;
     private final VisitaFactory factory;
     private final AuditLogger audit;
-    private final TransactionManager tx;
+    private final UnitOfWork tx;
     private final SessionContext session;
     private final Supplier<LocalDateTime> reloj;
 
     public AccesoServiceImpl(PersonaRepository personas, VisitaRepository visitas, IngresoHandler cadenaIngreso,
                              IngresoStrategyResolver resolver, VisitaFactory factory, AuditLogger audit,
-                             TransactionManager tx, SessionContext session, Supplier<LocalDateTime> reloj) {
+                             UnitOfWork tx, SessionContext session, Supplier<LocalDateTime> reloj) {
         this.personas = personas;
         this.visitas = visitas;
         this.cadenaIngreso = cadenaIngreso;
