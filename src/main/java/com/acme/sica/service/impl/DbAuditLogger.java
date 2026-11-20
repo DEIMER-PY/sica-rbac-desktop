@@ -3,7 +3,7 @@ package com.acme.sica.service.impl;
 import com.acme.sica.model.RegistroAuditoria;
 import com.acme.sica.repository.AuditoriaRepository;
 import com.acme.sica.security.SessionContext;
-import com.acme.sica.service.AuditLogger;
+import com.acme.sica.events.AuditLogger;
 
 public class DbAuditLogger implements AuditLogger {
 

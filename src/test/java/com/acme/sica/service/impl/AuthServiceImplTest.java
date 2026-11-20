@@ -7,7 +7,7 @@ import com.acme.sica.repository.RolRepository;
 import com.acme.sica.repository.UsuarioRepository;
 import com.acme.sica.security.PasswordHasher;
 import com.acme.sica.security.SessionContext;
-import com.acme.sica.service.AuditLogger;
+import com.acme.sica.events.AuditLogger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 

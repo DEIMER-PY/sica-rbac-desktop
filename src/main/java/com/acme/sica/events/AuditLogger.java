@@ -1,4 +1,4 @@
-package com.acme.sica.service;
+package com.acme.sica.events;
 
 /**
  * Puerto de escritura en la bitácora (ISP: separado de la consulta, que sí exige permisos).

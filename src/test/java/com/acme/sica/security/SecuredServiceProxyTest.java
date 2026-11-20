@@ -3,7 +3,7 @@ package com.acme.sica.security;
 import com.acme.sica.exception.AccessDeniedException;
 import com.acme.sica.model.Usuario;
 import com.acme.sica.repository.RolRepository;
-import com.acme.sica.service.AuditLogger;
+import com.acme.sica.events.AuditLogger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

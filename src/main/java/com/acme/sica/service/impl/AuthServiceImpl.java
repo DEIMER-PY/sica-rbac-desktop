@@ -7,7 +7,7 @@ import com.acme.sica.repository.RolRepository;
 import com.acme.sica.repository.UsuarioRepository;
 import com.acme.sica.security.PasswordHasher;
 import com.acme.sica.security.SessionContext;
-import com.acme.sica.service.AuditLogger;
+import com.acme.sica.events.AuditLogger;
 import com.acme.sica.service.AuthService;
 import com.acme.sica.util.Json;
 
@@ -59,5 +59,14 @@ public class AuthServiceImpl implements AuthService {
         session.usuario().ifPresent(u ->
                 audit.registrarComo(u.id(), AuditActions.LOGOUT, "usuarios", u.id(), null));
         session.close();
+    }
+
+    @Override
+    public boolean baseDeDatosDisponible() {
+        try {
+            return !roles.findAll().isEmpty();
+        } catch (com.acme.sica.exception.DataAccessException e) {
+            return false;
+        }
     }
 }
