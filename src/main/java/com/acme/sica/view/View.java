@@ -11,6 +11,7 @@ public enum View {
     PORTERIA("porteria", "Portería", Material2MZ.SENSOR_DOOR, "Operación", Permiso.REGISTRAR_VISITA),
     SOLICITUDES("solicitudes", "Solicitudes y pre-registro", Material2AL.HOW_TO_REG, "Operación", Permiso.APROBAR_VISITA),
     EVACUACION("evacuacion", "Modo evacuación", Material2AL.DIRECTIONS_RUN, "Operación", Permiso.MODO_EVACUACION),
+    PROYECCION("proyeccion", "Proyección en vivo", Material2MZ.TV, "Operación", Permiso.MODO_EVACUACION),
     VISITAS("visitas", "Historial de visitas", Material2AL.HISTORY, "Consultas", Permiso.VER_VISITAS),
     INCIDENTES("incidentes", "Incidentes", Material2MZ.REPORT_PROBLEM, "Consultas", Permiso.VER_INCIDENTES),
     REPORTES("reportes", "Reportes", Material2AL.INSERT_CHART, "Consultas", Permiso.GENERAR_REPORTE),
