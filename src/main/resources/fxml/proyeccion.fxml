@@ -16,7 +16,7 @@
     <Label text="Llene el formulario en su celular: la empresa que visita lo aprobará en vivo desde SICA."
            styleClass="muted" wrapText="true" textAlignment="CENTER"/>
     <Label fx:id="portalEstado" wrapText="true"/>
-    <Button text="Pantalla completa (F11)" onAction="#onPantallaCompleta" styleClass="button-outlined">
+    <Button text="Pantalla completa (Esc para salir)" onAction="#onPantallaCompleta" styleClass="button-outlined">
       <graphic><FontIcon iconLiteral="mdmz-tv"/></graphic>
     </Button>
   </VBox>
