@@ -58,7 +58,7 @@ public final class Fx {
         POOL.submit(task);
     }
 
-    public static void async(Runnable work, Runnable onSuccess) {
+    public static void asyncRun(Runnable work, Runnable onSuccess) {
         async(() -> {
             work.run();
             return Boolean.TRUE;
