@@ -12,4 +12,7 @@ public interface AuthService {
     Usuario login(String email, String password);
 
     void logout();
+
+    /** Comprueba la conectividad con el almacén de datos (no requiere sesión: se usa en la pantalla de login). */
+    boolean baseDeDatosDisponible();
 }

@@ -4,7 +4,7 @@ import com.acme.sica.acceso.ContextoIngreso;
 import com.acme.sica.events.AuditActions;
 import com.acme.sica.model.EstadoVisita;
 import com.acme.sica.repository.VisitaRepository;
-import com.acme.sica.service.AuditLogger;
+import com.acme.sica.events.AuditLogger;
 import com.acme.sica.util.Json;
 
 /**

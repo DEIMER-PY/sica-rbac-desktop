@@ -6,7 +6,7 @@ import com.acme.sica.acceso.VisitaFactory;
 import com.acme.sica.events.AuditActions;
 import com.acme.sica.model.Visita;
 import com.acme.sica.repository.VisitaRepository;
-import com.acme.sica.service.AuditLogger;
+import com.acme.sica.events.AuditLogger;
 import com.acme.sica.util.Json;
 
 /** Trabajador que presenta su carnet: check-in directo. */

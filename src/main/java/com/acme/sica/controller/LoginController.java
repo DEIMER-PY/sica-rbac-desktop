@@ -71,8 +71,8 @@ public class LoginController {
 
     private void verificarConexion() {
         dbStatus.setText("Conectando a la base de datos…");
-        Fx.async(() -> context.auditoriaRepository().maxId(),
-                id -> dbStatus.setText("● Base de datos conectada"),
+        Fx.async(() -> context.authService().baseDeDatosDisponible(),
+                ok -> dbStatus.setText(ok ? "● Base de datos conectada" : "● Base de datos sin datos iniciales"),
                 err -> dbStatus.setText("● Sin conexión a la base de datos (revise config.local.properties)"));
     }
 

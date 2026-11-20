@@ -37,7 +37,7 @@ import com.acme.sica.security.AuthorizationGuard;
 import com.acme.sica.security.SecuredServiceProxy;
 import com.acme.sica.security.SessionContext;
 import com.acme.sica.service.AccesoService;
-import com.acme.sica.service.AuditLogger;
+import com.acme.sica.events.AuditLogger;
 import com.acme.sica.service.AuthService;
 import com.acme.sica.service.EmpresaService;
 import com.acme.sica.service.PersonaService;

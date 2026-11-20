@@ -3,7 +3,7 @@ package com.acme.sica.acceso.chain;
 import com.acme.sica.acceso.ContextoIngreso;
 import com.acme.sica.events.AuditActions;
 import com.acme.sica.exception.BusinessException;
-import com.acme.sica.service.AuditLogger;
+import com.acme.sica.events.AuditLogger;
 import com.acme.sica.util.Json;
 
 /** Eslabón 1: una persona con prohibición de ingreso es rechazada en TODOS los puntos de entrada. */

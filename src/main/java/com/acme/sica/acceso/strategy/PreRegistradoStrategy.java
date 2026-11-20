@@ -7,7 +7,7 @@ import com.acme.sica.exception.BusinessException;
 import com.acme.sica.model.EstadoVisita;
 import com.acme.sica.model.Visita;
 import com.acme.sica.repository.VisitaRepository;
-import com.acme.sica.service.AuditLogger;
+import com.acme.sica.events.AuditLogger;
 import com.acme.sica.util.Json;
 
 /** Flujo 1 (y cierre de los flujos 2/3 ya aprobados): la visita aprobada pasa a 'Dentro' (check-in). */

@@ -1,7 +1,7 @@
 package com.acme.sica.security;
 
 import com.acme.sica.model.Identificable;
-import com.acme.sica.service.AuditLogger;
+import com.acme.sica.events.AuditLogger;
 import com.acme.sica.util.Json;
 
 import java.lang.reflect.InvocationHandler;

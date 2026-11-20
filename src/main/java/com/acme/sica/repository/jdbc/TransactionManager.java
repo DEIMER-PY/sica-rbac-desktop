@@ -1,6 +1,7 @@
 package com.acme.sica.repository.jdbc;
 
 import com.acme.sica.exception.DataAccessException;
+import com.acme.sica.repository.UnitOfWork;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -12,7 +13,7 @@ import java.util.function.Supplier;
  * Los repositorios que se ejecutan dentro de {@link #inTransaction(Supplier)} comparten la misma conexión,
  * por lo que todas sus operaciones se confirman o se revierten juntas.
  */
-public class TransactionManager {
+public class TransactionManager implements UnitOfWork {
 
     private final DataSource dataSource;
     private final ThreadLocal<Connection> current = new ThreadLocal<>();
@@ -21,6 +22,7 @@ public class TransactionManager {
         this.dataSource = dataSource;
     }
 
+    @Override
     public <T> T inTransaction(Supplier<T> work) {
         if (current.get() != null) {          // transacción anidada: se une a la existente
             return work.get();
@@ -42,13 +44,6 @@ public class TransactionManager {
         } catch (SQLException e) {
             throw new DataAccessException("Error gestionando la transacción", e);
         }
-    }
-
-    public void inTransaction(Runnable work) {
-        inTransaction(() -> {
-            work.run();
-            return null;
-        });
     }
 
     /** Conexión de la transacción en curso, o {@code null} si no hay ninguna. */
