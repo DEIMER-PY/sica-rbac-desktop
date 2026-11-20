@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox spacing="18" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acme.sica.controller.EvacuacionController">
+  <HBox spacing="24" alignment="CENTER_LEFT" styleClass="card">
+    <FontIcon iconLiteral="mdal-directions_run" styleClass="evac-icon"/>
+    <VBox>
+      <Label fx:id="contador" text="0" styleClass="evac-counter" accessibleText="Personas dentro del complejo"/>
+      <Label text="personas dentro del complejo en este momento" styleClass="title-4"/>
+      <Label fx:id="actualizado" styleClass="muted"/>
+    </VBox>
+    <Region HBox.hgrow="ALWAYS"/>
+    <VBox spacing="8">
+      <Button text="Exportar listado PDF" onAction="#onPdf" styleClass="danger" prefHeight="44" maxWidth="Infinity">
+        <graphic><FontIcon iconLiteral="mdmz-picture_as_pdf" iconSize="20"/></graphic>
+      </Button>
+      <Button text="Exportar CSV" onAction="#onCsv" styleClass="button-outlined" maxWidth="Infinity">
+        <graphic><FontIcon iconLiteral="mdmz-table_view"/></graphic>
+      </Button>
+    </VBox>
+  </HBox>
+
+  <FlowPane fx:id="porEmpresa" hgap="12" vgap="12"/>
+
+  <VBox styleClass="card" VBox.vgrow="ALWAYS">
+    <HBox spacing="10" alignment="CENTER_LEFT">
+      <Label text="Listado nominal" styleClass="card-title"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <TextField fx:id="filtro" promptText="Buscar…" prefWidth="260"/>
+    </HBox>
+    <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+      <columns>
+        <TableColumn fx:id="colNombre" text="Persona" prefWidth="200"/>
+        <TableColumn fx:id="colDoc" text="Documento" prefWidth="120"/>
+        <TableColumn fx:id="colTipo" text="Tipo" prefWidth="100"/>
+        <TableColumn fx:id="colEmpresa" text="Empresa" prefWidth="180"/>
+        <TableColumn fx:id="colEntrada" text="Entrada" prefWidth="140"/>
+        <TableColumn fx:id="colPlaca" text="Placa" prefWidth="90"/>
+      </columns>
+      <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+    </TableView>
+  </VBox>
+</VBox>
