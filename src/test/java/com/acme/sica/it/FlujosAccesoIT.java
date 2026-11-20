@@ -1,0 +1,196 @@
+package com.acme.sica.it;
+
+import com.acme.sica.acceso.EscenarioIngreso;
+import com.acme.sica.acceso.FichaAcceso;
+import com.acme.sica.acceso.PreRegistro;
+import com.acme.sica.acceso.ResultadoIngreso;
+import com.acme.sica.acceso.SolicitudIngreso;
+import com.acme.sica.config.AppContext;
+import com.acme.sica.events.AuditActions;
+import com.acme.sica.exception.AccessDeniedException;
+import com.acme.sica.exception.BusinessException;
+import com.acme.sica.model.EstadoVisita;
+import com.acme.sica.model.Persona;
+import com.acme.sica.model.RegistroAuditoria;
+import com.acme.sica.model.TipoPersona;
+import com.acme.sica.model.Visita;
+import com.zaxxer.hikari.HikariDataSource;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.utility.MountableFile;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Pruebas de extremo a extremo de los 4 flujos del enunciado contra un MySQL real (Testcontainers). */
+@Tag("integration")
+class FlujosAccesoIT {
+
+    static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0")
+            .withCopyFileToContainer(MountableFile.forHostPath("db/schema.sql"), "/docker-entrypoint-initdb.d/01-schema.sql")
+            .withCopyFileToContainer(MountableFile.forHostPath("db/data.sql"), "/docker-entrypoint-initdb.d/02-data.sql")
+            .withCopyFileToContainer(MountableFile.forHostPath("db/grants.sql"), "/docker-entrypoint-initdb.d/03-grants.sql");
+
+    static HikariDataSource ds;
+    static AppContext ctx;
+
+    @BeforeAll
+    static void start() {
+        MYSQL.start();
+        ds = new HikariDataSource();
+        ds.setJdbcUrl("jdbc:mysql://" + MYSQL.getHost() + ":" + MYSQL.getMappedPort(3306)
+                + "/sica?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=LOCAL&forceConnectionTimeZoneToSession=true");
+        ds.setUsername("sica_app");
+        ds.setPassword("sica_app_change_me");
+        ctx = new AppContext(ds);
+    }
+
+    @AfterAll
+    static void stop() {
+        ds.close();
+        MYSQL.stop();
+    }
+
+    @AfterEach
+    void logout() {
+        ctx.authService().logout();
+    }
+
+    private static void login(String email, String pass) {
+        ctx.authService().login(email, pass);
+    }
+
+    private static List<String> accionesRecientes(int n) {
+        return ctx.auditoriaRepository().findAfter(Math.max(0, ctx.auditoriaRepository().maxId() - n), n)
+                .stream().map(RegistroAuditoria::accion).toList();
+    }
+
+    @Test
+    void flujo1_invitadoPreRegistradoHaceCheckIn() {
+        login("guarda@acme.com", "Guarda2026*");
+        FichaAcceso ficha = ctx.accesoService().consultarPorDocumento("2002002001").orElseThrow();
+        assertEquals(EscenarioIngreso.PRE_REGISTRADO, ficha.escenarioSugerido());
+        assertTrue(ficha.autorizado());
+
+        ResultadoIngreso r = ctx.accesoService().registrarIngreso(new SolicitudIngreso(ficha.persona().id(), false, null, null, null));
+
+        assertEquals(EstadoVisita.DENTRO, r.visita().estado());
+        assertFalse(r.requiereAprobacion());
+        assertTrue(accionesRecientes(3).contains(AuditActions.CHECK_IN));
+    }
+
+    @Test
+    void flujo2_invitadoNoAnunciadoEsAprobadoEnTiempoRealPorSuEmpresa() {
+        login("guarda@acme.com", "Guarda2026*");
+        Persona nuevo = ctx.personaService().crear(Persona.builder().nombre("Invitado Sorpresa").documento("9090909090")
+                .tipo(TipoPersona.INVITADO).build());
+        ResultadoIngreso r = ctx.accesoService().registrarIngreso(new SolicitudIngreso(nuevo.id(), false, 1, "abc-123", "Demo"));
+        assertEquals(EstadoVisita.PENDIENTE, r.visita().estado());
+        assertTrue(r.requiereAprobacion());
+        Integer visitaId = r.visita().id();
+        ctx.authService().logout();
+
+        // Un funcionario de OTRA empresa no puede resolverla
+        login("funcionaria2@acme.com", "Func2026*");
+        assertTrue(ctx.accesoService().pendientes().stream().noneMatch(v -> v.id().equals(visitaId)));
+        assertThrows(BusinessException.class, () -> ctx.accesoService().resolverSolicitud(visitaId, true, null));
+        ctx.authService().logout();
+
+        login("funcionario@acme.com", "Func2026*");
+        assertTrue(ctx.accesoService().pendientes().stream().anyMatch(v -> v.id().equals(visitaId)));
+        Visita aprobada = ctx.accesoService().resolverSolicitud(visitaId, true, "Lo espero en sala 3");
+        assertEquals(EstadoVisita.APROBADO, aprobada.estado());
+        ctx.authService().logout();
+
+        login("guarda@acme.com", "Guarda2026*");
+        Visita dentro = ctx.accesoService().confirmarIngreso(visitaId);
+        assertEquals(EstadoVisita.DENTRO, dentro.estado());
+        Visita fuera = ctx.accesoService().registrarSalida(visitaId);
+        assertEquals(EstadoVisita.FUERA, fuera.estado());
+        assertTrue(fuera.fechaSalida() != null);
+    }
+
+    @Test
+    void flujo3_trabajadorConCarnetOlvidadoQuedaPendienteParaSuEmpresa() {
+        login("guarda@acme.com", "Guarda2026*");
+        Persona valentina = ctx.personaService().buscarPorDocumento("1001001003").orElseThrow();
+
+        ResultadoIngreso r = ctx.accesoService().registrarIngreso(new SolicitudIngreso(valentina.id(), true, null, null, null));
+
+        assertEquals(EscenarioIngreso.CARNET_OLVIDADO, r.escenario());
+        assertEquals(EstadoVisita.PENDIENTE_OLVIDO, r.visita().estado());
+        assertEquals(valentina.empresaId(), r.visita().empresaDestinoId());
+        // no se permite duplicar la solicitud
+        assertThrows(BusinessException.class,
+                () -> ctx.accesoService().registrarIngreso(new SolicitudIngreso(valentina.id(), true, null, null, null)));
+    }
+
+    @Test
+    void flujo4_salidaOlvidadaSeCierraPorSistemaSinBloquearIngreso() {
+        login("guarda@acme.com", "Guarda2026*");
+        Persona jorge = ctx.personaService().buscarPorDocumento("1001001002").orElseThrow();
+        Visita abierta = ctx.visitaRepository().findAbiertaByPersona(jorge.id()).orElseThrow();
+
+        ResultadoIngreso r = ctx.accesoService().registrarIngreso(new SolicitudIngreso(jorge.id(), false, null, null, null));
+
+        assertEquals(EstadoVisita.DENTRO, r.visita().estado());
+        assertEquals(EstadoVisita.CERRADA_SISTEMA, ctx.visitaRepository().findById(abierta.id()).orElseThrow().estado());
+        assertFalse(r.avisos().isEmpty());
+        assertTrue(accionesRecientes(4).contains(AuditActions.CIERRE_SISTEMA_SALIDA_OLVIDADA));
+    }
+
+    @Test
+    void personaBloqueadaEsRechazadaYQuedaAuditado() {
+        login("guarda@acme.com", "Guarda2026*");
+        Persona mateo = ctx.personaService().buscarPorDocumento("3003003001").orElseThrow();
+
+        assertThrows(BusinessException.class,
+                () -> ctx.accesoService().registrarIngreso(new SolicitudIngreso(mateo.id(), false, 1, null, null)));
+
+        assertEquals(AuditActions.INGRESO_DENEGADO, accionesRecientes(1).get(0));
+        assertTrue(ctx.visitaRepository().findPendienteByPersona(mateo.id()).isEmpty());
+    }
+
+    @Test
+    void rbacNiegaOperacionesSinPermiso() {
+        login("funcionario@acme.com", "Func2026*");
+        assertThrows(AccessDeniedException.class,
+                () -> ctx.accesoService().registrarIngreso(new SolicitudIngreso(1, false, null, null, null)));
+        assertThrows(AccessDeniedException.class, () -> ctx.usuarioService().listar());
+    }
+
+    @Test
+    void funcionarioPreRegistraInvitadoConCodigoDePase() {
+        login("funcionario@acme.com", "Func2026*");
+        Visita v = ctx.accesoService().preRegistrar(new PreRegistro("Nueva Invitada", "5550001112", null, null,
+                LocalDateTime.now().plusHours(2), "Entrevista", null));
+        assertEquals(EstadoVisita.APROBADO, v.estado());
+        assertEquals(1, v.empresaDestinoId());
+        assertTrue(v.codigoPase().startsWith("P-"));
+    }
+
+    @Test
+    void bitacoraEsInmutableParaElUsuarioDeLaAplicacion() throws SQLException {
+        try (Connection c = ds.getConnection()) {
+            assertThrows(SQLException.class, () -> c.createStatement().executeUpdate("UPDATE bitacora_auditoria SET detalles = 'x'"));
+            assertThrows(SQLException.class, () -> c.createStatement().executeUpdate("DELETE FROM bitacora_auditoria"));
+        }
+    }
+
+    @Test
+    void loginFallidoQuedaRegistrado() {
+        assertThrows(BusinessException.class, () -> ctx.authService().login("guarda@acme.com", "incorrecta"));
+        assertEquals(AuditActions.LOGIN_FALLIDO, accionesRecientes(1).get(0));
+    }
+}

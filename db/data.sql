@@ -8,6 +8,8 @@
 --   funcionaria2@acme.com / Func2026*    (Funcionario de Empresa - Andina Data)
 -- =====================================================================
 USE sica;
+-- Las fechas de ejemplo se calculan en hora de Colombia (el contenedor suele estar en UTC).
+SET time_zone = '-05:00';
 
 -- ---------- Roles ----------
 INSERT INTO roles (id, nombre_rol) VALUES
