@@ -98,7 +98,7 @@ public class PorteriaController implements Disposable {
         });
 
         solicitudesList.setCellFactory(lv -> new SolicitudCell());
-        solicitudesList.setPlaceholder(new Label("Sin solicitudes ni visitas esperadas por ahora."));
+        solicitudesList.setPlaceholder(Ui.vacio(org.kordamp.ikonli.feather.Feather.INBOX, "Nadie esperado por ahora", "Los invitados pre-registrados y las solicitudes aprobadas aparecerán aquí."));
 
         FilteredList<Visita> filtrada = new FilteredList<>(dentro, v -> true);
         dentroFiltro.textProperty().addListener((o, a, txt) -> filtrada.setPredicate(v -> txt == null || txt.isBlank()
@@ -106,7 +106,7 @@ public class PorteriaController implements Disposable {
                 .toLowerCase().contains(txt.toLowerCase())));
         dentroList.setItems(filtrada);
         dentroList.setCellFactory(lv -> new DentroCell());
-        dentroList.setPlaceholder(new Label("No hay personas dentro."));
+        dentroList.setPlaceholder(Ui.vacio(org.kordamp.ikonli.feather.Feather.USERS, "Nadie dentro", "Cada ingreso registrado en portería aparecerá en esta lista."));
 
         // Observer: cualquier cambio de visitas (de este u otro equipo) refresca la pantalla
         sub = EventBus.get().subscribe(e -> e.is(AuditActions.VISITAS) || e.is(AuditActions.CAMBIO_ESTADO_ACCESO),

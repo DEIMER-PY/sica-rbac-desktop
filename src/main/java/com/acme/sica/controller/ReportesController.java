@@ -81,10 +81,17 @@ public class ReportesController {
         return (hasta.getValue() == null ? LocalDate.now() : hasta.getValue()).plusDays(1).atStartOfDay();
     }
 
+    /** Nombres de empresa en el orden del plano (por id): fijan la letra y el color de cada edificio. */
+    private java.util.List<String> ordenEmpresas = java.util.List.of();
+
     private void cargar() {
         LocalDateTime d = inicio();
         LocalDateTime h = fin();
-        Fx.async(() -> ctx.reporteService().resumen(d, h), this::pintar);
+        Fx.async(() -> ctx.empresaService().listar(), empresas -> {
+            ordenEmpresas = empresas.stream().sorted(java.util.Comparator.comparing(com.acme.sica.model.Empresa::id))
+                    .map(com.acme.sica.model.Empresa::nombre).toList();
+            Fx.async(() -> ctx.reporteService().resumen(d, h), this::pintar);
+        }, err -> Fx.async(() -> ctx.reporteService().resumen(d, h), this::pintar));
     }
 
     private void pintar(ResumenOperativo r) {
@@ -99,7 +106,12 @@ public class ReportesController {
         long max = r.porEmpresa().values().stream().mapToLong(Long::longValue).max().orElse(1);
         empresaBox.getChildren().setAll(r.porEmpresa().entrySet().stream()
                 .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-                .map(e -> Ui.barra(e.getKey(), e.getValue(), max))
+                .map(e -> {
+                    int i = ordenEmpresas.indexOf(e.getKey());
+                    return i < 0 ? Ui.barra(e.getKey(), e.getValue(), max)
+                            : Ui.barra(e.getKey(), e.getValue(), max, com.acme.sica.view.Paleta.edificio(i),
+                                    com.acme.sica.view.plano.EstadoPlano.codigo(i));
+                })
                 .toList());
         if (r.porEmpresa().isEmpty()) {
             empresaBox.getChildren().setAll(new javafx.scene.control.Label("Sin visitas en el periodo."));

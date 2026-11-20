@@ -17,6 +17,7 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
+import com.acme.sica.view.Ui;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -65,7 +66,7 @@ public class EvacuacionController implements Disposable {
         SortedList<Visita> ordenada = new SortedList<>(filtrada);
         ordenada.comparatorProperty().bind(tabla.comparatorProperty());
         tabla.setItems(ordenada);
-        tabla.setPlaceholder(new Label("Nadie dentro del complejo."));
+        tabla.setPlaceholder(Ui.vacio(org.kordamp.ikonli.feather.Feather.CHECK_CIRCLE, "Nadie dentro del complejo", "Todas las personas registradas ya salieron. El complejo está despejado."));
 
         plano.setEvacuacion(true);
         planoEnVivo = new PlanoEnVivo(ctx, plano);

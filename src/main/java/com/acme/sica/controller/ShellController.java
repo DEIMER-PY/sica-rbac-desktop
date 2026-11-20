@@ -58,6 +58,7 @@ public class ShellController {
     private final ToggleGroup group = new ToggleGroup();
 
     @FXML private VBox navBox;
+    @FXML private VBox sidebar;
     @FXML private StackPane contentArea;
     @FXML private Label pageTitle;
     @FXML private Label userName;
@@ -85,6 +86,7 @@ public class ShellController {
         userRole.setText(u.rolNombre() + (u.empresaNombre() != null ? " · " + u.empresaNombre() : ""));
         navigator.setContentArea(contentArea);
         construirMenu();
+        aplicarMenu(PREFS.getBoolean("menuCompacto", false), false);
         animarIndicadorEnVivo();
         vigilarBaseDeDatos();
         suscribirNotificaciones(u);
@@ -116,27 +118,33 @@ public class ShellController {
         int[] atajo = {1};
         porSeccion.forEach((seccion, vistas) -> {
             Label l = new Label(seccion);
-            l.getStyleClass().add("section-label");
+            l.getStyleClass().addAll("section-label", "solo-expandido");
             navBox.getChildren().add(l);
             vistas.forEach(v -> {
                 ToggleButton b = new ToggleButton(v.titulo(), new FontIcon(v.icono()));
                 b.getStyleClass().add("nav-button");
                 b.setMaxWidth(Double.MAX_VALUE);
                 b.setToggleGroup(group);
+                // Ícono + nombre (+ número de atajo a la derecha, como en una placa de señalética).
+                // En el menú compacto solo queda el ícono: el nombre pasa al tooltip.
+                Label texto = new Label(v.titulo());
+                texto.getStyleClass().add("solo-expandido");
+                Region sp = new Region();
+                HBox.setHgrow(sp, Priority.ALWAYS);
+                sp.getStyleClass().add("solo-expandido");
+                HBox contenido = new HBox(14, new FontIcon(v.icono()), texto, sp);
+                contenido.setAlignment(Pos.CENTER_LEFT);
+                contenido.prefWidthProperty().bind(b.widthProperty().subtract(40));
+                b.setGraphic(contenido);
+                b.setText(null);
                 if (atajo[0] <= 9) {
-                    // el número del atajo va a la derecha, como en una placa de señalética
                     Label tecla = new Label(String.valueOf(atajo[0]));
-                    tecla.getStyleClass().add("nav-key");
-                    Region sp = new Region();
-                    HBox.setHgrow(sp, Priority.ALWAYS);
-                    HBox contenido = new HBox(14, new FontIcon(v.icono()), new Label(v.titulo()), sp, tecla);
-                    contenido.setAlignment(Pos.CENTER_LEFT);
-                    contenido.prefWidthProperty().bind(b.widthProperty().subtract(40));
-                    b.setGraphic(contenido);
-                    b.setText(null);
-                    b.setTooltip(new Tooltip("Ctrl+" + atajo[0]));
+                    tecla.getStyleClass().addAll("nav-key", "solo-expandido");
+                    contenido.getChildren().add(tecla);
+                    b.setTooltip(new Tooltip(v.titulo() + "  (Ctrl+" + atajo[0] + ")"));
                     b.setAccessibleText("Abrir " + v.titulo() + ", atajo Control " + atajo[0]);
                 } else {
+                    b.setTooltip(new Tooltip(v.titulo()));
                     b.setAccessibleText("Abrir " + v.titulo());
                 }
                 atajo[0]++;
@@ -251,6 +259,7 @@ public class ShellController {
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.F11), this::onFullScreen);
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.K, KeyCombination.SHORTCUT_DOWN), this::onPaleta);
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.F1), this::onAtajos);
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.B, KeyCombination.SHORTCUT_DOWN), this::onMenu);
     }
 
     /** Todas las acciones de la interfaz como comandos (patrón Command): alimentan la paleta y la ayuda de atajos. */
@@ -264,6 +273,8 @@ public class ShellController {
         }
         lista.add(new CommandPalette.Comando("Buscar módulo o acción", "General", Material2MZ.SEARCH, "Ctrl+K", this::onPaleta));
         lista.add(new CommandPalette.Comando("Atajos de teclado", "General", Material2AL.KEYBOARD, "F1", this::onAtajos));
+        lista.add(new CommandPalette.Comando("Contraer o expandir el menú", "General",
+                org.kordamp.ikonli.feather.Feather.SIDEBAR, "Ctrl+B", this::onMenu));
         lista.add(new CommandPalette.Comando("Cambiar tema claro u oscuro", "Accesibilidad", Material2AL.BRIGHTNESS_6, "Ctrl+T", Theme::toggleDark));
         lista.add(new CommandPalette.Comando("Alto contraste", "Accesibilidad", Material2AL.BRIGHTNESS_MEDIUM, null, Theme::toggleHighContrast));
         lista.add(new CommandPalette.Comando("Aumentar texto", "Accesibilidad", Material2AL.ADD, "Ctrl++", this::onZoomIn));
@@ -271,6 +282,48 @@ public class ShellController {
         lista.add(new CommandPalette.Comando("Pantalla completa", "Accesibilidad", Material2AL.FULLSCREEN, "F11", this::onFullScreen));
         lista.add(new CommandPalette.Comando("Cerrar sesión", "Sesión", Material2MZ.POWER_SETTINGS_NEW, "Ctrl+L", this::onLogout));
         return lista;
+    }
+
+    private static final double MENU_ANCHO = 284;
+    private static final double MENU_COMPACTO = 76;
+    private static final java.util.prefs.Preferences PREFS =
+            java.util.prefs.Preferences.userNodeForPackage(ShellController.class);
+
+    /** Menú compacto: solo íconos (el nombre y el atajo quedan en el tooltip). La preferencia se recuerda. */
+    @FXML
+    private void onMenu() {
+        boolean compacto = !sidebar.getStyleClass().contains("compacto");
+        PREFS.putBoolean("menuCompacto", compacto);
+        aplicarMenu(compacto, true);
+    }
+
+    private void aplicarMenu(boolean compacto, boolean animar) {
+        if (compacto) {
+            sidebar.getStyleClass().add("compacto");
+        } else {
+            sidebar.getStyleClass().remove("compacto");
+        }
+        // en compacto los textos salen del layout; al expandir vuelven cuando el ancho ya creció
+        Runnable textos = () -> sidebar.lookupAll(".solo-expandido").forEach(n -> {
+            n.setVisible(!compacto);
+            n.setManaged(!compacto);
+        });
+        double destino = compacto ? MENU_COMPACTO : MENU_ANCHO;
+        if (!animar) {
+            textos.run();
+            sidebar.setPrefWidth(destino);
+            return;
+        }
+        if (compacto) {
+            textos.run();
+        }
+        javafx.animation.Timeline t = new javafx.animation.Timeline(new javafx.animation.KeyFrame(
+                javafx.util.Duration.millis(220),
+                new javafx.animation.KeyValue(sidebar.prefWidthProperty(), destino, javafx.animation.Interpolator.EASE_BOTH)));
+        if (!compacto) {
+            t.setOnFinished(e -> textos.run());
+        }
+        t.play();
     }
 
     @FXML

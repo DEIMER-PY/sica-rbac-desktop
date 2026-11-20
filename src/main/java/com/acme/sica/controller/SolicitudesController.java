@@ -97,14 +97,14 @@ public class SolicitudesController implements Disposable {
         horaField.setText(LocalTime.now().plusHours(1).withMinute(0).format(Fx.HORA));
 
         pendientesList.setCellFactory(lv -> new PendienteCell());
-        pendientesList.setPlaceholder(new Label("No hay solicitudes pendientes. Le avisaremos cuando llegue una."));
+        pendientesList.setPlaceholder(Ui.vacio(org.kordamp.ikonli.feather.Feather.INBOX, "Bandeja al día", "No hay solicitudes pendientes. Le avisaremos en cuanto llegue una."));
 
         Fx.col(colPersona, Visita::personaNombre);
         Fx.col(colDocumento, Visita::personaDocumento);
         Fx.col(colFecha, v -> v.fechaProgramada());
         Fx.col(colMotivo, Visita::motivo);
         Fx.col(colCodigo, Visita::codigoPase);
-        programadasTable.setPlaceholder(new Label("Sin visitas programadas."));
+        programadasTable.setPlaceholder(Ui.vacio(org.kordamp.ikonli.feather.Feather.CALENDAR, "Sin visitas programadas", "Pre-registre un invitado con el formulario de la derecha."));
         programadasTable.getSelectionModel().selectedItemProperty().addListener((o, a, v) -> {
             if (v != null) {
                 mostrarPase(v);

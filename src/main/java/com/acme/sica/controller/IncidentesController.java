@@ -65,7 +65,7 @@ public class IncidentesController implements Disposable {
         SortedList<Incidente> ordenada = new SortedList<>(filtrada);
         ordenada.comparatorProperty().bind(tabla.comparatorProperty());
         tabla.setItems(ordenada);
-        tabla.setPlaceholder(new Label("No hay incidentes registrados."));
+        tabla.setPlaceholder(Ui.vacio(org.kordamp.ikonli.feather.Feather.ALERT_TRIANGLE, "Sin incidentes registrados", "Cuando un supervisor reporte un incidente aparecerá aquí."));
         tabla.getSelectionModel().selectedItemProperty().addListener((o, a, i) -> {
             detalle.setText(i == null ? "" : i.descripcion());
             detalleMeta.setText(i == null ? "Seleccione un incidente." : "Incidente #" + i.id() + " · " + Fx.fecha(i.fecha())

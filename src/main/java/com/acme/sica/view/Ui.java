@@ -26,7 +26,21 @@ public final class Ui {
 
     /** Barra horizontal proporcional (etiqueta + barra animada + valor), legible con lector de pantalla. */
     public static Node barra(String etiqueta, long valor, long maximo) {
+        return barra(etiqueta, valor, maximo, null, null);
+    }
+
+    /**
+     * Barra con la identidad de un edificio: su placa con la letra del plano y su color.
+     * {@code color} y {@code letra} pueden ser nulos (barra neutra).
+     */
+    public static Node barra(String etiqueta, long valor, long maximo, String color, String letra) {
         Label nombre = new Label(etiqueta);
+        if (letra != null) {
+            Label placa = new Label(letra);
+            placa.getStyleClass().add("placa-mini");
+            nombre.setGraphic(placa);
+            nombre.setGraphicTextGap(10);
+        }
         Label cifra = new Label(String.valueOf(valor));
         cifra.getStyleClass().add("text-bold");
         HBox cabecera = new HBox(nombre, new javafx.scene.layout.Region(), cifra);
@@ -34,6 +48,9 @@ public final class Ui {
 
         javafx.scene.layout.Region relleno = new javafx.scene.layout.Region();
         relleno.getStyleClass().add("hbar-fill");
+        if (color != null) {
+            relleno.setStyle("-fx-background-color: " + color + ";");
+        }
         javafx.scene.layout.Region pista = new javafx.scene.layout.Region();
         pista.getStyleClass().add("hbar-track");
         StackPane barra = new StackPane(pista, relleno);
@@ -52,6 +69,33 @@ public final class Ui {
         VBox fila = new VBox(6, cabecera, barra);
         fila.setAccessibleText(etiqueta + ": " + valor);
         return fila;
+    }
+
+    /**
+     * Estado vacío ilustrado: ícono dentro de anillos concéntricos (como una señal de radar),
+     * un título que dice qué pasa y un texto que dice qué hacer o qué esperar.
+     */
+    public static VBox vacio(Ikon icon, String titulo, String texto) {
+        javafx.scene.shape.Circle onda2 = new javafx.scene.shape.Circle(46);
+        onda2.getStyleClass().add("vacio-onda");
+        javafx.scene.shape.Circle onda1 = new javafx.scene.shape.Circle(34);
+        onda1.getStyleClass().addAll("vacio-onda", "cerca");
+        javafx.scene.shape.Circle nucleo = new javafx.scene.shape.Circle(23);
+        nucleo.getStyleClass().add("vacio-nucleo");
+        StackPane figura = new StackPane(onda2, onda1, nucleo, new FontIcon(icon));
+        figura.getStyleClass().add("vacio-figura");
+        Label t = new Label(titulo);
+        t.getStyleClass().add("vacio-titulo");
+        Label d = new Label(texto);
+        d.getStyleClass().add("vacio-texto");
+        d.setWrapText(true);
+        d.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+        d.setMaxWidth(340);
+        VBox box = new VBox(10, figura, t, d);
+        box.setAlignment(Pos.CENTER);
+        box.getStyleClass().add("vacio");
+        box.setAccessibleText(titulo + ". " + texto);
+        return box;
     }
 
     /** Tarjeta KPI; el valor se actualiza con {@code ((Label) kpi.getUserData()).setText(...)}. */

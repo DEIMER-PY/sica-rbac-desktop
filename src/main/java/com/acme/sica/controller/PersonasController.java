@@ -96,7 +96,7 @@ public class PersonasController implements Disposable {
         SortedList<Persona> ordenada = new SortedList<>(filtrada);
         ordenada.comparatorProperty().bind(tabla.comparatorProperty());
         tabla.setItems(ordenada);
-        tabla.setPlaceholder(new Label("No hay personas que coincidan con el filtro."));
+        tabla.setPlaceholder(Ui.vacio(org.kordamp.ikonli.feather.Feather.SEARCH, "Nadie coincide con la búsqueda", "Revise el nombre o documento, o quite el filtro de tipo."));
         tabla.setRowFactory(tv -> {
             var row = new javafx.scene.control.TableRow<Persona>();
             row.setOnMouseClicked(e -> {

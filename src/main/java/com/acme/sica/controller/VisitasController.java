@@ -105,7 +105,7 @@ public class VisitasController implements Disposable {
         SortedList<Visita> ordenada = new SortedList<>(filtrada);
         ordenada.comparatorProperty().bind(tabla.comparatorProperty());
         tabla.setItems(ordenada);
-        tabla.setPlaceholder(new Label("Sin visitas en el rango seleccionado."));
+        tabla.setPlaceholder(Ui.vacio(org.kordamp.ikonli.feather.Feather.CALENDAR, "Sin visitas en este rango", "Amplíe las fechas o cambie el estado para ver más visitas."));
         resumen.textProperty().bind(Bindings.createStringBinding(
                 () -> filtrada.size() + " de " + datos.size() + " visitas", filtrada, datos));
 

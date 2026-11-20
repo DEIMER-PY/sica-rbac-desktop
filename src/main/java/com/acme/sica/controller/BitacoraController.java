@@ -19,6 +19,7 @@ import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import com.acme.sica.view.Ui;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
@@ -106,7 +107,7 @@ public class BitacoraController implements Disposable {
         SortedList<RegistroAuditoria> ordenada = new SortedList<>(filtrada);
         ordenada.comparatorProperty().bind(tabla.comparatorProperty());
         tabla.setItems(ordenada);
-        tabla.setPlaceholder(new Label("Sin registros en el rango seleccionado."));
+        tabla.setPlaceholder(Ui.vacio(org.kordamp.ikonli.feather.Feather.SHIELD, "Sin registros en este rango", "Amplíe las fechas o quite filtros para ver más acciones auditadas."));
         resumen.textProperty().bind(Bindings.createStringBinding(
                 () -> filtrada.size() + " de " + datos.size() + " registros", filtrada, datos));
 

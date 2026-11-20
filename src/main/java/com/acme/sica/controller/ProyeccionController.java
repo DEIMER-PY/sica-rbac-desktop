@@ -76,7 +76,7 @@ public class ProyeccionController implements Disposable {
     @FXML private VBox feedBox;
     @FXML private com.acme.sica.view.plano.PlanoComplejo plano;
     private PlanoEnVivo planoEnVivo;
-    @FXML private Label feedVacio;
+    @FXML private javafx.scene.layout.StackPane feedVacio;
 
     public ProyeccionController(AppContext ctx) {
         this.ctx = ctx;
@@ -84,6 +84,10 @@ public class ProyeccionController implements Disposable {
 
     @FXML
     private void initialize() {
+        javafx.scene.layout.VBox espera = Ui.vacio(org.kordamp.ikonli.feather.Feather.RADIO,
+                "Esperando la primera solicitud", "Su solicitud aparecerá aquí al instante.");
+        espera.getStyleClass().add("compacto");
+        feedVacio.getChildren().setAll(espera);
         String url = GatewayApp.urlPublica(AppConfig.get());
         qrImage.setImage(QrCodes.generar(url, 600));
         urlLabel.setText(url);

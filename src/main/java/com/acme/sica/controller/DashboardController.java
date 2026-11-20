@@ -24,7 +24,6 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
-import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2AL;
 import org.kordamp.ikonli.material2.Material2MZ;
@@ -32,7 +31,6 @@ import org.kordamp.ikonli.material2.Material2MZ;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.Map;
 import java.util.stream.IntStream;
 
 public class DashboardController implements Disposable {
@@ -40,19 +38,6 @@ public class DashboardController implements Disposable {
     private static final int MAX_FEED = 12;
 
     /** Traducción de acciones de la bitácora a texto e ícono legibles (Map + lambdas en lugar de if/else). */
-    private static final Map<String, Ikon> ICONOS = Map.ofEntries(
-            Map.entry(AuditActions.CHECK_IN, Material2AL.LOGIN),
-            Map.entry(AuditActions.CHECK_OUT, Material2AL.EXIT_TO_APP),
-            Map.entry(AuditActions.SOLICITUD_INGRESO, Material2AL.HOURGLASS_EMPTY),
-            Map.entry(AuditActions.APROBACION_VISITA, Material2AL.CHECK_CIRCLE),
-            Map.entry(AuditActions.RECHAZO_VISITA, Material2AL.CANCEL),
-            Map.entry(AuditActions.CIERRE_SISTEMA_SALIDA_OLVIDADA, Material2MZ.WARNING),
-            Map.entry(AuditActions.INGRESO_DENEGADO, Material2AL.BLOCK),
-            Map.entry(AuditActions.REGISTRO_INCIDENTE, Material2MZ.REPORT_PROBLEM),
-            Map.entry(AuditActions.PRE_REGISTRO_VISITA, Material2MZ.PERSON_ADD),
-            Map.entry(AuditActions.LOGIN_EXITOSO, Material2AL.ACCOUNT_CIRCLE),
-            Map.entry(AuditActions.LOGIN_FALLIDO, Material2AL.LOCK));
-
     private final AppContext ctx;
     private final Navigator navigator;
     private EventBus.Subscription sub;
@@ -129,9 +114,12 @@ public class DashboardController implements Disposable {
 
         iniciarPlano();
 
-        feedCount.setText("0 eventos");
+        feedCount.setText("en vivo");
         sub = EventBus.get().subscribe(e -> true, e -> Platform.runLater(() -> {
-            agregarAlFeed(e);
+            // la actividad muestra lo que pasa en el complejo, no sesiones ni cambios administrativos
+            if (e.is(AuditActions.VISITAS) || AuditActions.REGISTRO_INCIDENTE.equals(e.accion())) {
+                agregarAlFeed(e);
+            }
             if (reportes && e.is(AuditActions.VISITAS)) {
                 cargarResumen();
             }
@@ -185,9 +173,10 @@ public class DashboardController implements Disposable {
                     serie -> Ui.setSerie(kIncidentes, serie), err -> { });
         }
         if (ctx.session().puede(Permiso.VER_VISITAS)) {
-            Fx.async(() -> com.acme.sica.report.IndicadoresSemana.de(
-                            ctx.accesoService().visitas(LocalDate.now().minusDays(13).atStartOfDay(), hasta), LocalDate.now()),
-                    this::pintarSemana, err -> { });
+            Fx.async(() -> ctx.accesoService().visitas(LocalDate.now().minusDays(13).atStartOfDay(), hasta), visitas -> {
+                pintarSemana(com.acme.sica.report.IndicadoresSemana.de(visitas, LocalDate.now()));
+                precargarActividad(visitas);
+            }, err -> { });
         }
         marcarActualizado();
     }
@@ -242,13 +231,9 @@ public class DashboardController implements Disposable {
         anillo.setValor(s.tasaAprobacion(), "aprobadas");
     }
 
-    /** Colores de los edificios en la barra de ocupación (mismo orden que el plano). */
-    private static final java.util.List<String> COLORES_EDIFICIO =
-            java.util.List.of("#5ee0a0", "#8fb0ff", "#f5b301", "#fb8b84", "#c4a5ff", "#5cd4e6");
-
     private void pintarOcupacion(com.acme.sica.view.plano.EstadoPlano est) {
         if (kDentro != null) {
-            Ui.setSegmentos(kDentro, est.empresas().stream().map(e -> (long) est.dentro(e.id()).size()).toList(), COLORES_EDIFICIO);
+            Ui.setSegmentos(kDentro, est.empresas().stream().map(e -> (long) est.dentro(e.id()).size()).toList(), com.acme.sica.view.Paleta.EDIFICIOS);
         }
     }
 
@@ -266,16 +251,82 @@ public class DashboardController implements Disposable {
         horaChart.getData().setAll(serie);
     }
 
+    /** Movimiento de la actividad reciente: entrada o salida de una visita. */
+    private record Movimiento(com.acme.sica.model.Visita visita, boolean entrada, LocalDateTime fecha) { }
+
+    /** Al abrir, la actividad muestra los últimos movimientos reales; luego se suman los eventos en vivo. */
+    private void precargarActividad(java.util.List<com.acme.sica.model.Visita> visitas) {
+        if (eventos > 0) {
+            return;
+        }
+        java.util.List<Movimiento> movimientos = visitas.stream()
+                .<Movimiento>mapMulti((v, salida) -> {
+                    if (v.fechaEntrada() != null) {
+                        salida.accept(new Movimiento(v, true, v.fechaEntrada()));
+                    }
+                    if (v.fechaSalida() != null) {
+                        salida.accept(new Movimiento(v, false, v.fechaSalida()));
+                    }
+                })
+                .sorted(java.util.Comparator.comparing(Movimiento::fecha).reversed())
+                .limit(7)
+                .toList();
+        feedBox.getChildren().setAll(movimientos.stream().map(m -> filaActividad(
+                m.visita().personaFoto(), m.visita().personaNombre(),
+                (m.entrada() ? "Entró a " : "Salió de ")
+                        + java.util.Objects.requireNonNullElse(m.visita().empresaDestinoNombre(), "el complejo"),
+                cuando(m.fecha()), m.entrada() ? "entrada" : "salida")).toList());
+        Ui.show(feedEmpty, movimientos.isEmpty());
+    }
+
+    /** Hora si es de hoy; si no, el día y la hora. */
+    private static String cuando(LocalDateTime f) {
+        return f.toLocalDate().equals(LocalDate.now()) ? f.format(Fx.HORA)
+                : f.format(java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm", java.util.Locale.forLanguageTag("es")));
+    }
+
+    /** Fila de actividad: avatar con punto de tipo, nombre, acción y hora alineada a la derecha. */
+    private static HBox filaActividad(String foto, String nombre, String accion, String hora, String tipo) {
+        javafx.scene.shape.Circle punto = new javafx.scene.shape.Circle(5);
+        punto.getStyleClass().addAll("actividad-punto", tipo);
+        javafx.scene.layout.StackPane avatar = new javafx.scene.layout.StackPane(Ui.avatar(foto, nombre, 38), punto);
+        javafx.scene.layout.StackPane.setAlignment(punto, javafx.geometry.Pos.BOTTOM_RIGHT);
+        Label quien = new Label(nombre);
+        quien.getStyleClass().add("actividad-nombre");
+        Label que = new Label(accion);
+        que.getStyleClass().add("actividad-accion");
+        VBox textos = new VBox(1, quien, que);
+        HBox.setHgrow(textos, javafx.scene.layout.Priority.ALWAYS);
+        textos.setMinWidth(0);
+        Label h = new Label(hora);
+        h.getStyleClass().add("actividad-hora");
+        h.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        HBox fila = new HBox(12, avatar, textos, h);
+        fila.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        fila.getStyleClass().add("feed-item");
+        fila.setAccessibleText(nombre + ", " + accion + ", " + hora);
+        fila.setFocusTraversable(true);
+        return fila;
+    }
+
+    private static String tipoEvento(String accion) {
+        return switch (accion) {
+            case AuditActions.CHECK_IN, AuditActions.APROBACION_VISITA -> "entrada";
+            case AuditActions.CHECK_OUT -> "salida";
+            case AuditActions.SOLICITUD_INGRESO, AuditActions.PRE_REGISTRO_VISITA -> "solicitud";
+            case AuditActions.RECHAZO_VISITA, AuditActions.INGRESO_DENEGADO, AuditActions.REGISTRO_INCIDENTE,
+                 AuditActions.CIERRE_SISTEMA_SALIDA_OLVIDADA, AuditActions.LOGIN_FALLIDO -> "alerta";
+            default -> "sistema";
+        };
+    }
+
     private void agregarAlFeed(DomainEvent e) {
         Ui.show(feedEmpty, false);
         eventos++;
-        feedCount.setText(eventos + (eventos == 1 ? " evento" : " eventos"));
-        Label titulo = new Label(describir(e));
-        titulo.setWrapText(true);
-        Label hora = new Label(e.fecha() == null ? "" : e.fecha().format(Fx.HORA));
-        hora.getStyleClass().add("muted");
-        HBox item = new HBox(10, new FontIcon(ICONOS.getOrDefault(e.accion(), Material2AL.INFO)), new VBox(2, titulo, hora));
-        item.getStyleClass().add("feed-item");
+        feedCount.setText(eventos + (eventos == 1 ? " evento nuevo" : " eventos nuevos"));
+        String persona = e.detalle("persona").orElse(null);
+        HBox item = filaActividad(null, persona != null ? persona : "SICA", describir(e),
+                e.fecha() == null ? "" : e.fecha().format(Fx.HORA), tipoEvento(e.accion()));
         feedBox.getChildren().add(0, item);
         if (feedBox.getChildren().size() > MAX_FEED) {
             feedBox.getChildren().remove(MAX_FEED, feedBox.getChildren().size());

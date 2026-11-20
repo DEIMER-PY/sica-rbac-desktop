@@ -12,7 +12,6 @@ import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -48,7 +47,7 @@ public class EmpresasController {
         SortedList<Empresa> ordenada = new SortedList<>(filtrada);
         ordenada.comparatorProperty().bind(tabla.comparatorProperty());
         tabla.setItems(ordenada);
-        tabla.setPlaceholder(new Label("Sin empresas."));
+        tabla.setPlaceholder(Ui.vacio(org.kordamp.ikonli.feather.Feather.BRIEFCASE, "Aún no hay empresas", "Registre la primera empresa del complejo con «Nueva empresa»."));
 
         var sinSeleccion = tabla.getSelectionModel().selectedItemProperty().isNull();
         Ui.show(nuevoBtn, ctx.session().puede(Permiso.CREAR_EMPRESA));

@@ -71,9 +71,8 @@ public final class CommandPalette {
         lista.setAccessibleText("Resultados");
         lista.getSelectionModel().selectFirst();
 
-        Label vacio = new Label("Ningún módulo o acción coincide. Pruebe con otra palabra.");
-        vacio.getStyleClass().add("muted");
-        lista.setPlaceholder(vacio);
+        lista.setPlaceholder(Ui.vacio(org.kordamp.ikonli.feather.Feather.SEARCH, "Nada coincide",
+                "Pruebe con otra palabra, por ejemplo «portería» o «reporte»."));
 
         buscar.textProperty().addListener((o, a, q) -> {
             lista.getItems().setAll(comandos.stream().filter(c -> c.coincide(q)).toList());

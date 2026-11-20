@@ -47,9 +47,9 @@
       </VBox>
       <VBox styleClass="card" prefWidth="420" minWidth="340">
         <HBox spacing="8">
-          <Label text="Actividad en vivo" styleClass="card-title"/>
+          <VBox><Label text="Actividad reciente" styleClass="card-title"/><Label text="Entradas y salidas del complejo" styleClass="card-sub"/></VBox>
           <Region HBox.hgrow="ALWAYS"/>
-          <Label fx:id="feedCount" styleClass="badge, accent"/>
+          <Label fx:id="feedCount" styleClass="chip-vivo"/>
         </HBox>
         <VBox fx:id="feedBox" spacing="0"/>
         <Label fx:id="feedEmpty" text="Esperando eventos… cualquier acción en cualquier puesto aparecerá aquí." styleClass="muted" wrapText="true"/>

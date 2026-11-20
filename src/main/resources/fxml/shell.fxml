@@ -9,11 +9,11 @@
             fx:controller="com.acme.sica.controller.ShellController" styleClass="shell-raiz">
   <left>
     <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" styleClass="edge-to-edge">
-      <VBox fx:id="sidebar" styleClass="sidebar">
+      <VBox fx:id="sidebar" styleClass="sidebar" prefWidth="284" minWidth="76">
         <HBox spacing="12" alignment="CENTER_LEFT">
           <padding><Insets left="6" bottom="8"/></padding>
           <StackPane styleClass="brand-mark"><FontIcon iconLiteral="fth-shield"/></StackPane>
-          <VBox>
+          <VBox styleClass="solo-expandido">
             <Label text="SICA" styleClass="brand"/>
             <Label text="Zona Acme" styleClass="brand-sub"/>
           </VBox>
@@ -22,7 +22,7 @@
         <Region VBox.vgrow="ALWAYS"/>
         <HBox styleClass="sidebar-status" alignment="CENTER_LEFT" spacing="8">
           <FontIcon fx:id="dbDot" iconLiteral="mdal-fiber_manual_record" iconSize="12"/>
-          <VBox>
+          <VBox styleClass="solo-expandido">
             <Label fx:id="dbEstado" text="Comprobando base de datos…" styleClass="status-title"/>
             <Label fx:id="dbDetalle" styleClass="status-detail"/>
           </VBox>
@@ -37,9 +37,14 @@
       <BorderPane.margin><Insets top="10" right="10" bottom="10"/></BorderPane.margin>
       <top>
         <HBox styleClass="topbar">
+          <Button fx:id="menuButton" styleClass="button-icon, flat" onAction="#onMenu"
+                  accessibleText="Contraer o expandir el menú, atajo Control B">
+            <graphic><FontIcon iconLiteral="fth-sidebar" iconSize="18"/></graphic>
+            <tooltip><Tooltip text="Contraer o expandir el menú (Ctrl+B)"/></tooltip>
+          </Button>
           <VBox>
             <Label fx:id="pageSection" styleClass="breadcrumb"/>
-            <Label fx:id="pageTitle" styleClass="page-title"/>
+            <Label fx:id="pageTitle" styleClass="page-title" minWidth="-Infinity"/>
           </VBox>
           <Region HBox.hgrow="ALWAYS"/>
           <Button fx:id="searchButton" styleClass="search-launcher" onAction="#onPaleta"
@@ -47,9 +52,9 @@
             <graphic>
               <HBox spacing="10" alignment="CENTER_LEFT">
                 <FontIcon iconLiteral="fth-search" iconSize="16"/>
-                <Label text="Buscar módulo o acción"/>
+                <Label text="Buscar…" minWidth="-Infinity"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label text="Ctrl" styleClass="kbd"/>
+                <Label text="Ctrl" styleClass="kbd" minWidth="-Infinity"/>
                 <Label text="K" styleClass="kbd"/>
               </HBox>
             </graphic>
