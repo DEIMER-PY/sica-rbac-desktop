@@ -7,6 +7,7 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -55,17 +56,105 @@ public final class Ui {
 
     /** Tarjeta KPI; el valor se actualiza con {@code ((Label) kpi.getUserData()).setText(...)}. */
     public static VBox kpi(Ikon icon, String etiqueta, String variante) {
-        Label valor = new Label("—");
-        valor.getStyleClass().add("kpi-value");
+        return kpi(icon, etiqueta, null, variante);
+    }
+
+    /**
+     * Tarjeta KPI: etiqueta en una línea con su ícono, la cifra grande y, opcional, una nota con el periodo.
+     * En una fila HBox las tarjetas se reparten el ancho disponible.
+     */
+    public static VBox kpi(Ikon icon, String etiqueta, String nota, String variante) {
+        StackPane icono = new StackPane(new FontIcon(icon));
+        icono.getStyleClass().add("kpi-icono");
         Label label = new Label(etiqueta);
         label.getStyleClass().add("kpi-label");
-        HBox top = new HBox(10, new FontIcon(icon), label);
+        label.setTooltip(new javafx.scene.control.Tooltip(etiqueta));
+        HBox top = new HBox(10, icono, label);
         top.setAlignment(Pos.CENTER_LEFT);
-        VBox box = new VBox(top, valor);
+
+        Label valor = new Label("—");
+        valor.getStyleClass().add("kpi-value");
+        Label tendencia = new Label();
+        tendencia.getStyleClass().add("tendencia");
+        show(tendencia, false);
+        HBox fila = new HBox(10, valor, tendencia);
+        fila.setAlignment(Pos.CENTER_LEFT);
+
+        VBox box = new VBox(top, fila);
+        if (nota != null) {
+            Label n = new Label(nota);
+            n.getStyleClass().add("kpi-nota");
+            box.getChildren().add(n);
+        }
+        StackPane grafico = new StackPane();
+        grafico.getStyleClass().add("kpi-grafico");
+        show(grafico, false);
+        box.getChildren().add(grafico);
+
         box.getStyleClass().addAll("kpi", variante);
         box.setUserData(valor);
+        box.getProperties().put("etiqueta", etiqueta + (nota == null ? "" : ", " + nota));
+        box.getProperties().put("tendencia", tendencia);
+        box.getProperties().put("grafico", grafico);
         box.setAccessibleText(etiqueta);
+        HBox.setHgrow(box, javafx.scene.layout.Priority.ALWAYS);
+        box.setMaxWidth(Double.MAX_VALUE);
         return box;
+    }
+
+    /** Chip de variación porcentual frente al periodo anterior; {@code null} lo oculta. */
+    public static void setTendencia(VBox kpi, Double porcentaje, boolean subirEsBueno) {
+        Label t = (Label) kpi.getProperties().get("tendencia");
+        if (porcentaje == null || porcentaje.isNaN() || porcentaje.isInfinite()) {
+            show(t, false);
+            return;
+        }
+        long pct = Math.round(porcentaje);
+        t.getStyleClass().removeAll("sube", "baja", "igual");
+        boolean bueno = (pct > 0) == subirEsBueno;
+        t.getStyleClass().add(pct == 0 ? "igual" : bueno ? "sube" : "baja");
+        t.setText((pct > 0 ? "↑ +" : pct < 0 ? "↓ " : "") + pct + " %");
+        t.setAccessibleText("Variación frente a la semana anterior: " + pct + " por ciento");
+        show(t, true);
+    }
+
+    /** Mini gráfico de tendencia al pie de la tarjeta. */
+    public static void setSerie(VBox kpi, java.util.List<? extends Number> valores) {
+        StackPane g = (StackPane) kpi.getProperties().get("grafico");
+        Sparkline sp = g.getChildren().isEmpty() || !(g.getChildren().get(0) instanceof Sparkline s0) ? new Sparkline() : s0;
+        sp.setValores(valores);
+        g.getChildren().setAll(sp);
+        show(g, true);
+    }
+
+    /** Barra segmentada (p. ej. ocupación por edificio) al pie de la tarjeta. */
+    public static void setSegmentos(VBox kpi, java.util.List<Long> valores, java.util.List<String> colores) {
+        StackPane g = (StackPane) kpi.getProperties().get("grafico");
+        HBox barra = new HBox(4);
+        barra.setPrefHeight(8);
+        barra.setMaxHeight(8);
+        long total = valores.stream().mapToLong(Long::longValue).sum();
+        if (total == 0) {
+            Region pista = new Region();
+            pista.getStyleClass().add("segmentos-pista");
+            HBox.setHgrow(pista, javafx.scene.layout.Priority.ALWAYS);
+            barra.getChildren().add(pista);
+        }
+        for (int i = 0; i < valores.size(); i++) {
+            if (valores.get(i) == 0) {
+                continue;
+            }
+            Region seg = new Region();
+            seg.setStyle("-fx-background-color: " + colores.get(i % colores.size()) + "; -fx-background-radius: 4;");
+            seg.setPrefWidth(1000.0 * valores.get(i) / total);
+            seg.setMinWidth(8);
+            HBox.setHgrow(seg, javafx.scene.layout.Priority.ALWAYS);
+            barra.getChildren().add(seg);
+        }
+        StackPane.setAlignment(barra, Pos.BOTTOM_LEFT);
+        g.getChildren().setAll(barra);
+        g.setMinHeight(26);
+        show(g, true);
     }
 
     /**
@@ -89,9 +178,15 @@ public final class Ui {
     }
 
     public static void setKpi(VBox kpi, Object valor) {
-        ((Label) kpi.getUserData()).setText(String.valueOf(valor));
-        String etiqueta = ((Label) ((HBox) kpi.getChildren().get(0)).getChildren().get(1)).getText();
-        kpi.setAccessibleText(etiqueta + ": " + valor);
+        Label l = (Label) kpi.getUserData();
+        String texto = String.valueOf(valor);
+        l.setText(texto);
+        // Cifras largas (p. ej. "6 h 40 min") en un tamaño menor para que nunca se corten
+        l.getStyleClass().remove("largo");
+        if (texto.length() > 5) {
+            l.getStyleClass().add("largo");
+        }
+        kpi.setAccessibleText(kpi.getProperties().get("etiqueta") + ": " + texto);
     }
 
     public static Label badge(String texto, String variante) {

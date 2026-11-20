@@ -4,6 +4,7 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import com.acme.sica.view.plano.PlanoComplejo?>
 
 <HBox spacing="20" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acme.sica.controller.ProyeccionController">
@@ -29,9 +30,11 @@
         <graphic><FontIcon iconLiteral="mdal-lock"/></graphic>
       </Label>
     </HBox>
-    <Label text="Contadores desde que se abrió esta pantalla" styleClass="muted"/>
-    <FlowPane fx:id="kpiPane" hgap="14" vgap="14"/>
-    <VBox styleClass="card" VBox.vgrow="ALWAYS">
+    <VBox styleClass="card" VBox.vgrow="ALWAYS" minHeight="300">
+      <PlanoComplejo fx:id="plano" VBox.vgrow="ALWAYS"/>
+    </VBox>
+    <HBox fx:id="kpiPane" spacing="14"/>
+    <VBox styleClass="card" minHeight="150" maxHeight="260">
       <VBox fx:id="feedBox" spacing="8" accessibleText="Actividad reciente"/>
       <Label fx:id="feedVacio" text="Esperando la primera solicitud…" styleClass="muted"/>
     </VBox>

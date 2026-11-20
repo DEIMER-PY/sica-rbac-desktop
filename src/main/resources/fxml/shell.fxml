@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
@@ -9,8 +10,9 @@
   <left>
     <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" styleClass="edge-to-edge">
       <VBox fx:id="sidebar" styleClass="sidebar">
-        <HBox spacing="10" alignment="CENTER_LEFT">
-          <FontIcon iconLiteral="mdmz-security" styleClass="brand-icon"/>
+        <HBox spacing="12" alignment="CENTER_LEFT">
+          <padding><Insets left="6" bottom="8"/></padding>
+          <StackPane styleClass="brand-mark"><FontIcon iconLiteral="fth-shield"/></StackPane>
           <VBox>
             <Label text="SICA" styleClass="brand"/>
             <Label text="Zona Acme" styleClass="brand-sub"/>

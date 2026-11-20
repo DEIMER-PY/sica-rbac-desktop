@@ -3,18 +3,17 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import com.acme.sica.view.plano.PlanoComplejo?>
 
 <VBox spacing="18" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acme.sica.controller.EvacuacionController">
-  <HBox spacing="24" alignment="CENTER_LEFT" styleClass="card">
-    <FontIcon iconLiteral="mdal-directions_run" styleClass="evac-icon"/>
-    <VBox>
+  <HBox spacing="18">
+    <VBox spacing="14" styleClass="card" prefWidth="300" minWidth="260">
+      <FontIcon iconLiteral="mdal-directions_run" styleClass="evac-icon"/>
       <Label fx:id="contador" text="0" styleClass="evac-counter" accessibleText="Personas dentro del complejo"/>
-      <Label text="personas dentro del complejo en este momento" styleClass="title-4"/>
-      <Label fx:id="actualizado" styleClass="muted"/>
-    </VBox>
-    <Region HBox.hgrow="ALWAYS"/>
-    <VBox spacing="8">
+      <Label text="personas dentro del complejo en este momento" styleClass="title-4" wrapText="true"/>
+      <Label fx:id="actualizado" styleClass="muted" wrapText="true"/>
+      <Region VBox.vgrow="ALWAYS"/>
       <Button text="Exportar listado PDF" onAction="#onPdf" styleClass="danger" prefHeight="44" maxWidth="Infinity">
         <graphic><FontIcon iconLiteral="mdmz-picture_as_pdf" iconSize="20"/></graphic>
       </Button>
@@ -22,11 +21,16 @@
         <graphic><FontIcon iconLiteral="mdmz-table_view"/></graphic>
       </Button>
     </VBox>
+    <VBox styleClass="card" spacing="10" HBox.hgrow="ALWAYS">
+      <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Rutas al punto de encuentro" styleClass="card-title"/>
+        <Label text="Edificios en rojo: tienen personas dentro" styleClass="muted"/>
+      </HBox>
+      <PlanoComplejo fx:id="plano" minHeight="320" prefHeight="440" VBox.vgrow="ALWAYS"/>
+    </VBox>
   </HBox>
 
-  <FlowPane fx:id="porEmpresa" hgap="12" vgap="12"/>
-
-  <VBox styleClass="card" VBox.vgrow="ALWAYS">
+  <VBox styleClass="card" VBox.vgrow="ALWAYS" minHeight="220">
     <HBox spacing="10" alignment="CENTER_LEFT">
       <Label text="Listado nominal" styleClass="card-title"/>
       <Region HBox.hgrow="ALWAYS"/>

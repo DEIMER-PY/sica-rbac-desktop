@@ -9,7 +9,6 @@ import com.acme.sica.report.PdfReportExporter;
 import com.acme.sica.view.Disposable;
 import com.acme.sica.view.Exportador;
 import com.acme.sica.view.Fx;
-import com.acme.sica.view.Ui;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
@@ -22,15 +21,9 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.FlowPane;
 import javafx.util.Duration;
-import org.kordamp.ikonli.material2.Material2AL;
 
 import java.time.LocalDateTime;
-import java.util.Map;
-import java.util.Optional;
-import java.util.TreeMap;
-import java.util.stream.Collectors;
 
 /** Recuento instantáneo de quién está dentro (resuelve el problema de seguridad n.º 1 del enunciado). */
 public class EvacuacionController implements Disposable {
@@ -42,7 +35,8 @@ public class EvacuacionController implements Disposable {
 
     @FXML private Label contador;
     @FXML private Label actualizado;
-    @FXML private FlowPane porEmpresa;
+    @FXML private com.acme.sica.view.plano.PlanoComplejo plano;
+    private PlanoEnVivo planoEnVivo;
     @FXML private TextField filtro;
     @FXML private TableView<Visita> tabla;
     @FXML private TableColumn<Visita, String> colNombre;
@@ -73,6 +67,10 @@ public class EvacuacionController implements Disposable {
         tabla.setItems(ordenada);
         tabla.setPlaceholder(new Label("Nadie dentro del complejo."));
 
+        plano.setEvacuacion(true);
+        planoEnVivo = new PlanoEnVivo(ctx, plano);
+        planoEnVivo.cargar();
+
         sub = EventBus.get().subscribe(e -> e.is(AuditActions.VISITAS), e -> Platform.runLater(this::cargar));
         reloj = new Timeline(new KeyFrame(Duration.seconds(30), e -> cargar()));
         reloj.setCycleCount(Timeline.INDEFINITE);
@@ -85,13 +83,6 @@ public class EvacuacionController implements Disposable {
             datos.setAll(lista);
             contador.setText(String.valueOf(lista.size()));
             actualizado.setText("Actualizado " + LocalDateTime.now().format(Fx.HORA) + " · se actualiza automáticamente");
-            Map<String, Long> conteo = lista.stream().collect(Collectors.groupingBy(
-                    v -> Optional.ofNullable(v.empresaDestinoNombre()).orElse("Sin empresa"), TreeMap::new, Collectors.counting()));
-            porEmpresa.getChildren().setAll(conteo.entrySet().stream().map(en -> {
-                var k = Ui.kpi(Material2AL.BUSINESS, en.getKey(), "danger");
-                Ui.setKpi(k, en.getValue());
-                return k;
-            }).toList());
         });
     }
 
@@ -114,6 +105,9 @@ public class EvacuacionController implements Disposable {
         }
         if (reloj != null) {
             reloj.stop();
+        }
+        if (planoEnVivo != null) {
+            planoEnVivo.dispose();
         }
     }
 }

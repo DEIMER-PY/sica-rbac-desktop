@@ -2,19 +2,40 @@
 
 <?import javafx.scene.chart.*?>
 <?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.*?>
+<?import com.acme.sica.view.plano.PlanoComplejo?>
 
 <ScrollPane fitToWidth="true" styleClass="edge-to-edge" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.acme.sica.controller.DashboardController">
   <VBox spacing="18">
-    <VBox styleClass="card, hero" spacing="10">
-      <Label fx:id="subtitulo" styleClass="muted"/>
-      <Label fx:id="saludo" styleClass="title-1"/>
-      <Label fx:id="resumen" styleClass="hero-resumen" wrapText="true" maxWidth="760"/>
-      <FlowPane fx:id="accesosPane" hgap="10" vgap="10"/>
-    </VBox>
+    <HBox styleClass="card, hero" spacing="24" alignment="CENTER_LEFT">
+      <VBox spacing="10" HBox.hgrow="ALWAYS">
+        <HBox spacing="10" alignment="CENTER_LEFT">
+          <Label fx:id="subtitulo" styleClass="hero-fecha"/>
+          <Label fx:id="chipVivo" styleClass="chip-vivo"/>
+        </HBox>
+        <Label fx:id="saludo" styleClass="title-1"/>
+        <Label fx:id="resumen" styleClass="hero-resumen" wrapText="true" maxWidth="680"/>
+        <FlowPane fx:id="accesosPane" hgap="10" vgap="10">
+          <padding><Insets top="6"/></padding>
+        </FlowPane>
+      </VBox>
+      <StackPane fx:id="anilloSlot" minWidth="150"/>
+    </HBox>
 
-    <FlowPane fx:id="kpiPane" hgap="16" vgap="16"/>
+    <HBox fx:id="kpiPane" spacing="16"/>
+
+    <VBox fx:id="planoCard" styleClass="card, plano-card" spacing="14">
+      <HBox spacing="12" alignment="CENTER_LEFT">
+        <Label text="Zona Acme en vivo" styleClass="plano-card-titulo"/>
+        <Label fx:id="planoResumen" styleClass="muted"/>
+      </HBox>
+      <HBox spacing="18">
+        <PlanoComplejo fx:id="plano" HBox.hgrow="ALWAYS" minHeight="380"/>
+        <VBox fx:id="planoDetalle" styleClass="plano-detalle" prefWidth="320" minWidth="280" maxWidth="340"/>
+      </HBox>
+    </VBox>
 
     <HBox spacing="18">
       <VBox fx:id="chartCard" styleClass="card" HBox.hgrow="ALWAYS" minHeight="340">

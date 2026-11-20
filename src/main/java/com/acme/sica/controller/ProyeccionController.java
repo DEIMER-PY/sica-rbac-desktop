@@ -73,8 +73,10 @@ public class ProyeccionController implements Disposable {
     @FXML private ImageView qrImage;
     @FXML private Label urlLabel;
     @FXML private Label portalEstado;
-    @FXML private FlowPane kpiPane;
+    @FXML private javafx.scene.layout.Pane kpiPane;
     @FXML private VBox feedBox;
+    @FXML private com.acme.sica.view.plano.PlanoComplejo plano;
+    private PlanoEnVivo planoEnVivo;
     @FXML private Label feedVacio;
 
     public ProyeccionController(AppContext ctx) {
@@ -88,13 +90,16 @@ public class ProyeccionController implements Disposable {
         urlLabel.setText(url);
         verificarPortal(url);
 
-        kSolicitudes = Ui.kpi(Material2AL.HOURGLASS_EMPTY, "Solicitudes", "warning");
-        kAprobadas = Ui.kpi(Material2AL.CHECK_CIRCLE, "Aprobadas", "success");
-        kRechazadas = Ui.kpi(Material2AL.CANCEL, "Rechazadas", "danger");
-        kDentro = Ui.kpi(Material2MZ.PEOPLE, "Personas dentro", "accent");
+        kSolicitudes = Ui.kpi(Material2AL.HOURGLASS_EMPTY, "Solicitudes", "desde que se abrió", "warning");
+        kAprobadas = Ui.kpi(Material2AL.CHECK_CIRCLE, "Aprobadas", "desde que se abrió", "success");
+        kRechazadas = Ui.kpi(Material2AL.CANCEL, "Rechazadas", "desde que se abrió", "danger");
+        kDentro = Ui.kpi(Material2MZ.PEOPLE, "Dentro ahora", "en el complejo", "accent");
         kpiPane.getChildren().setAll(kSolicitudes, kAprobadas, kRechazadas, kDentro);
         actualizarContadores();
         cargarDentro();
+        plano.anonimo();
+        planoEnVivo = new PlanoEnVivo(ctx, plano);
+        planoEnVivo.cargar();
 
         sub = EventBus.get().subscribe(e -> ActividadPublica.PUBLICABLES.contains(e.accion()),
                 e -> Platform.runLater(() -> alEvento(e)));
@@ -184,6 +189,9 @@ public class ProyeccionController implements Disposable {
     public void dispose() {
         if (sub != null) {
             sub.close();
+        }
+        if (planoEnVivo != null) {
+            planoEnVivo.dispose();
         }
     }
 }

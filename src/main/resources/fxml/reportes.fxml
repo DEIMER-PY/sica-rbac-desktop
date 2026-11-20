@@ -31,7 +31,7 @@
       </MenuButton>
     </HBox>
 
-    <FlowPane fx:id="kpiPane" hgap="16" vgap="16"/>
+    <HBox fx:id="kpiPane" spacing="16"/>
 
     <HBox spacing="18">
       <VBox styleClass="card" HBox.hgrow="ALWAYS" prefWidth="400">

@@ -41,7 +41,7 @@ public class ReportesController {
 
     @FXML private DatePicker desde;
     @FXML private DatePicker hasta;
-    @FXML private FlowPane kpiPane;
+    @FXML private javafx.scene.layout.Pane kpiPane;
     @FXML private PieChart estadoChart;
     @FXML private VBox empresaBox;
     @FXML private AreaChart<String, Number> horaChart;

@@ -66,8 +66,17 @@ public class DashboardController implements Disposable {
     @FXML private Label saludo;
     @FXML private Label subtitulo;
     @FXML private Label resumen;
+    @FXML private Label chipVivo;
+    @FXML private javafx.scene.layout.StackPane anilloSlot;
+    private final com.acme.sica.view.Anillo anillo = new com.acme.sica.view.Anillo(56);
     @FXML private FlowPane accesosPane;
-    @FXML private FlowPane kpiPane;
+    @FXML private javafx.scene.layout.Pane kpiPane;
+    @FXML private VBox planoCard;
+    @FXML private com.acme.sica.view.plano.PlanoComplejo plano;
+    @FXML private VBox planoDetalle;
+    @FXML private Label planoResumen;
+    private PlanoEnVivo planoEnVivo;
+    private Integer empresaSeleccionada;
     @FXML private VBox chartCard;
     @FXML private BarChart<String, Number> horaChart;
     @FXML private VBox feedBox;
@@ -88,6 +97,11 @@ public class DashboardController implements Disposable {
                 new java.util.Locale("es", "CO")));
         subtitulo.setText(Character.toUpperCase(fecha.charAt(0)) + fecha.substring(1));
         resumen.setText("Desde aquí ve lo que pasa en el complejo en tiempo real. Use Ctrl+K para ir a cualquier módulo.");
+        chipVivo.setGraphic(new FontIcon(Material2AL.FIBER_MANUAL_RECORD));
+        marcarActualizado();
+        anilloSlot.getChildren().setAll(anillo);
+        anillo.setValor(-1, "aprobadas");
+        Ui.show(anilloSlot, ctx.session().puede(Permiso.VER_VISITAS));
         crearAccesos();
 
         Fx.ejeEntero((javafx.scene.chart.NumberAxis) horaChart.getYAxis());
@@ -95,11 +109,11 @@ public class DashboardController implements Disposable {
         boolean reportes = ctx.session().puede(Permiso.GENERAR_REPORTE);
         Ui.show(chartCard, reportes);
         if (reportes) {
-            kDentro = Ui.kpi(Material2MZ.PEOPLE, "Personas dentro ahora", "success");
-            kPendientes = Ui.kpi(Material2AL.HOURGLASS_EMPTY, "Solicitudes pendientes", "warning");
-            kVisitas = Ui.kpi(Material2AL.HISTORY, "Visitas (7 días)", "accent");
-            kOlvidadas = Ui.kpi(Material2MZ.WARNING, "Salidas olvidadas (7 días)", "danger");
-            kIncidentes = Ui.kpi(Material2MZ.REPORT_PROBLEM, "Incidentes (7 días)", "danger");
+            kDentro = Ui.kpi(org.kordamp.ikonli.feather.Feather.USERS, "Dentro ahora", "por edificio", "success");
+            kPendientes = Ui.kpi(org.kordamp.ikonli.feather.Feather.INBOX, "Solicitudes", "esperan respuesta", "warning");
+            kVisitas = Ui.kpi(org.kordamp.ikonli.feather.Feather.ACTIVITY, "Visitas", "últimos 7 días", "accent");
+            kOlvidadas = Ui.kpi(org.kordamp.ikonli.feather.Feather.CLOCK, "Salidas olvidadas", "últimos 7 días", "danger");
+            kIncidentes = Ui.kpi(org.kordamp.ikonli.feather.Feather.ALERT_TRIANGLE, "Incidentes", "últimos 7 días", "danger");
             kpiPane.getChildren().setAll(kDentro, kPendientes, kVisitas, kOlvidadas, kIncidentes);
             enlazar(kDentro, View.EVACUACION, "Ver quién está dentro");
             enlazar(kPendientes, ctx.session().puede(Permiso.APROBAR_VISITA) ? View.SOLICITUDES : View.PORTERIA,
@@ -113,6 +127,8 @@ public class DashboardController implements Disposable {
                     "Use el menú lateral para acceder a sus módulos. La actividad del complejo aparece en tiempo real.", "accent"));
         }
 
+        iniciarPlano();
+
         feedCount.setText("0 eventos");
         sub = EventBus.get().subscribe(e -> true, e -> Platform.runLater(() -> {
             agregarAlFeed(e);
@@ -122,9 +138,58 @@ public class DashboardController implements Disposable {
         }));
     }
 
+    /** Plano vivo: solo para roles que pueden ver quién está dentro (evacuación). */
+    private void iniciarPlano() {
+        boolean disponible = PlanoEnVivo.disponible(ctx);
+        Ui.show(planoCard, disponible);
+        if (!disponible) {
+            return;
+        }
+        plano.setOnSeleccionar(e -> {
+            empresaSeleccionada = e.id();
+            pintarDetalle();
+        });
+        planoEnVivo = new PlanoEnVivo(ctx, plano).alCambiar(est -> {
+            planoResumen.setText(plano.resumen().replace("Plano del complejo. ", ""));
+            pintarOcupacion(est);
+            pintarDetalle();
+        });
+        planoEnVivo.cargar();
+    }
+
+    private void pintarDetalle() {
+        var est = plano.estado();
+        var empresas = est.empresas();
+        int i = empresaSeleccionada == null ? -1
+                : java.util.stream.IntStream.range(0, empresas.size()).filter(k -> empresas.get(k).id().equals(empresaSeleccionada))
+                .findFirst().orElse(-1);
+        if (i < 0) {
+            planoDetalle.getChildren().setAll(com.acme.sica.view.plano.DetalleEdificio.leyenda(est));
+            return;
+        }
+        planoDetalle.getChildren().setAll(com.acme.sica.view.plano.DetalleEdificio.de(empresas.get(i), i, est,
+                () -> navigator.go(View.VISITAS),
+                () -> {
+                    empresaSeleccionada = null;
+                    plano.seleccionar(null);
+                    pintarDetalle();
+                }));
+    }
+
     private void cargarResumen() {
         LocalDateTime hasta = LocalDateTime.now().plusDays(1);
         Fx.async(() -> ctx.reporteService().resumen(hasta.minusDays(8), hasta), this::pintar, err -> { });
+        if (ctx.session().puede(Permiso.VER_INCIDENTES)) {
+            Fx.async(() -> com.acme.sica.report.IndicadoresSemana.porDia(
+                            ctx.incidenteService().listar().stream().map(com.acme.sica.model.Incidente::fecha).toList(), LocalDate.now()),
+                    serie -> Ui.setSerie(kIncidentes, serie), err -> { });
+        }
+        if (ctx.session().puede(Permiso.VER_VISITAS)) {
+            Fx.async(() -> com.acme.sica.report.IndicadoresSemana.de(
+                            ctx.accesoService().visitas(LocalDate.now().minusDays(13).atStartOfDay(), hasta), LocalDate.now()),
+                    this::pintarSemana, err -> { });
+        }
+        marcarActualizado();
     }
 
     /** Accesos rápidos según lo que el rol puede hacer: el inicio es distinto para cada usuario. */
@@ -132,7 +197,7 @@ public class DashboardController implements Disposable {
         record Acceso(View vista, String texto, String estilo) { }
         java.util.List<Acceso> accesos = java.util.List.of(
                 new Acceso(View.PORTERIA, "Abrir portería", "accent"),
-                new Acceso(View.SOLICITUDES, "Revisar solicitudes", "accent"),
+                new Acceso(View.SOLICITUDES, "Revisar solicitudes", "button-outlined"),
                 new Acceso(View.EVACUACION, "Modo evacuación", "button-outlined"),
                 new Acceso(View.BITACORA, "Ver bitácora", "button-outlined"));
         accesos.stream()
@@ -162,6 +227,29 @@ public class DashboardController implements Disposable {
                 : "En los últimos 7 días: " + r.salidasOlvidadas() + (r.salidasOlvidadas() == 1 ? " salida olvidada" : " salidas olvidadas")
                 + " y " + r.incidentes() + (r.incidentes() == 1 ? " incidente." : " incidentes.");
         return dentro + " y " + pend + ". " + alerta;
+    }
+
+    private void marcarActualizado() {
+        chipVivo.setText("Actualizado a las " + LocalTime.now().format(Fx.HORA));
+    }
+
+    /** Mini gráficos, tendencia y anillo: la semana en un vistazo. */
+    private void pintarSemana(com.acme.sica.report.IndicadoresSemana s) {
+        Ui.setSerie(kVisitas, s.visitasPorDia());
+        Ui.setTendencia(kVisitas, s.variacionVisitas(), true);
+        Ui.setSerie(kOlvidadas, s.olvidadasPorDia());
+        Ui.setSerie(kPendientes, s.solicitudesPorDia());
+        anillo.setValor(s.tasaAprobacion(), "aprobadas");
+    }
+
+    /** Colores de los edificios en la barra de ocupación (mismo orden que el plano). */
+    private static final java.util.List<String> COLORES_EDIFICIO =
+            java.util.List.of("#5ee0a0", "#8fb0ff", "#f5b301", "#fb8b84", "#c4a5ff", "#5cd4e6");
+
+    private void pintarOcupacion(com.acme.sica.view.plano.EstadoPlano est) {
+        if (kDentro != null) {
+            Ui.setSegmentos(kDentro, est.empresas().stream().map(e -> (long) est.dentro(e.id()).size()).toList(), COLORES_EDIFICIO);
+        }
     }
 
     private void pintar(ResumenOperativo r) {
@@ -226,6 +314,9 @@ public class DashboardController implements Disposable {
     public void dispose() {
         if (sub != null) {
             sub.close();
+        }
+        if (planoEnVivo != null) {
+            planoEnVivo.dispose();
         }
     }
 }

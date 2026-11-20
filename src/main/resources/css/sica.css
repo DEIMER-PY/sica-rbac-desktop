@@ -1,7 +1,8 @@
 /* ==========================================================================
-   SICA · identidad visual "señalética de edificio + pase de visitante"
+   SICA · identidad "sala de control": noche por defecto, vidrio tintado y el
+   ámbar de seguridad como firma (marca, página activa, placas del plano, anillo).
    Se monta sobre AtlantaFX Primer redefiniendo sus variables (-color-*), así
-   todos los controles heredan la paleta en modo claro y oscuro.
+   todos los controles heredan la paleta en Noche (oscuro) y Día (claro).
 
    1. Tokens          5. Componentes (tarjetas, KPI, insignias)
    2. Tipografía      6. Módulos (portería, evacuación, gráficos, proyección)
@@ -11,83 +12,98 @@
 
 /* ---------- 1. Tokens ---------------------------------------------------- */
 .root {
-  /* Señal: azul de la señalética institucional; Ámbar: marcador de "usted está aquí" */
+  -sica-ambar: #f5b301;
+  -sica-ambar-suave: rgba(245, 179, 1, 0.12);
+  -sica-ambar-borde: rgba(245, 179, 1, 0.38);
+  /* Azul de señalética: lo conservan el login y el plano en ambos temas */
   -sica-senal: #14284b;
   -sica-senal-claro: #1f3a6b;
-  -sica-ambar: #f5b301;
   -sica-sobre-senal: #e8edf5;
   -sica-sobre-senal-suave: #a9b8d1;
 }
 
+/* Día */
 .root.light {
-  -sica-papel: #eef1f5;
+  -sica-papel: #f2f4f8;
+  -sica-panel: #ffffff;
+  -sica-borde: rgba(15, 23, 42, 0.09);
+  -sica-brillo: rgba(52, 97, 230, 0.07);
+  -sica-vidrio: rgba(255, 255, 255, 0);
+  -sica-tinta: #0b1220;
+  -sica-hover: rgba(15, 23, 42, 0.05);
 
-  -color-fg-default: #1b2333;
-  -color-fg-muted: #4a5568;
-  -color-fg-subtle: #6b7486;
-  -color-fg-emphasis: #0b1220;
+  -color-fg-default: #111827;
+  -color-fg-muted: #4b5563;
+  -color-fg-subtle: #6b7280;
+  -color-fg-emphasis: #ffffff;   /* texto SOBRE fondos intensos (botones), como en Primer */
   -color-bg-default: #ffffff;
-  -color-bg-subtle: #f4f6f9;
-  -color-bg-inset: #e9edf2;
-  -color-border-default: #cbd3df;
-  -color-border-muted: #dde3eb;
-  -color-border-subtle: #e6eaf0;
+  -color-bg-subtle: #f6f8fb;
+  -color-bg-inset: #eceff5;
+  -color-border-default: #d6dce6;
+  -color-border-muted: #e3e8ef;
+  -color-border-subtle: #ebeff4;
 
-  -color-accent-fg: #1f4fa3;
-  -color-accent-emphasis: #1f4fa3;
-  -color-accent-muted: #b9cbeb;
-  -color-accent-subtle: #e3ebf8;
+  -color-accent-fg: #2f5be0;
+  -color-accent-emphasis: #3461e6;
+  -color-accent-muted: #c3d2fb;
+  -color-accent-subtle: #e8eefe;
 
-  -color-success-fg: #146c43;
-  -color-success-emphasis: #157a4a;
-  -color-success-muted: #bfe3ce;
-  -color-success-subtle: #e2f3ea;
+  -color-success-fg: #13795b;
+  -color-success-emphasis: #15905f;
+  -color-success-muted: #bfe8d6;
+  -color-success-subtle: #e7f6ef;
 
-  -color-warning-fg: #7a4f00;
+  -color-warning-fg: #8a5a00;
   -color-warning-emphasis: #f5b301;
-  -color-warning-muted: #f7dc8a;
-  -color-warning-subtle: #fff4d1;
+  -color-warning-muted: #fae3a0;
+  -color-warning-subtle: #fff7dc;
 
-  -color-danger-fg: #a61f15;
-  -color-danger-emphasis: #b42318;
-  -color-danger-muted: #f4c1bc;
-  -color-danger-subtle: #fde8e6;
+  -color-danger-fg: #b4232a;
+  -color-danger-emphasis: #d9363e;
+  -color-danger-muted: #f6c7c9;
+  -color-danger-subtle: #fdecec;
 }
 
-/* Modo oscuro: azul noche de la misma señal, nunca negro */
+/* Noche: azul medianoche, nunca negro puro */
 .root.dark {
-  -sica-papel: #0d1830;
+  -sica-papel: #0a0f1a;
+  -sica-panel: #0c1322;
+  -sica-borde: rgba(148, 163, 184, 0.13);
+  -sica-brillo: rgba(79, 124, 255, 0.13);
+  -sica-vidrio: rgba(255, 255, 255, 0.025);
+  -sica-tinta: #ffffff;
+  -sica-hover: rgba(148, 163, 184, 0.08);
 
-  -color-fg-default: #e8edf5;
-  -color-fg-muted: #a9b5c9;
-  -color-fg-subtle: #8593ab;
+  -color-fg-default: #e7ecf5;
+  -color-fg-muted: #9aa6bd;
+  -color-fg-subtle: #6b7891;
   -color-fg-emphasis: #ffffff;
-  -color-bg-default: #13213d;
-  -color-bg-subtle: #1a2b4c;
-  -color-bg-inset: #0f1c36;
-  -color-border-default: #2b3e63;
-  -color-border-muted: #233556;
-  -color-border-subtle: #1f3050;
+  -color-bg-default: #111a2c;
+  -color-bg-subtle: #0f1727;
+  -color-bg-inset: #0b1220;
+  -color-border-default: #24324d;
+  -color-border-muted: #1b2740;
+  -color-border-subtle: #172238;
 
-  -color-accent-fg: #93b6ff;
-  -color-accent-emphasis: #3d6fd1;
-  -color-accent-muted: #2a4677;
-  -color-accent-subtle: #1c3260;
+  -color-accent-fg: #8fb0ff;
+  -color-accent-emphasis: #4f7cff;
+  -color-accent-muted: #233a6e;
+  -color-accent-subtle: #16254a;
 
-  -color-success-fg: #6fdba5;
-  -color-success-emphasis: #1f9a5e;
-  -color-success-muted: #1d4d38;
-  -color-success-subtle: #143a2b;
+  -color-success-fg: #5ee0a0;
+  -color-success-emphasis: #22a06b;
+  -color-success-muted: #17402f;
+  -color-success-subtle: #0f2a20;
 
-  -color-warning-fg: #f7c948;
+  -color-warning-fg: #fbc94a;
   -color-warning-emphasis: #f5b301;
-  -color-warning-muted: #5a4510;
-  -color-warning-subtle: #3a2e0c;
+  -color-warning-muted: #4a3a0e;
+  -color-warning-subtle: #2a210a;
 
-  -color-danger-fg: #ff9a8f;
-  -color-danger-emphasis: #d23b2e;
-  -color-danger-muted: #5c211d;
-  -color-danger-subtle: #3d1714;
+  -color-danger-fg: #fb8b84;
+  -color-danger-emphasis: #e5484d;
+  -color-danger-muted: #4d1f22;
+  -color-danger-subtle: #2a1214;
 }
 
 /* ---------- 2. Tipografía ------------------------------------------------ */
@@ -114,150 +130,140 @@
   -fx-font-family: "Atkinson Hyperlegible";
 }
 
-/* ---------- 3. Estructura: menú como columna de señalética --------------- */
+/* ---------- 3. Estructura ---------------------------------------------- */
+/* Menú del mismo tono que el fondo: la página activa es la que brilla, no el menú */
 .sidebar {
-  -fx-background-color: -sica-senal;
-  -fx-padding: 20 0 20 0;
+  -fx-background-color: -sica-panel;
+  -fx-border-color: transparent -sica-borde transparent transparent;
+  -fx-padding: 20 12 16 12;
   -fx-spacing: 2;
-  -fx-pref-width: 276;
+  -fx-pref-width: 284;
 }
-.sidebar .brand {
-  -fx-font-size: 1.7em;
-  -fx-text-fill: white;
+.brand-mark {
+  -fx-background-color: linear-gradient(to bottom right, #ffd34d, #f5b301 55%, #d48f00);
+  -fx-background-radius: 11;
+  -fx-min-width: 40; -fx-min-height: 40; -fx-max-width: 40; -fx-max-height: 40;
+  -fx-effect: dropshadow(gaussian, rgba(245, 179, 1, 0.45), 18, 0.15, 0, 2);
 }
-.sidebar .brand-sub {
-  -fx-text-fill: -sica-sobre-senal-suave;
-  -fx-font-size: 0.9em;
-}
-.sidebar .brand-icon {
-  -fx-icon-size: 34px;
-  -fx-icon-color: -sica-ambar;
-}
+.brand-mark .ikonli-font-icon { -fx-icon-color: #14284b; -fx-icon-size: 22px; }
+.sidebar .brand { -fx-font-size: 1.35em; -fx-text-fill: -sica-tinta; }
+.sidebar .brand-sub { -fx-text-fill: -color-fg-subtle; -fx-font-size: 0.85em; }
 .sidebar .section-label {
-  -fx-text-fill: -sica-sobre-senal-suave;
-  -fx-font-size: 0.85em;
-  -fx-padding: 18 22 6 22;
+  -fx-text-fill: -color-fg-subtle;
+  -fx-font-size: 0.8em;
+  -fx-padding: 16 12 6 12;
 }
-/* Cada destino es una placa; la activa lleva el marcador ámbar a la izquierda */
 .nav-button {
   -fx-background-color: transparent;
-  -fx-background-radius: 0;
+  -fx-background-radius: 9;
   -fx-border-color: transparent;
-  -fx-border-width: 0 0 0 5;
+  -fx-border-width: 1;
+  -fx-border-radius: 9;
   -fx-alignment: center-left;
-  -fx-padding: 10 18 10 17;
-  -fx-graphic-text-gap: 14;
-  -fx-text-fill: -sica-sobre-senal;
-  -fx-font-size: 1.02em;
+  -fx-padding: 8 12 8 12;
+  -fx-graphic-text-gap: 12;
+  -fx-font-size: 1em;
   -fx-cursor: hand;
 }
-.nav-button .ikonli-font-icon { -fx-icon-color: -sica-sobre-senal-suave; }
-.nav-button:hover { -fx-background-color: -sica-senal-claro; }
+.nav-button .ikonli-font-icon { -fx-icon-color: -color-fg-subtle; -fx-icon-size: 18px; }
+.nav-button .label { -fx-text-fill: -color-fg-muted; }
+.nav-button:hover { -fx-background-color: -sica-hover; }
+.nav-button:hover .label { -fx-text-fill: -color-fg-default; }
 .nav-button:selected {
-  -fx-background-color: -sica-senal-claro;
-  -fx-border-color: -sica-ambar;
-  -fx-text-fill: white;
+  -fx-background-color: -sica-ambar-suave;
+  -fx-border-color: -sica-ambar-borde;
 }
+.nav-button:selected .label { -fx-text-fill: -sica-tinta; }
 .nav-button:selected .ikonli-font-icon { -fx-icon-color: -sica-ambar; }
-.nav-button:focused {
-  -fx-border-color: -sica-ambar;
-  -fx-border-width: 0 0 0 5;
-  -fx-background-color: -sica-senal-claro;
-}
+/* Foco de teclado: anillo ámbar visible, distinto del estado activo */
+.nav-button:focus-visible { -fx-border-color: -sica-ambar; -fx-border-width: 2; }
 
 .topbar {
   -fx-background-color: -sica-papel;
-  -fx-padding: 14 28 14 28;
+  -fx-padding: 12 28 12 28;
   -fx-spacing: 12;
   -fx-alignment: center-left;
-  -fx-border-color: transparent transparent -color-border-muted transparent;
+  -fx-border-color: transparent transparent -sica-borde transparent;
 }
-.page-title { -fx-font-size: 1.6em; }
+.page-title { -fx-font-size: 1.55em; -fx-text-fill: -sica-tinta; }
+/* Brillo azul que nace de la esquina superior: da profundidad sin decorar */
 .content-area {
-  -fx-background-color: -sica-papel;
+  -fx-background-color: radial-gradient(center 100% 0%, radius 85%, -sica-brillo 0%, transparent 100%), -sica-papel;
   -fx-padding: 22 28 28 28;
 }
 .user-chip {
   -fx-background-color: -color-bg-default;
-  -fx-border-color: -color-border-muted;
+  -fx-border-color: -sica-borde;
   -fx-background-radius: 999;
   -fx-border-radius: 999;
   -fx-padding: 4 14 4 6;
   -fx-spacing: 8;
   -fx-alignment: center-left;
 }
-.user-chip .role {
-  -fx-text-fill: -color-fg-muted;
-  -fx-font-size: 0.82em;
-}
-.live-indicator {
-  -fx-text-fill: -color-success-fg;
-  -fx-font-size: 0.9em;
-}
+.user-chip .role { -fx-text-fill: -color-fg-muted; -fx-font-size: 0.82em; }
+.live-indicator { -fx-text-fill: -color-success-fg; -fx-font-size: 0.9em; }
 .live-indicator .ikonli-font-icon { -fx-icon-color: -color-success-fg; }
 
-/* Número del atajo en cada placa del menú */
+/* Número del atajo en cada entrada del menú */
 .nav-key {
   -fx-font-family: "Overpass SemiBold";
-  -fx-font-size: 0.8em;
-  -fx-text-fill: -sica-sobre-senal-suave;
-  -fx-padding: 0 6 0 6;
-  -fx-border-color: -sica-senal-claro;
-  -fx-border-radius: 4;
+  -fx-font-size: 0.75em;
+  -fx-text-fill: -color-fg-subtle;
+  -fx-padding: 0 5 0 5;
+  -fx-background-color: -sica-hover;
+  -fx-background-radius: 4;
 }
-.nav-button .label { -fx-text-fill: -sica-sobre-senal; }
-.nav-button:selected .label { -fx-text-fill: white; }
-.nav-button:selected .nav-key { -fx-text-fill: -sica-ambar; -fx-border-color: -sica-ambar; }
+.nav-button:selected .nav-key { -fx-text-fill: #14284b; -fx-background-color: -sica-ambar; }
 
 .sidebar-status {
-  -fx-padding: 14 22 4 22;
-  -fx-border-color: -sica-senal-claro transparent transparent transparent;
+  -fx-background-color: -color-bg-subtle;
+  -fx-background-radius: 10;
+  -fx-border-color: -sica-borde;
+  -fx-border-radius: 10;
+  -fx-padding: 10 12 10 12;
 }
-.sidebar-status .status-title { -fx-text-fill: -sica-sobre-senal; -fx-font-size: 0.88em; }
-.sidebar-status .status-detail { -fx-text-fill: -sica-sobre-senal-suave; -fx-font-size: 0.8em; }
-.ikonli-font-icon.status-ok    { -fx-icon-color: #4cd18f; }
-.ikonli-font-icon.status-error { -fx-icon-color: #ff8a80; }
+.sidebar-status .status-title { -fx-text-fill: -color-fg-default; -fx-font-size: 0.86em; }
+.sidebar-status .status-detail { -fx-text-fill: -color-fg-subtle; -fx-font-size: 0.78em; }
+.ikonli-font-icon.status-ok    { -fx-icon-color: #34d399; }
+.ikonli-font-icon.status-error { -fx-icon-color: #fb8b84; }
 
-.breadcrumb { -fx-text-fill: -color-fg-muted; -fx-font-size: 0.85em; }
+.breadcrumb { -fx-text-fill: -color-fg-subtle; -fx-font-size: 0.85em; }
 
 /* Lanzador de la paleta de comandos en la barra superior */
 .search-launcher {
   -fx-background-color: -color-bg-default;
-  -fx-border-color: -color-border-default;
-  -fx-background-radius: 8;
-  -fx-border-radius: 8;
+  -fx-border-color: -sica-borde;
+  -fx-background-radius: 9;
+  -fx-border-radius: 9;
   -fx-padding: 7 10 7 12;
   -fx-pref-width: 300;
   -fx-cursor: hand;
 }
-.search-launcher .label { -fx-text-fill: -color-fg-muted; }
+.search-launcher .label { -fx-text-fill: -color-fg-subtle; }
 .search-launcher:hover, .search-launcher:focused { -fx-border-color: -color-accent-emphasis; }
 
 /* Teclas */
 .kbd {
   -fx-font-family: "Overpass SemiBold";
-  -fx-font-size: 0.8em;
+  -fx-font-size: 0.78em;
   -fx-text-fill: -color-fg-muted;
   -fx-background-color: -color-bg-inset;
-  -fx-border-color: -color-border-default;
+  -fx-border-color: -sica-borde;
   -fx-background-radius: 4;
   -fx-border-radius: 4;
   -fx-padding: 1 6 1 6;
 }
 
-/* Paleta de comandos y ayuda de atajos: único elemento con sombra, porque flota sobre la app */
+/* Paleta de comandos y ayuda de atajos: flotan sobre la app */
 .palette {
   -fx-background-color: -color-bg-default;
   -fx-border-color: -color-border-default;
-  -fx-background-radius: 12;
-  -fx-border-radius: 12;
+  -fx-background-radius: 14;
+  -fx-border-radius: 14;
   -fx-padding: 18;
-  -fx-effect: dropshadow(gaussian, rgba(10, 20, 40, 0.35), 32, 0.1, 0, 10);
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 40, 0.1, 0, 14);
 }
-.palette .palette-search {
-  -fx-font-size: 1.25em;
-  -fx-pref-height: 48px;
-}
+.palette .palette-search { -fx-font-size: 1.25em; -fx-pref-height: 48px; }
 .palette .list-view { -fx-background-color: transparent; -fx-border-color: transparent; }
 .palette .list-cell { -fx-padding: 8 10 8 10; -fx-background-radius: 8; }
 .palette .list-cell:selected { -fx-background-color: -color-accent-subtle; }
@@ -304,43 +310,65 @@
 }
 
 /* ---------- 5. Componentes ----------------------------------------------- */
-/* Jerarquía de radios: paneles 10, controles 6 (AtlantaFX), insignias redondas. Sin sombras. */
+/* Vidrio: superficie con un leve reflejo arriba y borde translúcido */
 .card {
-  -fx-background-color: -color-bg-default;
-  -fx-background-radius: 10;
-  -fx-border-color: -color-border-muted;
-  -fx-border-radius: 10;
+  -fx-background-color: linear-gradient(to bottom, -sica-vidrio, transparent 45%), -color-bg-default;
+  -fx-background-radius: 14;
+  -fx-border-color: -sica-borde;
+  -fx-border-radius: 14;
   -fx-padding: 20;
   -fx-spacing: 10;
 }
-.card-title { -fx-font-size: 1.15em; }
+.card-title { -fx-font-size: 1.12em; -fx-text-fill: -sica-tinta; }
+.card-sub { -fx-text-fill: -color-fg-subtle; -fx-font-size: 0.9em; }
 
-/* KPI con franja superior de color, como la banda de un carnet */
+/* KPI: cada tarjeta se tiñe de su color desde arriba, como luz de un piloto */
 .kpi {
-  -kpi-banda: -color-accent-emphasis;
-  -fx-background-color: -kpi-banda, -color-bg-default;
-  -fx-background-insets: 0, 5 0 0 0;
-  -fx-background-radius: 10, 0 0 10 10;
-  -fx-border-color: -color-border-muted;
-  -fx-border-radius: 10;
-  -fx-padding: 18 20 16 20;
-  -fx-spacing: 2;
-  -fx-min-width: 170;
-  -fx-pref-width: 188;
+  -kpi-tinte: rgba(79, 124, 255, 0.16);
+  -kpi-color: -color-accent-fg;
+  -fx-background-color: linear-gradient(to bottom, -kpi-tinte, transparent 92%), -color-bg-default;
+  -fx-background-radius: 14;
+  -fx-border-color: -sica-borde;
+  -fx-border-radius: 14;
+  -fx-padding: 16 18 14 18;
+  -fx-spacing: 6;
+  -fx-min-width: 150;
+  -fx-pref-width: 200;
 }
-.kpi.success { -kpi-banda: -color-success-emphasis; }
-.kpi.warning { -kpi-banda: -color-warning-emphasis; }
-.kpi.danger  { -kpi-banda: -color-danger-emphasis; }
-.kpi-value { -fx-font-size: 2.4em; }
-.kpi-label {
-  -fx-text-fill: -color-fg-muted;
-  -fx-wrap-text: true;
+.kpi { -kpi-tinte: rgba(79, 124, 255, 0.26); }
+.kpi.success { -kpi-tinte: rgba(34, 197, 130, 0.24); -kpi-color: -color-success-fg; }
+.kpi.warning { -kpi-tinte: rgba(245, 179, 1, 0.22);  -kpi-color: -color-warning-fg; }
+.kpi.danger  { -kpi-tinte: rgba(229, 72, 77, 0.24);  -kpi-color: -color-danger-fg; }
+.kpi-icono {
+  -fx-background-color: -kpi-tinte;
+  -fx-background-radius: 8;
+  -fx-border-color: -sica-borde;
+  -fx-border-radius: 8;
+  -fx-min-width: 32; -fx-min-height: 32; -fx-max-width: 32; -fx-max-height: 32;
 }
-.kpi .ikonli-font-icon { -fx-icon-size: 24px; }
-.kpi.accent .ikonli-font-icon  { -fx-icon-color: -color-accent-fg; }
-.kpi.success .ikonli-font-icon { -fx-icon-color: -color-success-fg; }
-.kpi.warning .ikonli-font-icon { -fx-icon-color: -color-warning-fg; }
-.kpi.danger .ikonli-font-icon  { -fx-icon-color: -color-danger-fg; }
+.kpi .ikonli-font-icon { -fx-icon-size: 17px; -fx-icon-color: -kpi-color; }
+.kpi-label { -fx-text-fill: -color-fg-default; -fx-font-family: "Overpass SemiBold"; -fx-text-overrun: ellipsis; }
+.kpi-value { -fx-font-size: 2.3em; -fx-text-fill: -sica-tinta; }
+.kpi-value.largo { -fx-font-size: 1.7em; -fx-padding: 6 0 4 0; }
+.kpi-nota { -fx-text-fill: -color-fg-subtle; -fx-font-size: 0.86em; }
+.tendencia {
+  -fx-font-family: "Overpass SemiBold"; -fx-font-size: 0.8em;
+  -fx-background-radius: 6; -fx-padding: 2 7 2 7;
+}
+.tendencia.sube  { -fx-text-fill: -color-success-fg; -fx-background-color: -color-success-subtle; }
+.tendencia.baja  { -fx-text-fill: -color-danger-fg;  -fx-background-color: -color-danger-subtle; }
+.tendencia.igual { -fx-text-fill: -color-fg-muted;   -fx-background-color: -sica-hover; }
+.sparkline-linea { -fx-stroke: -kpi-color; -fx-stroke-width: 2; -fx-fill: transparent; -fx-stroke-line-join: round; }
+.sparkline-area  { -fx-fill: linear-gradient(to bottom, -kpi-tinte, transparent); -fx-stroke: transparent; }
+.sparkline-punto { -fx-fill: -kpi-color; }
+.segmentos-pista { -fx-background-color: -sica-hover; -fx-background-radius: 4; }
+
+/* Anillo de la tarjeta de saludo */
+.anillo-pista { -fx-stroke: -sica-hover; -fx-stroke-width: 10; -fx-fill: transparent; }
+.anillo-valor { -fx-stroke: -sica-ambar; -fx-stroke-width: 10; -fx-fill: transparent; -fx-stroke-line-cap: round; }
+.anillo-cifra { -fx-font-family: "Overpass ExtraBold"; -fx-font-size: 1.7em; -fx-text-fill: -sica-tinta; }
+.anillo-texto { -fx-text-fill: -color-fg-subtle; -fx-font-size: 0.8em; }
+
 
 .badge {
   -fx-background-radius: 999;
@@ -364,7 +392,7 @@
 /* Tarjetas y filas activables (Ui.activable): mismo foco visible que un botón */
 .activable { -fx-cursor: hand; }
 .kpi.activable:hover { -fx-border-color: -color-accent-emphasis; }
-.kpi.activable:focused {
+.kpi.activable:focus-visible {
   -fx-border-color: -color-accent-emphasis;
   -fx-border-width: 2;
 }
@@ -411,9 +439,19 @@
 }
 
 /* Inicio: tarjeta de saludo */
-.hero { -fx-padding: 24 26 22 26; }
-.hero .title-1 { -fx-font-family: "Overpass ExtraBold"; -fx-font-weight: normal; -fx-font-size: 2.1em; }
-.hero-resumen { -fx-font-size: 1.12em; -fx-text-fill: -color-fg-default; }
+.hero {
+  -fx-padding: 24 28 24 28;
+  -fx-background-color: radial-gradient(center 92% 50%, radius 38%, rgba(245, 179, 1, 0.10), transparent),
+                        linear-gradient(to right, rgba(79, 124, 255, 0.24), transparent 72%), -color-bg-default;
+}
+.hero .title-1 { -fx-font-family: "Overpass ExtraBold"; -fx-font-weight: normal; -fx-font-size: 2.1em; -fx-text-fill: -sica-tinta; }
+.hero-resumen { -fx-font-size: 1.1em; -fx-text-fill: -color-fg-muted; }
+.hero-fecha { -fx-text-fill: -color-accent-fg; -fx-font-family: "Overpass SemiBold"; -fx-font-size: 0.9em; }
+.chip-vivo {
+  -fx-background-color: -sica-hover; -fx-background-radius: 999; -fx-padding: 2 10 2 8;
+  -fx-text-fill: -color-fg-muted; -fx-font-size: 0.82em;
+}
+.chip-vivo .ikonli-font-icon { -fx-icon-color: -color-success-fg; }
 
 /* Evacuación */
 .evac-counter {
@@ -475,10 +513,118 @@
 .proyeccion-item.danger  .ikonli-font-icon { -fx-icon-color: -color-danger-fg; }
 .proyeccion-texto { -fx-font-size: 20px; }
 
+/* Plano vivo del complejo (view/plano/PlanoComplejo) -------------------- */
+.plano { -sica-plano-terreno: -color-bg-subtle; -sica-plano-edificio: -sica-senal; -sica-plano-linea: -color-border-subtle; }
+.root.dark .plano { -sica-plano-terreno: #0b1424; -sica-plano-edificio: #172846; -sica-plano-linea: rgba(96, 165, 250, 0.07); }
+.root.dark .plano-edificio { -fx-stroke: rgba(143, 176, 255, 0.28); -fx-stroke-width: 1.5; }
+.root.dark .plano-bulevar { -fx-fill: #101c31; -fx-stroke: rgba(143, 176, 255, 0.16); }
+.root.dark .plano-sendero { -fx-stroke: #1d3460; }
+.root.dark .plano-terreno { -fx-stroke: rgba(143, 176, 255, 0.18); }
+.root.dark .plano-parqueo { -fx-fill: #0e192c; -fx-stroke: rgba(143, 176, 255, 0.14); }
+.root.dark .plano-calle { -fx-fill: #060a12; }
+.plano-terreno {
+  -fx-fill: -sica-plano-terreno;
+  -fx-stroke: -color-border-default;
+  -fx-stroke-width: 2;
+}
+.plano-reticula { -fx-stroke: -sica-plano-linea; -fx-stroke-width: 1; }
+.plano-calle { -fx-fill: #2a3446; }
+.plano-calle-eje { -fx-stroke: -sica-ambar; -fx-stroke-width: 2; -fx-stroke-dash-array: 18 14; }
+.plano-calle-texto { -fx-text-fill: #c9d2e0; -fx-font-size: 12px; -fx-font-family: "Overpass SemiBold"; }
+.plano-bulevar { -fx-fill: -color-bg-default; -fx-stroke: -color-border-default; }
+.plano-bulevar-eje { -fx-stroke: -color-border-default; -fx-stroke-width: 2; -fx-stroke-dash-array: 6 8; }
+.plano-sendero { -fx-stroke: -color-border-default; -fx-stroke-width: 10; -fx-stroke-line-cap: round; -fx-fill: transparent; }
+.plano-parqueo { -fx-fill: -color-bg-inset; -fx-stroke: -color-border-default; }
+.plano-parqueo-linea { -fx-stroke: -color-fg-subtle; -fx-stroke-width: 1.5; }
+.plano-parqueo-letra {
+  -fx-text-fill: white; -fx-background-color: #1f4fa3; -fx-background-radius: 5;
+  -fx-font-family: "Overpass ExtraBold"; -fx-font-size: 16px; -fx-padding: 0 7;
+}
+.plano-rotulo { -fx-text-fill: -color-fg-muted; -fx-font-family: "Overpass SemiBold"; -fx-font-size: 16px; }
+.plano-norte { -fx-text-fill: -color-fg-subtle; -fx-font-family: "Overpass"; -fx-font-size: 13px; }
+.plano-porteria { -fx-fill: -sica-ambar; -fx-stroke: #a87a00; -fx-stroke-width: 1.5; }
+.plano-porteria-texto { -fx-text-fill: #14284b; -fx-font-family: "Overpass ExtraBold"; -fx-font-size: 18px; }
+.plano-acceso { -fx-fill: -sica-ambar; }
+.plano-alerta { -fx-fill: -color-warning-emphasis; -fx-stroke: white; -fx-stroke-width: 2; }
+.plano-alerta-texto { -fx-text-fill: #14284b; -fx-font-family: "Overpass ExtraBold"; -fx-font-size: 13px; }
+.plano-encuentro { -fx-fill: #157a4a; -fx-stroke: white; -fx-stroke-width: 3; }
+.plano-encuentro-icono { -fx-fill: white; }
+
+.plano-edificio-nodo { -fx-cursor: hand; }
+.plano-edificio { -fx-fill: -sica-plano-edificio; -fx-stroke: transparent; -fx-stroke-width: 3; }
+.plano-edificio-techo { -fx-fill: transparent; -fx-stroke: rgba(255,255,255,0.14); -fx-stroke-width: 1.5; -fx-stroke-dash-array: 4 6; }
+.plano-edificio-nodo:hover .plano-edificio { -fx-stroke: -sica-sobre-senal-suave; }
+.plano-edificio-nodo:focus-visible .plano-edificio,
+.plano-edificio-nodo:seleccionado .plano-edificio { -fx-stroke: -sica-ambar; -fx-stroke-width: 4; }
+.plano-puerta { -fx-fill: -sica-ambar; }
+.plano-placa { -fx-fill: -sica-ambar; }
+.plano-placa-texto { -fx-text-fill: #14284b; -fx-font-family: "Overpass ExtraBold"; -fx-font-size: 20px; }
+.plano-edificio-nombre { -fx-text-fill: white; -fx-font-family: "Overpass"; -fx-font-size: 22px; }
+.plano-edificio-cifra { -fx-text-fill: white; -fx-font-family: "Overpass ExtraBold"; -fx-font-size: 46px; }
+.plano-edificio-sub { -fx-text-fill: -sica-sobre-senal-suave; -fx-font-size: 15px; }
+.plano-edificio-aviso {
+  -fx-text-fill: #14284b; -fx-background-color: -sica-ambar; -fx-background-radius: 10;
+  -fx-padding: 2 10; -fx-font-size: 15px; -fx-font-weight: bold;
+}
+.plano-halo { -fx-fill: transparent; -fx-stroke: -sica-ambar; -fx-stroke-width: 4; }
+.plano-avatar { -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 4, 0, 0, 1); }
+.plano-mas {
+  -fx-text-fill: white; -fx-background-color: rgba(255,255,255,0.16); -fx-background-radius: 12;
+  -fx-padding: 2 8; -fx-font-weight: bold;
+}
+.plano-viajero { -fx-effect: dropshadow(gaussian, -sica-ambar, 12, 0.55, 0, 0); }
+
+.plano-card { -fx-padding: 20 22; }
+.plano-card-titulo { -fx-font-family: "Overpass ExtraBold"; -fx-font-size: 1.45em; -fx-text-fill: -sica-tinta; }
+.plano-detalle {
+  -fx-background-color: -color-bg-subtle;
+  -fx-background-radius: 10;
+  -fx-padding: 16;
+}
+.plano-detalle-placa {
+  -fx-background-color: -sica-ambar; -fx-background-radius: 8; -fx-text-fill: #14284b;
+  -fx-font-family: "Overpass ExtraBold"; -fx-font-size: 22px; -fx-min-width: 42; -fx-min-height: 42;
+  -fx-alignment: center;
+}
+.plano-detalle-nombre { -fx-font-family: "Overpass"; -fx-font-size: 1.25em; -fx-text-fill: -sica-tinta; }
+.plano-detalle-cifra { -fx-font-family: "Overpass ExtraBold"; -fx-font-size: 2em; -fx-text-fill: -sica-tinta; }
+.plano-detalle-tarjeta {
+  -fx-background-color: -color-bg-default; -fx-background-radius: 8; -fx-padding: 8 12;
+  -fx-border-color: -color-border-default; -fx-border-width: 0 0 0 5; -fx-border-radius: 8;
+}
+.plano-detalle-tarjeta.success { -fx-border-color: -color-success-emphasis; }
+.plano-detalle-tarjeta.warning { -fx-border-color: -color-warning-emphasis; }
+.plano-detalle-seccion { -fx-font-family: "Overpass SemiBold"; -fx-text-fill: -color-fg-muted; }
+.plano-detalle-fila { -fx-padding: 6 8; -fx-background-color: -color-bg-default; -fx-background-radius: 8; }
+.plano-detalle-persona { -fx-font-weight: bold; }
+.plano-detalle .scroll-pane, .plano-detalle .scroll-pane > .viewport { -fx-background-color: transparent; }
+.placa-vehiculo {
+  -fx-background-color: #f5b301; -fx-text-fill: #14284b; -fx-background-radius: 4;
+  -fx-padding: 2 6; -fx-font-family: "Overpass"; -fx-font-size: 12px;
+}
+.placa-vehiculo .ikonli-font-icon { -fx-icon-color: #14284b; }
+.plano-ley { -fx-min-width: 26; -fx-min-height: 18; -fx-max-width: 26; -fx-max-height: 18; -fx-background-radius: 4; }
+.plano-ley-edificio { -fx-background-color: -sica-senal; }
+.plano-ley-pendiente { -fx-background-color: transparent; -fx-border-color: -sica-ambar; -fx-border-width: 3; -fx-border-radius: 4; }
+.plano-ley-viajero {
+  -fx-min-width: 18; -fx-max-width: 18; -fx-background-color: -sica-senal-claro; -fx-background-radius: 9;
+  -fx-border-color: -sica-ambar; -fx-border-width: 2; -fx-border-radius: 9;
+}
+.plano-ley-encuentro { -fx-min-width: 18; -fx-max-width: 18; -fx-background-color: #157a4a; -fx-background-radius: 9; }
+
+/* Evacuación: edificios ocupados en rojo y rutas animadas al punto de encuentro */
+.plano:evacuacion .plano-edificio-nodo:riesgo .plano-edificio { -fx-fill: #b42318; }
+.plano:evacuacion .plano-edificio-nodo:riesgo .plano-placa { -fx-fill: white; }
+.plano-halo-evacuacion { -fx-fill: transparent; -fx-stroke: #d23b2e; -fx-stroke-width: 6; }
+.plano-ruta-evacuacion {
+  -fx-stroke: #157a4a; -fx-stroke-width: 6; -fx-fill: transparent;
+  -fx-stroke-dash-array: 16 12; -fx-stroke-line-cap: round; -fx-stroke-line-join: round;
+}
+
 /* ---------- 7. Accesibilidad: alto contraste ----------------------------- */
 .high-contrast .label,
 .high-contrast .text-field,
-.high-contrast .table-view .table-cell { -fx-text-fill: -color-fg-emphasis; }
+.high-contrast .table-view .table-cell { -fx-text-fill: -sica-tinta; }
 .high-contrast .card,
 .high-contrast .kpi,
 .high-contrast .table-view {
@@ -492,4 +638,14 @@
   -fx-border-width: 3;
 }
 .high-contrast .sidebar .label,
-.high-contrast .nav-button { -fx-text-fill: white; }
+.high-contrast .nav-button .label { -fx-text-fill: -sica-tinta; }
+/* En el plano, el texto va sobre fondos fijos (azul o ámbar): conserva su color también en alto contraste */
+.high-contrast .plano-edificio-nombre,
+.high-contrast .plano-edificio-cifra,
+.high-contrast .plano-mas { -fx-text-fill: white; }
+.high-contrast .plano-edificio-sub { -fx-text-fill: #e8edf5; }
+.high-contrast .plano-placa-texto,
+.high-contrast .plano-porteria-texto,
+.high-contrast .plano-alerta-texto,
+.high-contrast .plano-edificio-aviso { -fx-text-fill: #14284b; }
+.high-contrast .plano-edificio { -fx-stroke: white; -fx-stroke-width: 2; }

@@ -65,6 +65,12 @@
             <artifactId>ikonli-material2-pack</artifactId>
             <version>${ikonli.version}</version>
         </dependency>
+        <!-- Íconos de línea fina para navegación y KPI -->
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-feather-pack</artifactId>
+            <version>${ikonli.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.controlsfx</groupId>
             <artifactId>controlsfx</artifactId>

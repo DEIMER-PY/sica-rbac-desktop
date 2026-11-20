@@ -38,11 +38,18 @@ public final class ScreenshotTour {
         ctx.eventPoller().start();   // igual que SicaApp: escucha eventos de otros equipos
         Stage[] stage = new Stage[1];
         Navigator[] nav = new Navigator[1];
+        // -Dtour.tema=dark|light captura en ese tema y al final deja la preferencia del usuario como estaba
+        String tema = System.getProperty("tour.tema");
+        boolean[] cambiado = {false};
         runFx(() -> {
             Theme.applyInitial();
+            if (tema != null && tema.equals("dark") != Theme.darkProperty().get()) {
+                Theme.toggleDark();
+                cambiado[0] = true;
+            }
             stage[0] = new Stage();
-            stage[0].setWidth(1366);
-            stage[0].setHeight(820);
+            stage[0].setWidth(Integer.getInteger("tour.ancho", 1366));
+            stage[0].setHeight(Integer.getInteger("tour.alto", 820));
             nav[0] = new Navigator(stage[0], ctx);
             nav[0].showLogin();
             stage[0].show();
@@ -83,6 +90,9 @@ public final class ScreenshotTour {
             snap(stage[0], out.resolve(String.format("%02d-%s.png", i++, v.toLowerCase())));
         }
         ctx.authService().logout();
+        if (cambiado[0]) {
+            runFx(Theme::toggleDark);
+        }
         Platform.exit();
         System.exit(0);
     }
