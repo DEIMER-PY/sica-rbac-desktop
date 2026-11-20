@@ -9,12 +9,15 @@ import com.acme.sica.model.Usuario;
 import com.acme.sica.report.ResumenOperativo;
 import com.acme.sica.view.Disposable;
 import com.acme.sica.view.Fx;
+import com.acme.sica.view.Navigator;
+import com.acme.sica.view.View;
 import com.acme.sica.view.Ui;
 import javafx.animation.FadeTransition;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.chart.BarChart;
+import javafx.scene.control.Button;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
@@ -51,6 +54,7 @@ public class DashboardController implements Disposable {
             Map.entry(AuditActions.LOGIN_FALLIDO, Material2AL.LOCK));
 
     private final AppContext ctx;
+    private final Navigator navigator;
     private EventBus.Subscription sub;
     private VBox kDentro;
     private VBox kPendientes;
@@ -61,6 +65,8 @@ public class DashboardController implements Disposable {
 
     @FXML private Label saludo;
     @FXML private Label subtitulo;
+    @FXML private Label resumen;
+    @FXML private FlowPane accesosPane;
     @FXML private FlowPane kpiPane;
     @FXML private VBox chartCard;
     @FXML private BarChart<String, Number> horaChart;
@@ -68,8 +74,9 @@ public class DashboardController implements Disposable {
     @FXML private Label feedEmpty;
     @FXML private Label feedCount;
 
-    public DashboardController(AppContext ctx) {
+    public DashboardController(AppContext ctx, Navigator navigator) {
         this.ctx = ctx;
+        this.navigator = navigator;
     }
 
     @FXML
@@ -77,8 +84,11 @@ public class DashboardController implements Disposable {
         Usuario u = ctx.session().usuario().orElseThrow();
         int h = LocalTime.now().getHour();
         saludo.setText((h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches") + ", " + u.nombre().split(" ")[0]);
-        subtitulo.setText(u.rolNombre() + " · " + LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE d 'de' MMMM yyyy",
-                new java.util.Locale("es", "CO"))));
+        String fecha = LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE d 'de' MMMM 'de' yyyy",
+                new java.util.Locale("es", "CO")));
+        subtitulo.setText(Character.toUpperCase(fecha.charAt(0)) + fecha.substring(1));
+        resumen.setText("Desde aquí ve lo que pasa en el complejo en tiempo real. Use Ctrl+K para ir a cualquier módulo.");
+        crearAccesos();
 
         Fx.ejeEntero((javafx.scene.chart.NumberAxis) horaChart.getYAxis());
 
@@ -91,6 +101,12 @@ public class DashboardController implements Disposable {
             kOlvidadas = Ui.kpi(Material2MZ.WARNING, "Salidas olvidadas (7 días)", "danger");
             kIncidentes = Ui.kpi(Material2MZ.REPORT_PROBLEM, "Incidentes (7 días)", "danger");
             kpiPane.getChildren().setAll(kDentro, kPendientes, kVisitas, kOlvidadas, kIncidentes);
+            enlazar(kDentro, View.EVACUACION, "Ver quién está dentro");
+            enlazar(kPendientes, ctx.session().puede(Permiso.APROBAR_VISITA) ? View.SOLICITUDES : View.PORTERIA,
+                    "Ver las solicitudes");
+            enlazar(kVisitas, View.VISITAS, "Abrir el historial de visitas");
+            enlazar(kOlvidadas, View.VISITAS, "Abrir el historial de visitas");
+            enlazar(kIncidentes, View.INCIDENTES, "Abrir incidentes");
             cargarResumen();
         } else {
             kpiPane.getChildren().setAll(Ui.banner(Material2AL.INFO,
@@ -111,7 +127,45 @@ public class DashboardController implements Disposable {
         Fx.async(() -> ctx.reporteService().resumen(hasta.minusDays(8), hasta), this::pintar, err -> { });
     }
 
+    /** Accesos rápidos según lo que el rol puede hacer: el inicio es distinto para cada usuario. */
+    private void crearAccesos() {
+        record Acceso(View vista, String texto, String estilo) { }
+        java.util.List<Acceso> accesos = java.util.List.of(
+                new Acceso(View.PORTERIA, "Abrir portería", "accent"),
+                new Acceso(View.SOLICITUDES, "Revisar solicitudes", "accent"),
+                new Acceso(View.EVACUACION, "Modo evacuación", "button-outlined"),
+                new Acceso(View.BITACORA, "Ver bitácora", "button-outlined"));
+        accesos.stream()
+                .filter(a -> a.vista().permiso() == null || ctx.session().puede(a.vista().permiso()))
+                .forEach(a -> {
+                    Button b = new Button(a.texto(), new FontIcon(a.vista().icono()));
+                    b.getStyleClass().add(a.estilo());
+                    b.setOnAction(e -> navigator.go(a.vista()));
+                    accesosPane.getChildren().add(b);
+                });
+    }
+
+    /** El KPI lleva a su módulo, solo si el rol puede abrirlo. */
+    private void enlazar(VBox kpi, View destino, String descripcion) {
+        if (destino.permiso() == null || ctx.session().puede(destino.permiso())) {
+            Ui.activable(kpi, descripcion, () -> navigator.go(destino));
+        }
+    }
+
+    /** Resumen operativo en una frase, sin inventar datos: solo lo que entrega el servicio. */
+    static String fraseResumen(ResumenOperativo r) {
+        String dentro = r.dentroAhora() == 1 ? "Hay 1 persona dentro del complejo" : "Hay " + r.dentroAhora() + " personas dentro del complejo";
+        String pend = r.pendientes() == 0 ? "ninguna solicitud espera respuesta"
+                : r.pendientes() == 1 ? "1 solicitud espera respuesta" : r.pendientes() + " solicitudes esperan respuesta";
+        String alerta = r.salidasOlvidadas() + r.incidentes() == 0
+                ? "Sin salidas olvidadas ni incidentes en los últimos 7 días."
+                : "En los últimos 7 días: " + r.salidasOlvidadas() + (r.salidasOlvidadas() == 1 ? " salida olvidada" : " salidas olvidadas")
+                + " y " + r.incidentes() + (r.incidentes() == 1 ? " incidente." : " incidentes.");
+        return dentro + " y " + pend + ". " + alerta;
+    }
+
     private void pintar(ResumenOperativo r) {
+        resumen.setText(fraseResumen(r));
         Ui.setKpi(kDentro, r.dentroAhora());
         Ui.setKpi(kPendientes, r.pendientes());
         Ui.setKpi(kVisitas, r.totalVisitas());

@@ -68,8 +68,30 @@ public final class Ui {
         return box;
     }
 
+    /**
+     * Hace que un nodo (tarjeta, fila) se comporte como botón: enfocable con Tab, activable con clic, Enter o Espacio,
+     * y anunciado como botón por el lector de pantalla.
+     */
+    public static <T extends javafx.scene.Node> T activable(T nodo, String descripcion, Runnable accion) {
+        nodo.setFocusTraversable(true);
+        nodo.setAccessibleRole(javafx.scene.AccessibleRole.BUTTON);
+        nodo.setAccessibleHelp(descripcion);
+        nodo.getStyleClass().add("activable");
+        nodo.setOnMouseClicked(e -> accion.run());
+        nodo.setOnKeyPressed(e -> {
+            if (e.getCode() == javafx.scene.input.KeyCode.ENTER || e.getCode() == javafx.scene.input.KeyCode.SPACE) {
+                accion.run();
+                e.consume();
+            }
+        });
+        javafx.scene.control.Tooltip.install(nodo, new javafx.scene.control.Tooltip(descripcion));
+        return nodo;
+    }
+
     public static void setKpi(VBox kpi, Object valor) {
         ((Label) kpi.getUserData()).setText(String.valueOf(valor));
+        String etiqueta = ((Label) ((HBox) kpi.getChildren().get(0)).getChildren().get(1)).getText();
+        kpi.setAccessibleText(etiqueta + ": " + valor);
     }
 
     public static Label badge(String texto, String variante) {

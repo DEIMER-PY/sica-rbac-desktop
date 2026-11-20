@@ -361,6 +361,14 @@
 .table-row-cell.row-warning { -fx-background-color: -color-warning-subtle; }
 .table-row-cell.row-danger:selected, .table-row-cell.row-warning:selected { -fx-background-color: -color-accent-muted; }
 
+/* Tarjetas y filas activables (Ui.activable): mismo foco visible que un botón */
+.activable { -fx-cursor: hand; }
+.kpi.activable:hover { -fx-border-color: -color-accent-emphasis; }
+.kpi.activable:focused {
+  -fx-border-color: -color-accent-emphasis;
+  -fx-border-width: 2;
+}
+
 /* ---------- 6. Módulos --------------------------------------------------- */
 /* Portería */
 .search-hero .text-field {
@@ -401,6 +409,11 @@
   -fx-border-color: transparent transparent -color-border-muted transparent;
   -fx-alignment: center-left;
 }
+
+/* Inicio: tarjeta de saludo */
+.hero { -fx-padding: 24 26 22 26; }
+.hero .title-1 { -fx-font-family: "Overpass ExtraBold"; -fx-font-weight: normal; -fx-font-size: 2.1em; }
+.hero-resumen { -fx-font-size: 1.12em; -fx-text-fill: -color-fg-default; }
 
 /* Evacuación */
 .evac-counter {
