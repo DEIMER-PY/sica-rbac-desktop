@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox spacing="14" styleClass="card" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acme.sica.controller.VisitasController">
+  <HBox spacing="10" alignment="CENTER_LEFT">
+    <Label text="Desde" minWidth="-Infinity"/>
+    <DatePicker fx:id="desde" prefWidth="140" minWidth="-Infinity"/>
+    <Label text="Hasta" minWidth="-Infinity"/>
+    <DatePicker fx:id="hasta" prefWidth="140" minWidth="-Infinity"/>
+    <ComboBox fx:id="estado" promptText="Estado" minWidth="-Infinity"/>
+    <TextField fx:id="buscar" promptText="Persona, documento, empresa o placa" HBox.hgrow="ALWAYS" prefWidth="180"/>
+    <Button minWidth="-Infinity" onAction="#onConsultar" styleClass="accent" accessibleText="Consultar">
+      <graphic><FontIcon iconLiteral="mdmz-refresh"/></graphic>
+      <tooltip><Tooltip text="Consultar"/></tooltip>
+    </Button>
+  </HBox>
+  <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+    <columns>
+      <TableColumn fx:id="colId" text="#" prefWidth="50"/>
+      <TableColumn fx:id="colPersona" text="Persona" prefWidth="150"/>
+      <TableColumn fx:id="colDoc" text="Documento" prefWidth="110"/>
+      <TableColumn fx:id="colEmpresa" text="Empresa" prefWidth="150"/>
+      <TableColumn fx:id="colEntrada" text="Entrada" prefWidth="140"/>
+      <TableColumn fx:id="colSalida" text="Salida" prefWidth="140"/>
+      <TableColumn fx:id="colEstado" text="Estado" prefWidth="170"/>
+      <TableColumn fx:id="colAprobo" text="Aprobó" prefWidth="130"/>
+      <TableColumn fx:id="colPlaca" text="Placa" prefWidth="80"/>
+    </columns>
+    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+  </TableView>
+  <HBox spacing="10" alignment="CENTER_LEFT">
+    <Label fx:id="resumen" styleClass="muted"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Button fx:id="incidenteBtn" text="Registrar incidente" onAction="#onIncidente" styleClass="danger, button-outlined">
+      <graphic><FontIcon iconLiteral="mdmz-report_problem"/></graphic>
+    </Button>
+    <Button fx:id="salidaBtn" text="Registrar salida" onAction="#onSalida" styleClass="button-outlined">
+      <graphic><FontIcon iconLiteral="mdal-exit_to_app"/></graphic>
+    </Button>
+    <Button fx:id="pdfBtn" text="PDF" onAction="#onPdf">
+      <graphic><FontIcon iconLiteral="mdmz-picture_as_pdf"/></graphic>
+    </Button>
+    <Button fx:id="csvBtn" text="CSV" onAction="#onCsv">
+      <graphic><FontIcon iconLiteral="mdmz-table_view"/></graphic>
+    </Button>
+  </HBox>
+</VBox>
