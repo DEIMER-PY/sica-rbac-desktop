@@ -68,8 +68,30 @@ public final class Ui {
         return box;
     }
 
+    /**
+     * Hace que un nodo (tarjeta, fila) se comporte como botón: enfocable con Tab, activable con clic, Enter o Espacio,
+     * y anunciado como botón por el lector de pantalla.
+     */
+    public static <T extends javafx.scene.Node> T activable(T nodo, String descripcion, Runnable accion) {
+        nodo.setFocusTraversable(true);
+        nodo.setAccessibleRole(javafx.scene.AccessibleRole.BUTTON);
+        nodo.setAccessibleHelp(descripcion);
+        nodo.getStyleClass().add("activable");
+        nodo.setOnMouseClicked(e -> accion.run());
+        nodo.setOnKeyPressed(e -> {
+            if (e.getCode() == javafx.scene.input.KeyCode.ENTER || e.getCode() == javafx.scene.input.KeyCode.SPACE) {
+                accion.run();
+                e.consume();
+            }
+        });
+        javafx.scene.control.Tooltip.install(nodo, new javafx.scene.control.Tooltip(descripcion));
+        return nodo;
+    }
+
     public static void setKpi(VBox kpi, Object valor) {
         ((Label) kpi.getUserData()).setText(String.valueOf(valor));
+        String etiqueta = ((Label) ((HBox) kpi.getChildren().get(0)).getChildren().get(1)).getText();
+        kpi.setAccessibleText(etiqueta + ": " + valor);
     }
 
     public static Label badge(String texto, String variante) {
@@ -91,7 +113,7 @@ public final class Ui {
 
     /** Avatar circular con la foto (carga asíncrona) o las iniciales si no hay URL. */
     public static StackPane avatar(String url, String nombre, double size) {
-        Circle fondo = new Circle(size / 2, Color.web("#6366f1"));
+        Circle fondo = new Circle(size / 2, Color.web("#1f3a6b"));
         Label iniciales = new Label(iniciales(nombre));
         iniciales.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: " + (size / 2.6) + "px;");
         StackPane pane = new StackPane(fondo, iniciales);

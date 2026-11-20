@@ -17,6 +17,14 @@
           </VBox>
         </HBox>
         <VBox fx:id="navBox" spacing="2"/>
+        <Region VBox.vgrow="ALWAYS"/>
+        <HBox styleClass="sidebar-status" alignment="CENTER_LEFT" spacing="8">
+          <FontIcon fx:id="dbDot" iconLiteral="mdal-fiber_manual_record" iconSize="12"/>
+          <VBox>
+            <Label fx:id="dbEstado" text="Comprobando base de datos…" styleClass="status-title"/>
+            <Label fx:id="dbDetalle" styleClass="status-detail"/>
+          </VBox>
+        </HBox>
       </VBox>
     </ScrollPane>
   </left>
@@ -25,8 +33,23 @@
     <BorderPane>
       <top>
         <HBox styleClass="topbar">
-          <Label fx:id="pageTitle" styleClass="page-title"/>
+          <VBox>
+            <Label fx:id="pageSection" styleClass="breadcrumb"/>
+            <Label fx:id="pageTitle" styleClass="page-title"/>
+          </VBox>
           <Region HBox.hgrow="ALWAYS"/>
+          <Button fx:id="searchButton" styleClass="search-launcher" onAction="#onPaleta"
+                  accessibleText="Buscar módulo o acción, atajo Control K">
+            <graphic>
+              <HBox spacing="10" alignment="CENTER_LEFT">
+                <FontIcon iconLiteral="mdmz-search" iconSize="18"/>
+                <Label text="Buscar módulo o acción"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label text="Ctrl" styleClass="kbd"/>
+                <Label text="K" styleClass="kbd"/>
+              </HBox>
+            </graphic>
+          </Button>
           <Label fx:id="liveIndicator" text="EN VIVO" styleClass="live-indicator"
                  accessibleText="Sincronización en tiempo real activa">
             <graphic><FontIcon fx:id="liveDot" iconLiteral="mdal-fiber_manual_record" iconSize="12"/></graphic>
@@ -46,6 +69,8 @@
               <MenuItem text="Reducir texto (Ctrl -)" onAction="#onZoomOut"/>
               <SeparatorMenuItem/>
               <MenuItem text="Pantalla completa (F11)" onAction="#onFullScreen"/>
+              <SeparatorMenuItem/>
+              <MenuItem text="Atajos de teclado (F1)" onAction="#onAtajos"/>
             </items>
           </MenuButton>
           <HBox styleClass="user-chip">

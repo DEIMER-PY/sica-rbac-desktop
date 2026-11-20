@@ -7,9 +7,11 @@
 <ScrollPane fitToWidth="true" styleClass="edge-to-edge" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.acme.sica.controller.DashboardController">
   <VBox spacing="18">
-    <VBox spacing="4">
-      <Label fx:id="saludo" styleClass="title-2"/>
+    <VBox styleClass="card, hero" spacing="10">
       <Label fx:id="subtitulo" styleClass="muted"/>
+      <Label fx:id="saludo" styleClass="title-1"/>
+      <Label fx:id="resumen" styleClass="hero-resumen" wrapText="true" maxWidth="760"/>
+      <FlowPane fx:id="accesosPane" hgap="10" vgap="10"/>
     </VBox>
 
     <FlowPane fx:id="kpiPane" hgap="16" vgap="16"/>
@@ -17,7 +19,7 @@
     <HBox spacing="18">
       <VBox fx:id="chartCard" styleClass="card" HBox.hgrow="ALWAYS" minHeight="340">
         <Label text="Ingresos por hora (últimos 7 días)" styleClass="card-title"/>
-        <BarChart fx:id="horaChart" legendVisible="false" animated="true" VBox.vgrow="ALWAYS">
+        <BarChart fx:id="horaChart" legendVisible="false" animated="false" VBox.vgrow="ALWAYS">
           <xAxis><CategoryAxis label="Hora"/></xAxis>
           <yAxis><NumberAxis label="Ingresos" minorTickVisible="false"/></yAxis>
         </BarChart>
