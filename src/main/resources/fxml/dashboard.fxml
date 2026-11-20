@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" styleClass="edge-to-edge" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.acme.sica.controller.DashboardController">
+  <VBox spacing="18">
+    <VBox spacing="4">
+      <Label fx:id="saludo" styleClass="title-2"/>
+      <Label fx:id="subtitulo" styleClass="muted"/>
+    </VBox>
+
+    <FlowPane fx:id="kpiPane" hgap="16" vgap="16"/>
+
+    <HBox spacing="18">
+      <VBox fx:id="chartCard" styleClass="card" HBox.hgrow="ALWAYS" minHeight="340">
+        <Label text="Ingresos por hora (últimos 7 días)" styleClass="card-title"/>
+        <BarChart fx:id="horaChart" legendVisible="false" animated="true" VBox.vgrow="ALWAYS">
+          <xAxis><CategoryAxis label="Hora"/></xAxis>
+          <yAxis><NumberAxis label="Ingresos" minorTickVisible="false"/></yAxis>
+        </BarChart>
+      </VBox>
+      <VBox styleClass="card" prefWidth="420" minWidth="340">
+        <HBox spacing="8">
+          <Label text="Actividad en vivo" styleClass="card-title"/>
+          <Region HBox.hgrow="ALWAYS"/>
+          <Label fx:id="feedCount" styleClass="badge, accent"/>
+        </HBox>
+        <VBox fx:id="feedBox" spacing="0"/>
+        <Label fx:id="feedEmpty" text="Esperando eventos… cualquier acción en cualquier puesto aparecerá aquí." styleClass="muted" wrapText="true"/>
+      </VBox>
+    </HBox>
+  </VBox>
+</ScrollPane>

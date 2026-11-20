@@ -263,3 +263,23 @@
   -fx-padding: 4 2 4 2;
 }
 
+
+.evac-icon {
+  -fx-icon-size: 72px;
+  -fx-icon-color: -color-danger-fg;
+}
+.kpi {
+  -fx-pref-width: 196;
+}
+.chart-bar {
+  -fx-bar-fill: -color-accent-emphasis;
+  -fx-background-radius: 4 4 0 0;
+}
+.default-color0.chart-pie { -fx-pie-color: #3b82f6; }
+.default-color1.chart-pie { -fx-pie-color: #22c55e; }
+.default-color2.chart-pie { -fx-pie-color: #f59e0b; }
+.default-color3.chart-pie { -fx-pie-color: #ef4444; }
+.default-color4.chart-pie { -fx-pie-color: #a855f7; }
+.default-color5.chart-pie { -fx-pie-color: #14b8a6; }
+.default-color6.chart-pie { -fx-pie-color: #64748b; }
+.default-color7.chart-pie { -fx-pie-color: #ec4899; }
