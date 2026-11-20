@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234f46e5%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27sans-serif%27 font-weight=%27bold%27%3ES%3C/text%3E%3C/svg%3E">
+<title>SICA · Solicitar ingreso</title>
+<style>
+  :root {
+    --bg: #f5f6fb; --card: #ffffff; --text: #111827; --muted: #4b5563; --border: #d1d5db;
+    --accent: #4338ca; --accent-text: #ffffff; --ok: #15803d; --ok-bg: #dcfce7; --bad: #b91c1c; --bad-bg: #fee2e2;
+    --wait: #b45309; --wait-bg: #fef3c7; --focus: #f59e0b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1020; --card: #141a2e; --text: #f3f4f6; --muted: #c7cbd6; --border: #374151;
+      --accent: #818cf8; --accent-text: #0b1020; --ok: #4ade80; --ok-bg: #052e16; --bad: #f87171; --bad-bg: #450a0a;
+      --wait: #fbbf24; --wait-bg: #451a03;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 112.5%; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg);
+         color: var(--text); line-height: 1.5; min-height: 100vh; }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 16px; top: 16px; background: var(--card); padding: 8px 12px; z-index: 10; }
+  header { background: linear-gradient(135deg, #312e81, #6d28d9); color: #fff; padding: 28px 20px 56px; }
+  header h1 { margin: 0; font-size: 1.6rem; }
+  header p { margin: 6px 0 0; opacity: .92; }
+  main { max-width: 520px; margin: -36px auto 32px; padding: 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px;
+          box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+  label { display: block; font-weight: 600; margin: 16px 0 6px; }
+  .hint { color: var(--muted); font-size: .9rem; margin: 4px 0 0; }
+  input, select, textarea { width: 100%; min-height: 48px; font: inherit; color: var(--text); background: var(--bg);
+          border: 2px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+  textarea { min-height: 88px; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+          outline: 3px solid var(--focus); outline-offset: 2px; }
+  [aria-invalid="true"] { border-color: var(--bad); }
+  .trampa { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  button { width: 100%; min-height: 52px; margin-top: 22px; border: 0; border-radius: 14px; font: inherit;
+           font-weight: 700; background: var(--accent); color: var(--accent-text); cursor: pointer; }
+  button[disabled] { opacity: .6; cursor: progress; }
+  .secundario { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+  .alerta { border-radius: 12px; padding: 12px 14px; margin-top: 16px; background: var(--bad-bg); color: var(--bad);
+            font-weight: 600; }
+  .estado { text-align: center; padding: 8px 0; }
+  .icono { width: 112px; height: 112px; margin: 6px auto 14px; border-radius: 50%; display: grid; place-items: center;
+           font-size: 3.2rem; }
+  .pendiente .icono { background: var(--wait-bg); color: var(--wait); animation: pulso 1.8s ease-in-out infinite; }
+  .aprobado .icono, .dentro .icono { background: var(--ok-bg); color: var(--ok); animation: pop .5s ease-out; }
+  .rechazado .icono { background: var(--bad-bg); color: var(--bad); animation: pop .5s ease-out; }
+  .estado h2 { margin: 0 0 6px; font-size: 1.5rem; }
+  .estado p { margin: 6px 0; color: var(--muted); }
+  .chip { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--bg);
+          border: 1px solid var(--border); font-size: .9rem; margin-top: 6px; }
+  .pasos { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 8px; text-align: left; }
+  .pasos li { display: flex; gap: 10px; align-items: center; color: var(--muted); }
+  .pasos li.hecho { color: var(--text); font-weight: 600; }
+  .pasos li::before { content: "○" / ""; width: 1.4em; text-align: center; }
+  .pasos li.hecho::before { content: "●" / ""; color: var(--ok); }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 16px 28px; }
+  @keyframes pulso { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header>
+  <h1>SICA · Zona Acme</h1>
+  <p>Solicite su ingreso desde el celular. La empresa que visita lo aprobará en tiempo real.</p>
+</header>
+
+<main id="contenido">
+  <!-- Región viva: el lector de pantalla anuncia cada cambio de estado -->
+  <div id="anuncio" class="trampa" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <section class="card" id="vista-formulario" aria-labelledby="titulo-form">
+    <h2 id="titulo-form" style="margin-top:0">Solicitud de ingreso</h2>
+    <form id="formulario" novalidate>
+      <label for="nombre">Nombre completo</label>
+      <input id="nombre" name="nombre" autocomplete="name" required maxlength="100" aria-describedby="err-nombre">
+      <p id="err-nombre" class="hint" hidden></p>
+
+      <label for="documento">Número de documento</label>
+      <input id="documento" name="documento" inputmode="numeric" autocomplete="off" required
+             pattern="[A-Za-z0-9]{5,20}" maxlength="20" aria-describedby="ayuda-doc">
+      <p id="ayuda-doc" class="hint">Entre 5 y 20 letras o números, sin puntos ni espacios.</p>
+
+      <label for="empresa">Empresa que visita</label>
+      <select id="empresa" name="empresa" required>
+        <option value="">Cargando empresas…</option>
+      </select>
+
+      <label for="motivo">Motivo de la visita</label>
+      <textarea id="motivo" name="motivo" required maxlength="200" placeholder="Reunión, entrega, entrevista…"></textarea>
+
+      <div class="trampa" aria-hidden="true">
+        <label for="sitio_web">No llenar</label>
+        <input id="sitio_web" name="sitio_web" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div id="error" class="alerta" role="alert" hidden></div>
+      <button id="enviar" type="submit">Solicitar ingreso</button>
+    </form>
+  </section>
+
+  <section class="card estado" id="vista-estado" hidden aria-labelledby="titulo-estado" tabindex="-1">
+    <div class="icono" id="icono" aria-hidden="true">⏳</div>
+    <h2 id="titulo-estado">Esperando aprobación</h2>
+    <p id="detalle-estado"></p>
+    <span class="chip" id="chip-visita"></span>
+    <ol class="pasos" aria-label="Progreso de su solicitud">
+      <li id="paso-1" class="hecho">Solicitud enviada</li>
+      <li id="paso-2">Aprobada por la empresa</li>
+      <li id="paso-3">Ingreso registrado en portería</li>
+    </ol>
+    <button class="secundario" id="nueva" type="button" hidden>Hacer otra solicitud</button>
+  </section>
+</main>
+<footer>Sus datos se usan solo para el control de acceso y quedan registrados en la bitácora de auditoría.</footer>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const CLAVE = "sica-seguimiento";
+  let fuente = null;
+  let saliendo = false;   // al recargar, el navegador cierra el SSE: no es un ticket inválido
+  window.addEventListener("pagehide", () => { saliendo = true; });
+
+  const anunciar = (t) => { $("anuncio").textContent = ""; setTimeout(() => $("anuncio").textContent = t, 50); };
+  const guardar = (v) => { try { localStorage.setItem(CLAVE, JSON.stringify(v)); } catch (e) { /* modo privado */ } };
+  const leer = () => { try { return JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { return null; } };
+  const olvidar = () => { try { localStorage.removeItem(CLAVE); } catch (e) { /* nada */ } };
+
+  async function cargarEmpresas() {
+    const sel = $("empresa");
+    try {
+      const r = await fetch("/api/empresas");
+      const lista = await r.json();
+      sel.innerHTML = '<option value="">Seleccione una empresa</option>';
+      lista.forEach((e) => { const o = document.createElement("option"); o.value = e.id; o.textContent = e.nombre; sel.append(o); });
+    } catch (e) {
+      sel.innerHTML = '<option value="">No se pudieron cargar las empresas</option>';
+    }
+  }
+
+  function mostrarError(msg) {
+    const box = $("error");
+    box.textContent = msg; box.hidden = false;
+  }
+
+  function validar(f) {
+    let ok = true;
+    ["nombre", "documento", "empresa", "motivo"].forEach((id) => {
+      const el = $(id); const valido = el.checkValidity() && el.value.trim() !== "";
+      el.setAttribute("aria-invalid", String(!valido));
+      if (!valido && ok) { el.focus(); ok = false; }
+    });
+    if (!ok) mostrarError("Revise los campos marcados: todos son obligatorios.");
+    return ok;
+  }
+
+  $("formulario").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    $("error").hidden = true;
+    const f = ev.target;
+    if (!validar(f)) return;
+    const btn = $("enviar");
+    btn.disabled = true; btn.textContent = "Enviando…";
+    try {
+      const r = await fetch("/api/solicitudes", { method: "POST", body: new URLSearchParams(new FormData(f)) });
+      const data = await r.json();
+      if (!r.ok) { mostrarError(data.error || "No se pudo enviar la solicitud."); return; }
+      guardar({ ticket: data.ticket, persona: data.persona, empresa: data.empresa, visita: data.visita });
+      seguir(data);
+    } catch (e) {
+      mostrarError("Sin conexión con el servidor. Verifique su red e intente de nuevo.");
+    } finally {
+      btn.disabled = false; btn.textContent = "Solicitar ingreso";
+    }
+  });
+
+  const VISTAS = {
+    PENDIENTE:        { css: "pendiente", icono: "⏳", titulo: "Esperando aprobación", paso: 1 },
+    PENDIENTE_OLVIDO: { css: "pendiente", icono: "⏳", titulo: "Esperando aprobación", paso: 1 },
+    APROBADO:         { css: "aprobado",  icono: "✓",  titulo: "¡Ingreso aprobado!", paso: 2 },
+    DENTRO:           { css: "dentro",    icono: "🏢", titulo: "¡Bienvenido!", paso: 3 },
+    RECHAZADO:        { css: "rechazado", icono: "✕",  titulo: "Ingreso no aprobado", paso: 0 },
+    EXPIRADO:         { css: "rechazado", icono: "⌛", titulo: "Solicitud expirada", paso: 0 }
+  };
+
+  function pintar(estado, info) {
+    const v = VISTAS[estado] || VISTAS.PENDIENTE;
+    const sec = $("vista-estado");
+    sec.className = "card estado " + v.css;
+    $("icono").textContent = v.icono;
+    $("titulo-estado").textContent = v.titulo;
+    const empresa = info.empresa || "la empresa";
+    const textos = {
+      pendiente: `${empresa} recibió su solicitud. Esta pantalla se actualizará sola, no necesita recargarla.`,
+      aprobado: `Aprobado${info.aprobadaPor ? " por " + info.aprobadaPor : ""}. Acérquese a portería y presente su documento.`,
+      dentro: `Su ingreso a ${empresa} quedó registrado. ¡Que tenga una excelente visita!`,
+      rechazado: info.observacion ? `Motivo: ${info.observacion}` : `Comuníquese con ${empresa} o con portería para más información.`
+    };
+    $("detalle-estado").textContent = textos[v.css];
+    $("chip-visita").textContent = `Visita #${info.visita} · ${info.persona || ""}`.trim();
+    [1, 2, 3].forEach((n) => $("paso-" + n).classList.toggle("hecho", n <= Math.max(v.paso, 1) && v.paso !== 0 || n === 1));
+    $("nueva").hidden = !(estado === "RECHAZADO" || estado === "DENTRO" || estado === "EXPIRADO");
+    anunciar(v.titulo + ". " + textos[v.css]);
+    if (navigator.vibrate && v.css !== "pendiente") navigator.vibrate(v.css === "rechazado" ? [200, 100, 200] : 120);
+  }
+
+  function seguir(data) {
+    $("vista-formulario").hidden = true;
+    const sec = $("vista-estado"); sec.hidden = false; sec.focus();
+    pintar(data.estado || "PENDIENTE", data);
+    if (fuente) fuente.close();
+    fuente = new EventSource("/api/seguimiento?ticket=" + encodeURIComponent(data.ticket));
+    fuente.addEventListener("estado", (e) => {
+      const d = JSON.parse(e.data);
+      pintar(d.estado, Object.assign({}, data, d));
+      if (["DENTRO", "RECHAZADO", "EXPIRADO"].includes(d.estado)) { fuente.close(); olvidar(); }
+    });
+    fuente.onerror = () => {
+      // Un error de red se reintenta solo; si el servidor ya no reconoce el ticket, la conexión queda CERRADA
+      if (!saliendo && fuente.readyState === EventSource.CLOSED && sec.classList.contains("pendiente")) {
+        olvidar();
+        $("detalle-estado").textContent = "No pudimos retomar el seguimiento. Puede enviar la solicitud de nuevo.";
+        $("nueva").hidden = false;
+      }
+    };
+  }
+
+  $("nueva").addEventListener("click", () => {
+    if (fuente) fuente.close();
+    olvidar();
+    $("formulario").reset();
+    $("vista-estado").hidden = true;
+    $("vista-formulario").hidden = false;
+    $("nombre").focus();
+  });
+
+  cargarEmpresas();
+  const previo = leer();   // si recarga la página, retoma el seguimiento
+  if (previo && previo.ticket) seguir(previo);
+})();
+</script>
+</body>
+</html>
