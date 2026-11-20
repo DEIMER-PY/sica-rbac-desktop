@@ -67,59 +67,78 @@ en lugar de duplicarse.
 
 ## 3. Modelo de datos (ER)
 
-Las tablas del enunciado se conservan **tal cual**. Las columnas marcadas `[EXT]` en `db/schema.sql` son extensiones
-mínimas, cada una con su justificación en el mismo archivo.
+El modelo del enunciado se **normalizó hasta 4FN**. El documento completo está en
+[docs/base-de-datos.md](docs/base-de-datos.md) e incluye el modelo conceptual, el lógico (DER) y el físico, las
+dependencias funcionales, la verificación forma por forma y las cardinalidades.
 
 ```mermaid
 erDiagram
-    roles ||--o{ rol_permisos : tiene
-    permisos ||--o{ rol_permisos : asignado
-    roles ||--o{ usuarios : define
-    empresas ||--o{ usuarios : "funcionario de [EXT]"
-    empresas ||--o{ personas : emplea
-    persona_estados_acceso ||--o{ personas : estado
-    personas ||--o{ visitas : realiza
-    visita_estados ||--o{ visitas : estado
-    usuarios ||--o{ visitas : aprueba
-    empresas ||--o{ visitas : "destino [EXT]"
-    visitas ||--o{ incidentes : origina
-    usuarios ||--o{ incidentes : reporta
-    usuarios ||--o{ bitacora_auditoria : ejecuta
+    roles ||--o{ usuarios : "tiene"
+    roles ||--o{ rol_permisos : "concede"
+    permisos ||--o{ rol_permisos : "otorgado en"
+    usuarios ||--o| funcionarios_empresa : "es"
+    empresas ||--o{ funcionarios_empresa : "emplea"
+    tipos_persona ||--o{ personas : "clasifica"
+    persona_estados_acceso ||--o{ personas : "restringe"
+    empresas |o--o{ personas : "vincula"
+    personas ||--o{ visitas : "realiza"
+    visita_estados ||--o{ visitas : "describe"
+    empresas |o--o{ visitas : "recibe"
+    usuarios |o--o{ visitas : "aprueba / registra"
+    visitas |o--o{ incidentes : "origina"
+    usuarios ||--o{ incidentes : "reporta"
+    usuarios |o--o{ bitacora_auditoria : "ejecuta"
 
     roles {
         int id PK
-        varchar nombre_rol
+        varchar nombre_rol UK
     }
     permisos {
         int id PK
-        varchar nombre_permiso
+        varchar nombre_permiso UK
         text descripcion
     }
     rol_permisos {
-        int rol_id PK
-        int permiso_id PK
+        int rol_id PK, FK
+        int permiso_id PK, FK
     }
     usuarios {
         int id PK
-        varchar email
+        varchar nombre
+        varchar email UK
         varchar password "hash BCrypt"
         int rol_id FK
-        bool esta_activo
-        int empresa_id FK "EXT"
+        boolean esta_activo
+    }
+    funcionarios_empresa {
+        int usuario_id PK, FK
+        int empresa_id FK
     }
     empresas {
         int id PK
         varchar nombre
         varchar contacto_principal
     }
+    tipos_persona {
+        int id PK
+        varchar nombre_tipo UK
+    }
+    persona_estados_acceso {
+        int id PK
+        varchar nombre_estado UK
+    }
     personas {
         int id PK
         varchar nombre
-        varchar documento_identidad
-        enum tipo_persona
+        varchar documento_identidad UK
         int empresa_id FK
+        int tipo_persona_id FK
         int estado_acceso_id FK
         varchar url_foto
+    }
+    visita_estados {
+        int id PK
+        varchar nombre_estado UK
     }
     visitas {
         int id PK
@@ -129,11 +148,12 @@ erDiagram
         int estado_visita_id FK
         varchar vehiculo_placa
         int visita_aprobada_por FK
-        int empresa_destino_id FK "EXT"
-        datetime fecha_programada "EXT"
-        varchar motivo "EXT"
-        varchar codigo_pase "EXT"
-        int creado_por FK "EXT"
+        int empresa_destino_id FK
+        datetime fecha_programada
+        varchar motivo
+        varchar codigo_pase UK
+        int creado_por FK
+        timestamp creado_en
     }
     incidentes {
         int id PK
@@ -151,23 +171,22 @@ erDiagram
         int registro_id_afectado
         text detalles "JSON"
     }
-    persona_estados_acceso {
-        int id PK
-        varchar nombre_estado
-    }
-    visita_estados {
-        int id PK
-        varchar nombre_estado
-    }
 ```
+
+**Cambios respecto al enunciado** (marcados `[NORM]` en `db/schema.sql`):
+1. `tipo_persona` ENUM → catálogo `tipos_persona` + FK, igual que los demás estados.
+2. `usuarios.empresa_id` → especialización 1:1 `funcionarios_empresa`. Solo un *Funcionario de Empresa* puede tener
+   empresa, y un trigger lo garantiza.
+3. `NOT NULL` en las FK con cardinalidad mínima 1 (visita→persona, visita→estado, incidente→autor) y
+   `CHECK` de salida posterior a la entrada.
 
 - **Bitácora inmutable, con dos capas de defensa:**
   - Los triggers `trg_bitacora_no_update` y `trg_bitacora_no_delete` rechazan cualquier `UPDATE` o `DELETE`.
   - El usuario de la aplicación `sica_app` solo tiene `SELECT, INSERT` sobre esa tabla (`db/grants.sql`).
-- **Índices:** `visitas(persona_id, estado_visita_id)`, `visitas(estado_visita_id, empresa_destino_id)`,
-  `bitacora_auditoria(fecha_hora)` y `bitacora_auditoria(accion_realizada)`.
-- **Scripts:** `db/schema.sql` (estructura), `db/data.sql` (5 roles, 24 permisos, la matriz rol-permiso, 5 empresas,
-  usuarios demo y visitas de ejemplo) y `db/grants.sql` (mínimo privilegio).
+- **Scripts:**
+  - `db/schema.sql`: modelo físico (tipos, índices, triggers, `CHECK`).
+  - `db/data.sql`: 5 roles, 24 permisos, la matriz rol-permiso y datos demo.
+  - `db/grants.sql`: mínimo privilegio para `sica_app`.
 
 ## 4. Arquitectura
 
@@ -254,7 +273,8 @@ Así, el guarda en un computador y la funcionaria en otro se ven en vivo solo co
 | 7 | **Chain of Responsibility** | `acceso/chain/*`: `PersonaBloqueada` → `SalidaOlvidada` → `SolicitudDuplicada` → `EjecutarEstrategia` | Cada regla del check-in es un eslabón independiente y reordenable |
 | 8 | **State** | `model/EstadoVisita` | Cada estado declara sus transiciones válidas (`PENDIENTE → APROBADO/RECHAZADO/EXPIRADO`, `DENTRO → FUERA/CERRADA_SISTEMA`…). Una transición ilegal es imposible |
 | 9 | **Builder** | `Visita.builder()`, `Persona`, `RegistroAuditoria` | Construye entidades con muchos campos opcionales y valida sus invariantes al final |
-| 10 | **Unit of Work** | `repository/UnitOfWork` ← `TransactionManager` | Los casos de uso de varias escrituras (cerrar la salida olvidada y abrir el nuevo ingreso) son atómicos sin depender de JDBC |
+| 10 | **Command** | `view/CommandPalette.Comando` | Cada acción de la interfaz es un objeto ejecutable con nombre, ícono y atajo. La paleta `Ctrl+K`, la ayuda `F1` y los atajos salen de la misma lista |
+| 11 | **Unit of Work** | `repository/UnitOfWork` ← `TransactionManager` | Los casos de uso de varias escrituras (cerrar la salida olvidada y abrir el nuevo ingreso) son atómicos sin depender de JDBC |
 
 ## 6. Principios SOLID
 
@@ -292,7 +312,9 @@ Así, el guarda en un computador y la funcionaria en otro se ven en vivo solo co
 
   | Atajo | Acción |
   |---|---|
-  | `Ctrl+1…9` | Abrir los módulos |
+  | `Ctrl+K` | Paleta de comandos: buscar cualquier módulo o acción, sin tildes ni mayúsculas |
+  | `F1` | Ayuda con todos los atajos |
+  | `Ctrl+1…9` | Abrir los módulos (el número aparece en cada entrada del menú) |
   | `Ctrl+T` | Cambiar entre tema claro y oscuro |
   | `Ctrl++` / `Ctrl+-` | Escala de fuente |
   | `Ctrl+L` | Cerrar sesión |

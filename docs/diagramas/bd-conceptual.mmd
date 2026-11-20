@@ -1,0 +1,18 @@
+---
+title: SICA - Modelo conceptual (entidades, relaciones y cardinalidad)
+---
+erDiagram
+    ROL ||--o{ USUARIO : "tiene (1,1)-(0,N)"
+    ROL }o--o{ PERMISO : "concede (N:M)"
+    USUARIO ||--o| FUNCIONARIO_EMPRESA : "es (1,1)-(0,1)"
+    EMPRESA ||--o{ FUNCIONARIO_EMPRESA : "emplea (1,1)-(0,N)"
+    TIPO_PERSONA ||--o{ PERSONA : "clasifica (1,1)-(0,N)"
+    ESTADO_ACCESO ||--o{ PERSONA : "restringe (1,1)-(0,N)"
+    EMPRESA |o--o{ PERSONA : "vincula (0,1)-(0,N)"
+    PERSONA ||--o{ VISITA : "realiza (1,1)-(0,N)"
+    ESTADO_VISITA ||--o{ VISITA : "describe (1,1)-(0,N)"
+    EMPRESA |o--o{ VISITA : "recibe (0,1)-(0,N)"
+    USUARIO |o--o{ VISITA : "aprueba / registra (0,1)-(0,N)"
+    VISITA |o--o{ INCIDENTE : "origina (0,1)-(0,N)"
+    USUARIO ||--o{ INCIDENTE : "reporta (1,1)-(0,N)"
+    USUARIO |o--o{ REGISTRO_AUDITORIA : "ejecuta (0,1)-(0,N)"
