@@ -57,11 +57,13 @@ public class DashboardController implements Disposable {
     @FXML private FlowPane accesosPane;
     @FXML private javafx.scene.layout.Pane kpiPane;
     @FXML private VBox planoCard;
-    @FXML private com.acme.sica.view.plano.PlanoComplejo plano;
-    @FXML private VBox planoDetalle;
+    @FXML private com.acme.sica.view.TableroEdificios tablero;
     @FXML private Label planoResumen;
     private PlanoEnVivo planoEnVivo;
-    private Integer empresaSeleccionada;
+    @FXML private VBox kanbanCard;
+    @FXML private javafx.scene.layout.StackPane kanbanSlot;
+    @FXML private Label kanbanSub;
+    private KanbanVisitas kanban;
     @FXML private VBox chartCard;
     @FXML private BarChart<String, Number> horaChart;
     @FXML private VBox feedBox;
@@ -112,6 +114,7 @@ public class DashboardController implements Disposable {
                     "Use el menú lateral para acceder a sus módulos. La actividad del complejo aparece en tiempo real.", "accent"));
         }
 
+        iniciarKanban();
         iniciarPlano();
 
         feedCount.setText("en vivo");
@@ -126,42 +129,40 @@ public class DashboardController implements Disposable {
         }));
     }
 
-    /** Plano vivo: solo para roles que pueden ver quién está dentro (evacuación). */
+    /** Kanban del día: solo para roles que consultan visitas; mover tarjetas depende de los demás permisos. */
+    private void iniciarKanban() {
+        boolean disponible = KanbanVisitas.disponible(ctx);
+        Ui.show(kanbanCard, disponible);
+        if (!disponible) {
+            return;
+        }
+        boolean mueve = ctx.session().puede(Permiso.APROBAR_VISITA) || ctx.session().puede(Permiso.REGISTRAR_VISITA)
+                || ctx.session().puede(Permiso.REGISTRAR_SALIDA);
+        if (!mueve) {
+            kanbanSub.setText("Así avanzan las visitas del día, en tiempo real.");
+        }
+        kanban = new KanbanVisitas(ctx, () -> { });
+        kanbanSlot.getChildren().setAll(kanban.vista());
+        kanban.cargar();
+    }
+
+    /** Tablero por edificio: solo para roles que pueden ver quién está dentro (evacuación). */
     private void iniciarPlano() {
         boolean disponible = PlanoEnVivo.disponible(ctx);
         Ui.show(planoCard, disponible);
         if (!disponible) {
             return;
         }
-        plano.setOnSeleccionar(e -> {
-            empresaSeleccionada = e.id();
-            pintarDetalle();
-        });
-        planoEnVivo = new PlanoEnVivo(ctx, plano).alCambiar(est -> {
-            planoResumen.setText(plano.resumen().replace("Plano del complejo. ", ""));
+        planoEnVivo = new PlanoEnVivo(ctx, null).alCambiar(est -> {
+            tablero.actualizar(est);
+            int n = est.totalDentro();
+            long p = est.totalPendientes();
+            planoResumen.setText((n == 1 ? "1 persona dentro" : n + " personas dentro")
+                    + (p == 0 ? "" : ", " + p + (p == 1 ? " solicitud pendiente" : " solicitudes pendientes"))
+                    + ". Pulse un edificio para ver quién está dentro.");
             pintarOcupacion(est);
-            pintarDetalle();
         });
         planoEnVivo.cargar();
-    }
-
-    private void pintarDetalle() {
-        var est = plano.estado();
-        var empresas = est.empresas();
-        int i = empresaSeleccionada == null ? -1
-                : java.util.stream.IntStream.range(0, empresas.size()).filter(k -> empresas.get(k).id().equals(empresaSeleccionada))
-                .findFirst().orElse(-1);
-        if (i < 0) {
-            planoDetalle.getChildren().setAll(com.acme.sica.view.plano.DetalleEdificio.leyenda(est));
-            return;
-        }
-        planoDetalle.getChildren().setAll(com.acme.sica.view.plano.DetalleEdificio.de(empresas.get(i), i, est,
-                () -> navigator.go(View.VISITAS),
-                () -> {
-                    empresaSeleccionada = null;
-                    plano.seleccionar(null);
-                    pintarDetalle();
-                }));
     }
 
     private void cargarResumen() {
@@ -368,6 +369,9 @@ public class DashboardController implements Disposable {
         }
         if (planoEnVivo != null) {
             planoEnVivo.dispose();
+        }
+        if (kanban != null) {
+            kanban.dispose();
         }
     }
 }

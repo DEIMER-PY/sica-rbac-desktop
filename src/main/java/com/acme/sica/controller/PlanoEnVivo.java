@@ -32,6 +32,7 @@ final class PlanoEnVivo implements Disposable {
     private Consumer<EstadoPlano> alCambiar = e -> { };
     private java.util.function.Predicate<Visita> incluir = v -> true;
 
+    /** @param plano plano a mantener al día; {@code null} si solo interesa el estado (p. ej. el tablero por edificio) */
     PlanoEnVivo(AppContext ctx, PlanoComplejo plano) {
         this.ctx = ctx;
         this.plano = plano;
@@ -64,7 +65,9 @@ final class PlanoEnVivo implements Disposable {
                         ctx.accesoService().personasDentro().stream().filter(incluir).toList(),
                         verPendientes ? ctx.accesoService().pendientes() : List.<Visita>of()),
                 nuevo -> {
-                    plano.actualizar(nuevo);
+                    if (plano != null) {
+                        plano.actualizar(nuevo);
+                    }
                     alCambiar.accept(nuevo);
                 },
                 err -> { });
@@ -74,6 +77,8 @@ final class PlanoEnVivo implements Disposable {
     public void dispose() {
         sub.close();
         respaldo.stop();
-        plano.detener();
+        if (plano != null) {
+            plano.detener();
+        }
     }
 }

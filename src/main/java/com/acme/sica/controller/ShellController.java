@@ -371,13 +371,15 @@ public class ShellController {
         }
         // en compacto los textos salen del layout; al expandir vuelven cuando el ancho ya creció
         Runnable textos = () -> {
-            sidebar.lookupAll(".solo-expandido").forEach(n -> {
-                n.setVisible(!compacto);
-                n.setManaged(!compacto);
-            });
-            sidebar.lookupAll(".solo-compacto").forEach(n -> {
-                n.setVisible(compacto);
-                n.setManaged(compacto);
+            // se recorre el árbol a mano: dentro del ScrollPane, lookupAll no ve nada hasta que existe su skin
+            nodosDelMenu().forEach(n -> {
+                if (n.getStyleClass().contains("solo-expandido")) {
+                    n.setVisible(!compacto);
+                    n.setManaged(!compacto);
+                } else if (n.getStyleClass().contains("solo-compacto")) {
+                    n.setVisible(compacto);
+                    n.setManaged(compacto);
+                }
             });
             // contraído: el ícono queda centrado en el botón; expandido: ícono, nombre y atajo a lo ancho
             contenidos.forEach((b, c) -> {
@@ -407,6 +409,23 @@ public class ShellController {
             t.setOnFinished(e -> textos.run());
         }
         t.play();
+    }
+
+    /** Todos los nodos del menú (secciones, botones y su contenido), incluido el pie. */
+    private java.util.List<javafx.scene.Node> nodosDelMenu() {
+        java.util.List<javafx.scene.Node> todos = new java.util.ArrayList<>();
+        java.util.ArrayDeque<javafx.scene.Node> pila = new java.util.ArrayDeque<>(List.of(sidebar, navBox, pieBox));
+        while (!pila.isEmpty()) {
+            javafx.scene.Node n = pila.pop();
+            todos.add(n);
+            if (n instanceof javafx.scene.control.Labeled l && l.getGraphic() != null) {
+                pila.push(l.getGraphic());
+            }
+            if (n instanceof javafx.scene.Parent par) {
+                par.getChildrenUnmodifiable().forEach(pila::push);
+            }
+        }
+        return todos;
     }
 
     @FXML

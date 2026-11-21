@@ -107,6 +107,39 @@ public final class ScreenshotTour {
                 snap(stage[0], out.resolve(String.format("%02d-escribir.png", i++)));
                 continue;
             }
+            if (v.startsWith("DESPLAZAR:")) {   // mueve el desplazamiento del módulo (0 = arriba, 1 = abajo)
+                double pos = Double.parseDouble(v.substring(10));
+                runFx(() -> stage[0].getScene().getRoot().lookupAll(".content-area .scroll-pane").stream()
+                        .filter(javafx.scene.Node::isVisible).findFirst()
+                        .ifPresent(n -> ((javafx.scene.control.ScrollPane) n).setVvalue(pos)));
+                Thread.sleep(800);
+                snap(stage[0], out.resolve(String.format("%02d-desplazar.png", i++)));
+                continue;
+            }
+            if (v.equals("DESPLEGAR")) {   // abre el primer ComboBox del módulo, elige su 2.º elemento y captura el desplegable
+                javafx.scene.control.ComboBox<?>[] combo = new javafx.scene.control.ComboBox<?>[1];
+                runFx(() -> stage[0].getScene().getRoot().lookupAll(".content-area .combo-box").stream()
+                        .filter(javafx.scene.Node::isVisible).findFirst()
+                        .ifPresent(n -> {
+                            combo[0] = (javafx.scene.control.ComboBox<?>) n;
+                            combo[0].show();
+                            if (combo[0].getItems().size() > 1) {
+                                combo[0].getSelectionModel().select(1);
+                                combo[0].show();
+                            }
+                        }));
+                Thread.sleep(1000);
+                javafx.stage.Window[] popup = new javafx.stage.Window[1];
+                runFx(() -> popup[0] = javafx.stage.Window.getWindows().stream()
+                        .filter(w -> w != stage[0] && w.isShowing() && w.getScene() != null)
+                        .reduce((a, b) -> b).orElse(null));
+                snap(stage[0], out.resolve(String.format("%02d-desplegar.png", i++)));
+                if (popup[0] != null) {
+                    snap(popup[0], out.resolve(String.format("%02d-desplegable.png", i++)));
+                }
+                runFx(() -> { if (combo[0] != null) { combo[0].hide(); } });
+                continue;
+            }
             if (v.startsWith("PERFIL:")) {   // activa un perfil de apariencia; al final se vuelve al del usuario
                 String nombre = v.substring(7);
                 runFx(() -> Theme.perfiles().stream().filter(p -> p.nombre().equals(nombre)).findFirst()
