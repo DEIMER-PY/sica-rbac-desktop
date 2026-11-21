@@ -8,6 +8,7 @@ import com.acme.sica.report.PdfReportExporter;
 import com.acme.sica.report.ReportExporter;
 import com.acme.sica.view.Disposable;
 import com.acme.sica.view.Exportador;
+import com.acme.sica.view.Filtros;
 import com.acme.sica.view.Fx;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
@@ -69,6 +70,8 @@ public class BitacoraController implements Disposable {
     private void initialize() {
         desde.setValue(LocalDate.now().minusDays(1));
         hasta.setValue(LocalDate.now());
+        new Filtros().valor(desde, desde.getValue()).valor(hasta, hasta.getValue()).valor(accion, null)
+                .valor(usuario, null).texto(buscar).colocarTras(buscar);
         Fx.col(colId, RegistroAuditoria::id);
         Fx.col(colFecha, r -> r.fechaHora());
         Fx.col(colUsuario, r -> r.usuarioNombre() == null ? "Sistema" : r.usuarioNombre());

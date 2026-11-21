@@ -10,6 +10,7 @@ import com.acme.sica.report.PdfReportExporter;
 import com.acme.sica.report.ReportExporter;
 import com.acme.sica.view.Disposable;
 import com.acme.sica.view.Exportador;
+import com.acme.sica.view.Filtros;
 import com.acme.sica.view.Fx;
 import com.acme.sica.view.Ui;
 import javafx.application.Platform;
@@ -52,6 +53,7 @@ public class IncidentesController implements Disposable {
 
     @FXML
     private void initialize() {
+        new Filtros().texto(buscar).colocarTras(buscar);
         Fx.col(colId, Incidente::id);
         Fx.col(colFecha, i -> i.fecha());
         Fx.col(colPersona, Incidente::personaNombre);

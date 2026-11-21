@@ -14,6 +14,7 @@ import com.acme.sica.model.Persona;
 import com.acme.sica.model.TipoPersona;
 import com.acme.sica.model.Visita;
 import com.acme.sica.view.Disposable;
+import com.acme.sica.view.Avisos;
 import com.acme.sica.view.Fx;
 import com.acme.sica.view.Ui;
 import javafx.application.Platform;
@@ -33,7 +34,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import org.controlsfx.control.Notifications;
 import org.kordamp.ikonli.material2.Material2AL;
 import org.kordamp.ikonli.material2.Material2MZ;
 
@@ -261,11 +261,12 @@ public class PorteriaController implements Disposable {
         String titulo = r.requiereAprobacion() ? "Solicitud enviada" : "Ingreso registrado";
         String texto = r.visita().personaNombre() + " · " + r.escenario()
                 + (r.avisos().isEmpty() ? "" : "\n" + String.join("\n", r.avisos()));
-        Notifications n = Notifications.create().title(titulo).text(texto).owner(fichaCard.getScene().getWindow());
         if (r.avisos().stream().anyMatch(a -> a.contains("salida"))) {
-            n.showWarning();
+            Avisos.advertencia(titulo, texto);
+        } else if (r.requiereAprobacion()) {
+            Avisos.info(titulo, texto + "\nLe avisaremos aquí cuando la empresa responda.");
         } else {
-            n.showConfirm();
+            Avisos.exito(titulo, texto);
         }
         buscar(r.visita().personaDocumento(), true);
         refrescarListas();
@@ -279,8 +280,7 @@ public class PorteriaController implements Disposable {
 
     private void registrarSalida(Visita v) {
         Fx.async(() -> ctx.accesoService().registrarSalida(v.id()), fuera -> {
-            Notifications.create().title("Salida registrada").text(fuera.personaNombre() + " salió a las "
-                    + fuera.fechaSalida().format(Fx.HORA)).owner(dentroList.getScene().getWindow()).showConfirm();
+            Avisos.exito("Salida registrada", fuera.personaNombre() + " salió a las " + fuera.fechaSalida().format(Fx.HORA) + ".");
             if (fichaActual != null && fichaActual.persona().id().equals(v.personaId())) {
                 buscar(v.personaDocumento(), false);
             }
@@ -290,8 +290,7 @@ public class PorteriaController implements Disposable {
 
     private void confirmarIngreso(Visita v) {
         Fx.async(() -> ctx.accesoService().confirmarIngreso(v.id()), ok -> {
-            Notifications.create().title("Check-in realizado").text(ok.personaNombre() + " ingresó a "
-                    + ok.empresaDestinoNombre()).owner(solicitudesList.getScene().getWindow()).showConfirm();
+            Avisos.exito("Ingreso registrado", ok.personaNombre() + " ingresó a " + ok.empresaDestinoNombre() + ".");
             refrescarTodo();
         });
     }

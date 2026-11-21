@@ -75,6 +75,20 @@ public final class Theme {
         scene.rootProperty().addListener((o, a, b) -> refresh.run());
     }
 
+    /** Diálogos nativos (formularios): misma hoja de estilos, tema, contraste y tamaño de letra que la app. */
+    public static void estilizar(javafx.scene.control.DialogPane pane) {
+        String css = Objects.requireNonNull(Theme.class.getResource("/css/sica.css")).toExternalForm();
+        if (!pane.getStylesheets().contains(css)) {
+            pane.getStylesheets().add(css);
+        }
+        pane.getStyleClass().removeAll("high-contrast", "dark", "light");
+        pane.getStyleClass().addAll(DARK.get() ? "dark" : "light", "sica-dialogo");
+        if (HIGH_CONTRAST.get()) {
+            pane.getStyleClass().add("high-contrast");
+        }
+        pane.setStyle("-fx-font-size: " + FONT_SIZE.get() + "px;");
+    }
+
     public static void toggleDark() {
         DARK.set(!DARK.get());
         PREFS.putBoolean("dark", DARK.get());

@@ -36,6 +36,10 @@ public final class AuditActions {
     public static final String REGISTRO_INCIDENTE = "REGISTRO_INCIDENTE";
     public static final String EXPORTACION_REPORTE = "EXPORTACION_REPORTE";
 
+    /** Alarma de evacuación (real o simulacro): todos los puestos la reciben por el sondeo de la bitácora. */
+    public static final String EVACUACION_INICIADA = "EVACUACION_INICIADA";
+    public static final String EVACUACION_FINALIZADA = "EVACUACION_FINALIZADA";
+
     /** Acciones que cambian el estado de visitas (refrescan pantallas de Guarda, Funcionario y Monitor). */
     public static final String[] VISITAS = {
             PRE_REGISTRO_VISITA, SOLICITUD_INGRESO, APROBACION_VISITA, RECHAZO_VISITA,

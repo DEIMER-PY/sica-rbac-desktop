@@ -1,51 +1,79 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 <?import com.acme.sica.view.plano.PlanoComplejo?>
 
-<VBox spacing="18" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<!-- Modo evacuación como pase de lista: dar la alarma, confirmar a cada persona en el punto de encuentro
+     y saber en todo momento cuántas faltan y en qué edificio estaban. -->
+<VBox spacing="16" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acme.sica.controller.EvacuacionController">
-  <HBox spacing="18">
-    <VBox spacing="14" styleClass="card, evac-panel" prefWidth="300" minWidth="260">
-      <FontIcon iconLiteral="mdal-directions_run" styleClass="evac-icon"/>
-      <Label fx:id="contador" text="0" styleClass="evac-counter" accessibleText="Personas dentro del complejo"/>
-      <Label text="personas dentro del complejo en este momento" styleClass="title-4" wrapText="true" minHeight="-Infinity"/>
+
+  <!-- Barra de estado: en reposo invita a iniciar; durante la evacuación muestra el cronómetro -->
+  <HBox fx:id="barraEstado" styleClass="evac-estado" spacing="18" alignment="CENTER_LEFT">
+    <StackPane styleClass="evac-estado-icono">
+      <FontIcon fx:id="estadoIcono" iconLiteral="fth-shield"/>
+    </StackPane>
+    <VBox spacing="3" HBox.hgrow="ALWAYS" minWidth="0">
+      <Label fx:id="estadoTitulo" styleClass="evac-estado-titulo" wrapText="true"/>
+      <Label fx:id="estadoTexto" styleClass="evac-estado-texto" wrapText="true" minHeight="-Infinity"/>
+    </VBox>
+    <Label fx:id="cronometro" styleClass="evac-cronometro" minWidth="-Infinity"
+           accessibleText="Tiempo transcurrido desde la alarma"/>
+    <CheckBox fx:id="simulacroCheck" text="Es un simulacro" minWidth="-Infinity">
+      <tooltip><Tooltip text="Un simulacro se registra aparte y no alarma como una evacuación real"/></tooltip>
+    </CheckBox>
+    <Button fx:id="iniciarButton" text="Iniciar evacuación" onAction="#onIniciar" styleClass="danger, evac-boton"
+            minWidth="-Infinity" accessibleText="Iniciar evacuación: avisa a todos los puestos">
+      <graphic><FontIcon iconLiteral="fth-alert-triangle" iconSize="18"/></graphic>
+    </Button>
+    <Button fx:id="finalizarButton" text="Finalizar" onAction="#onFinalizar" styleClass="evac-boton"
+            minWidth="-Infinity">
+      <graphic><FontIcon iconLiteral="fth-flag" iconSize="18"/></graphic>
+    </Button>
+  </HBox>
+
+  <HBox spacing="16">
+    <!-- Recuento: cuántas personas faltan por confirmar -->
+    <VBox fx:id="panelRecuento" spacing="10" styleClass="card, evac-panel" prefWidth="300" minWidth="260">
+      <Label fx:id="recuentoEtiqueta" styleClass="evac-etiqueta"/>
+      <Label fx:id="contador" text="0" styleClass="evac-counter" accessibleText="Personas por confirmar"/>
+      <Label fx:id="recuentoTexto" styleClass="title-4" wrapText="true" minHeight="-Infinity"/>
+      <ProgressBar fx:id="progreso" maxWidth="Infinity" progress="0" styleClass="evac-progreso"/>
+      <Label fx:id="aSalvoTexto" styleClass="evac-a-salvo" wrapText="true" minHeight="-Infinity"/>
       <Label fx:id="actualizado" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
       <Region VBox.vgrow="ALWAYS"/>
-      <Button text="Exportar listado PDF" onAction="#onPdf" styleClass="danger" prefHeight="44" maxWidth="Infinity">
-        <graphic><FontIcon iconLiteral="mdmz-picture_as_pdf" iconSize="20"/></graphic>
+      <Button text="Exportar PDF" onAction="#onPdf" styleClass="button-outlined" maxWidth="Infinity">
+        <graphic><FontIcon iconLiteral="fth-file-text"/></graphic>
       </Button>
-      <Button text="Exportar CSV" onAction="#onCsv" styleClass="button-outlined" maxWidth="Infinity">
-        <graphic><FontIcon iconLiteral="mdmz-table_view"/></graphic>
+      <Button text="Exportar CSV" onAction="#onCsv" styleClass="flat" maxWidth="Infinity">
+        <graphic><FontIcon iconLiteral="fth-download"/></graphic>
       </Button>
     </VBox>
     <VBox styleClass="card" spacing="10" HBox.hgrow="ALWAYS">
       <HBox spacing="10" alignment="CENTER_LEFT">
-        <Label text="Rutas al punto de encuentro" styleClass="card-title"/>
-        <Label text="Edificios en rojo: tienen personas dentro" styleClass="muted"/>
+        <Label fx:id="planoTitulo" styleClass="card-title" minWidth="-Infinity"/>
+        <Label fx:id="planoNota" styleClass="muted" wrapText="true"/>
       </HBox>
-      <PlanoComplejo fx:id="plano" minHeight="320" prefHeight="440" VBox.vgrow="ALWAYS"/>
+      <PlanoComplejo fx:id="plano" minHeight="300" prefHeight="400" VBox.vgrow="ALWAYS"/>
     </VBox>
   </HBox>
 
-  <VBox styleClass="card" VBox.vgrow="ALWAYS" minHeight="220">
+  <!-- Pase de lista -->
+  <VBox styleClass="card" VBox.vgrow="ALWAYS" minHeight="240" spacing="8">
     <HBox spacing="10" alignment="CENTER_LEFT">
-      <Label text="Listado nominal" styleClass="card-title"/>
+      <VBox spacing="2">
+        <Label text="Pase de lista" styleClass="card-title"/>
+        <Label fx:id="listaAyuda" styleClass="muted" wrapText="true"/>
+      </VBox>
       <Region HBox.hgrow="ALWAYS"/>
-      <TextField fx:id="filtro" promptText="Buscar…" prefWidth="260"/>
+      <TextField fx:id="filtro" promptText="Buscar persona, documento o empresa" prefWidth="260"
+                 accessibleText="Buscar en el pase de lista"/>
+      <CheckBox fx:id="soloPendientes" text="Solo por confirmar" minWidth="-Infinity"/>
     </HBox>
-    <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
-      <columns>
-        <TableColumn fx:id="colNombre" text="Persona" prefWidth="200"/>
-        <TableColumn fx:id="colDoc" text="Documento" prefWidth="120"/>
-        <TableColumn fx:id="colTipo" text="Tipo" prefWidth="100"/>
-        <TableColumn fx:id="colEmpresa" text="Empresa" prefWidth="180"/>
-        <TableColumn fx:id="colEntrada" text="Entrada" prefWidth="140"/>
-        <TableColumn fx:id="colPlaca" text="Placa" prefWidth="90"/>
-      </columns>
-      <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
-    </TableView>
+    <ListView fx:id="lista" VBox.vgrow="ALWAYS" styleClass="pase-lista"
+              accessibleText="Pase de lista: espacio para marcar a la persona seleccionada como a salvo"/>
   </VBox>
 </VBox>

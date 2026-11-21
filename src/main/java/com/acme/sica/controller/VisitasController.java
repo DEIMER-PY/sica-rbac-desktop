@@ -12,6 +12,8 @@ import com.acme.sica.report.ReportExporter;
 import com.acme.sica.view.Disposable;
 import com.acme.sica.view.Exportador;
 import com.acme.sica.view.Forms;
+import com.acme.sica.view.Avisos;
+import com.acme.sica.view.Filtros;
 import com.acme.sica.view.Fx;
 import com.acme.sica.view.Ui;
 import javafx.application.Platform;
@@ -30,7 +32,6 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import org.controlsfx.control.Notifications;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -74,6 +75,7 @@ public class VisitasController implements Disposable {
         hasta.setValue(LocalDate.now());
         estado.getItems().add(null);
         estado.getItems().addAll(EstadoVisita.values());
+        new Filtros().valor(desde, desde.getValue()).valor(hasta, hasta.getValue()).valor(estado, null).texto(buscar) .colocarTras(buscar);
 
         Fx.col(colId, Visita::id);
         Fx.col(colPersona, Visita::personaNombre);
@@ -158,14 +160,13 @@ public class VisitasController implements Disposable {
             return;
         }
         Fx.async(() -> ctx.incidenteService().registrar(v.id(), descripcion.getText()), i ->
-                Notifications.create().title("Incidente registrado").text("Incidente #" + i.id() + " asociado a la visita #" + v.id())
-                        .owner(tabla.getScene().getWindow()).showWarning());
+                Avisos.advertencia("Incidente registrado", "Incidente #" + i.id() + " asociado a la visita #" + v.id() + "."));
     }
 
     @FXML
     private void onSalida() {
         Visita v = tabla.getSelectionModel().getSelectedItem();
-        if (v != null && Fx.confirmar("Registrar salida", "¿Registrar la salida de " + v.personaNombre() + "?")) {
+        if (v != null && Fx.confirmar("¿Registrar la salida de " + v.personaNombre() + "?", "Quedará registrada con la hora actual.")) {
             Fx.async(() -> ctx.accesoService().registrarSalida(v.id()), x -> onConsultar());
         }
     }

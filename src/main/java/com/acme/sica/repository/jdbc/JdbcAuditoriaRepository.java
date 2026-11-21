@@ -48,6 +48,16 @@ public class JdbcAuditoriaRepository extends AbstractJdbcRepository implements A
     }
 
     @Override
+    public java.util.Optional<RegistroAuditoria> ultimaDe(String... acciones) {
+        if (acciones.length == 0) {
+            return java.util.Optional.empty();
+        }
+        String marcas = String.join(", ", java.util.Collections.nCopies(acciones.length, "?"));
+        return query(SELECT + " WHERE b.accion_realizada IN (" + marcas + ") ORDER BY b.id DESC LIMIT 1", MAPPER,
+                (Object[]) acciones).stream().findFirst();
+    }
+
+    @Override
     public long maxId() {
         return queryOne("SELECT COALESCE(MAX(id), 0) FROM bitacora_auditoria", rs -> rs.getLong(1)).orElse(0L);
     }

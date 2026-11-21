@@ -30,6 +30,7 @@ final class PlanoEnVivo implements Disposable {
     private final EventBus.Subscription sub;
     private final Timeline respaldo;
     private Consumer<EstadoPlano> alCambiar = e -> { };
+    private java.util.function.Predicate<Visita> incluir = v -> true;
 
     PlanoEnVivo(AppContext ctx, PlanoComplejo plano) {
         this.ctx = ctx;
@@ -50,11 +51,17 @@ final class PlanoEnVivo implements Disposable {
         return this;
     }
 
+    /** Solo muestra en el plano a las personas que cumplen el filtro (p. ej. las aún no confirmadas a salvo). */
+    PlanoEnVivo filtrar(java.util.function.Predicate<Visita> filtro) {
+        incluir = filtro;
+        return this;
+    }
+
     void cargar() {
         boolean verPendientes = ctx.session().puede(Permiso.VER_VISITAS);
         Fx.async(() -> EstadoPlano.de(
                         ctx.empresaService().listar(),
-                        ctx.accesoService().personasDentro(),
+                        ctx.accesoService().personasDentro().stream().filter(incluir).toList(),
                         verPendientes ? ctx.accesoService().pendientes() : List.<Visita>of()),
                 nuevo -> {
                     plano.actualizar(nuevo);

@@ -6,6 +6,8 @@ import com.acme.sica.model.Permiso;
 import com.acme.sica.model.Rol;
 import com.acme.sica.model.Usuario;
 import com.acme.sica.view.Forms;
+import com.acme.sica.view.Avisos;
+import com.acme.sica.view.Filtros;
 import com.acme.sica.view.Fx;
 import com.acme.sica.view.Ui;
 import javafx.beans.property.BooleanProperty;
@@ -24,7 +26,6 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.CheckBoxTableCell;
-import org.controlsfx.control.Notifications;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -65,6 +66,7 @@ public class UsuariosController {
 
     @FXML
     private void initialize() {
+        new Filtros().texto(buscar).colocarTras(buscar);
         Fx.col(colNombre, Usuario::nombre);
         Fx.col(colEmail, Usuario::email);
         Fx.col(colRol, Usuario::rolNombre);
@@ -153,8 +155,7 @@ public class UsuariosController {
         String p = pass.getText();
         Fx.async(() -> actual == null ? ctx.usuarioService().crear(u, p)
                 : ctx.usuarioService().actualizar(u, p == null || p.isBlank() ? null : p), guardado -> {
-            Notifications.create().title(actual == null ? "Usuario creado" : "Usuario actualizado").text(guardado.email())
-                    .owner(tabla.getScene().getWindow()).showConfirm();
+            Avisos.exito(actual == null ? "Usuario creado" : "Usuario actualizado", guardado.email());
             cargar();
         });
     }
@@ -162,7 +163,7 @@ public class UsuariosController {
     @FXML
     private void onEliminar() {
         Usuario u = tabla.getSelectionModel().getSelectedItem();
-        if (u == null || !Fx.confirmar("Eliminar usuario", "¿Eliminar a " + u.nombre() + " (" + u.email() + ")?")) {
+        if (u == null || !Fx.confirmarPeligro("¿Eliminar a " + u.nombre() + "?", u.email() + " ya no podrá iniciar sesión. Sus acciones pasadas se conservan en la bitácora.", "Eliminar usuario")) {
             return;
         }
         Fx.asyncRun(() -> ctx.usuarioService().eliminar(u.id()), this::cargar);
@@ -223,9 +224,7 @@ public class UsuariosController {
                         .map(f -> f.permiso().id())
                         .collect(Collectors.toSet()))),
                 () -> {
-                    Notifications.create().title("Permisos actualizados")
-                            .text("La matriz RBAC se guardó y quedó registrada en la bitácora.")
-                            .owner(matriz.getScene().getWindow()).showConfirm();
+                    Avisos.exito("Permisos actualizados", "La matriz de roles y permisos se guardó y quedó registrada en la bitácora.");
                     cargarMatriz();
                 });
     }

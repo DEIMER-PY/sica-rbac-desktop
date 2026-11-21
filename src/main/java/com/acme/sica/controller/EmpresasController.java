@@ -4,6 +4,8 @@ import com.acme.sica.config.AppContext;
 import com.acme.sica.model.Empresa;
 import com.acme.sica.model.Permiso;
 import com.acme.sica.view.Forms;
+import com.acme.sica.view.Avisos;
+import com.acme.sica.view.Filtros;
 import com.acme.sica.view.Fx;
 import com.acme.sica.view.Ui;
 import javafx.collections.FXCollections;
@@ -15,7 +17,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import org.controlsfx.control.Notifications;
 
 /** CRUD de empresas del complejo. */
 public class EmpresasController {
@@ -38,6 +39,7 @@ public class EmpresasController {
 
     @FXML
     private void initialize() {
+        new Filtros().texto(buscar).colocarTras(buscar);
         Fx.col(colId, Empresa::id);
         Fx.col(colNombre, Empresa::nombre);
         Fx.col(colContacto, Empresa::contactoPrincipal);
@@ -81,8 +83,7 @@ public class EmpresasController {
         }
         Empresa e = new Empresa(actual == null ? null : actual.id(), nombre.getText(), contacto.getText());
         Fx.async(() -> actual == null ? ctx.empresaService().crear(e) : ctx.empresaService().actualizar(e), ok -> {
-            Notifications.create().title(actual == null ? "Empresa creada" : "Empresa actualizada").text(ok.nombre())
-                    .owner(tabla.getScene().getWindow()).showConfirm();
+            Avisos.exito(actual == null ? "Empresa creada" : "Empresa actualizada", ok.nombre());
             cargar();
         });
     }
@@ -90,7 +91,7 @@ public class EmpresasController {
     @FXML
     private void onEliminar() {
         Empresa e = tabla.getSelectionModel().getSelectedItem();
-        if (e == null || !Fx.confirmar("Eliminar empresa", "¿Eliminar " + e.nombre() + "?")) {
+        if (e == null || !Fx.confirmarPeligro("¿Eliminar " + e.nombre() + "?", "Si la empresa tiene funcionarios, personas o visitas asociadas, el sistema no lo permitirá para conservar el historial.", "Eliminar empresa")) {
             return;
         }
         Fx.asyncRun(() -> ctx.empresaService().eliminar(e.id()), this::cargar);

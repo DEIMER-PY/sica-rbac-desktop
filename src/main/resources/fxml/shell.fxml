@@ -42,6 +42,18 @@
             <graphic><FontIcon iconLiteral="fth-sidebar" iconSize="18"/></graphic>
             <tooltip><Tooltip text="Contraer o expandir el menú (Ctrl+B)"/></tooltip>
           </Button>
+          <HBox spacing="2" alignment="CENTER_LEFT">
+            <Button fx:id="atrasButton" styleClass="button-icon, flat, nav-historial" onAction="#onAtras"
+                    accessibleText="Volver al módulo anterior, atajo Alt flecha izquierda">
+              <graphic><FontIcon iconLiteral="fth-arrow-left"/></graphic>
+              <tooltip><Tooltip text="Atrás (Alt+←)"/></tooltip>
+            </Button>
+            <Button fx:id="adelanteButton" styleClass="button-icon, flat, nav-historial" onAction="#onAdelante"
+                    accessibleText="Avanzar al módulo siguiente, atajo Alt flecha derecha">
+              <graphic><FontIcon iconLiteral="fth-arrow-right"/></graphic>
+              <tooltip><Tooltip text="Adelante (Alt+→)"/></tooltip>
+            </Button>
+          </HBox>
           <VBox>
             <Label fx:id="pageSection" styleClass="breadcrumb"/>
             <Label fx:id="pageTitle" styleClass="page-title" minWidth="-Infinity"/>
@@ -64,9 +76,10 @@
             <graphic><FontIcon fx:id="liveDot" iconLiteral="mdal-fiber_manual_record" iconSize="12"/></graphic>
             <tooltip><Tooltip text="Los cambios de otros puestos se reflejan automáticamente"/></tooltip>
           </Label>
-          <Button fx:id="bellButton" styleClass="button-icon, flat" onAction="#onBell" accessibleText="Solicitudes pendientes">
+          <Button fx:id="bellButton" styleClass="button-icon, flat" onAction="#onBell"
+                  accessibleText="Centro de avisos: solicitudes pendientes y avisos recientes">
             <graphic><FontIcon iconLiteral="fth-bell" iconSize="18"/></graphic>
-            <tooltip><Tooltip text="Solicitudes pendientes"/></tooltip>
+            <tooltip><Tooltip text="Avisos y solicitudes"/></tooltip>
           </Button>
           <MenuButton styleClass="flat" accessibleText="Opciones de accesibilidad">
             <graphic><FontIcon iconLiteral="fth-sliders" iconSize="18"/></graphic>

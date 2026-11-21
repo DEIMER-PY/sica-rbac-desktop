@@ -105,6 +105,51 @@ public class ReporteServiceImpl implements ReporteService {
     }
 
     @Override
+    public TablaReporte reporteEvacuacion(java.util.Collection<Integer> visitasASalvo) {
+        LocalDateTime ahora = LocalDateTime.now();
+        java.util.Set<Integer> aSalvo = new java.util.HashSet<>(visitasASalvo);
+        List<Visita> dentro = visitas.findByEstado(EstadoVisita.DENTRO);
+        long faltan = dentro.stream().filter(v -> !aSalvo.contains(v.id())).count();
+        return tabla("PASE DE LISTA DE EVACUACIÓN", faltan + " por confirmar de " + dentro.size() + " personas dentro",
+                List.of("Pase de lista", "Persona", "Documento", "Tipo", "Empresa", "Entrada", "Tiempo dentro"),
+                dentro.stream()
+                        .sorted(java.util.Comparator.<Visita, Boolean>comparing(v -> aSalvo.contains(v.id()))
+                                .thenComparing(v -> str(v.empresaDestinoNombre()))
+                                .thenComparing(v -> str(v.personaNombre())))
+                        .map(v -> List.of(aSalvo.contains(v.id()) ? "A salvo" : "POR CONFIRMAR", v.personaNombre(),
+                                v.personaDocumento(), str(v.tipoPersona()), str(v.empresaDestinoNombre()),
+                                fecha(v.fechaEntrada()), duracion(v.fechaEntrada(), ahora))));
+    }
+
+    @Override
+    public int iniciarEvacuacion(boolean simulacro) {
+        if (evacuacionEnCurso().isPresent()) {
+            throw new BusinessException("Ya hay una evacuación en curso. Finalícela antes de iniciar otra.");
+        }
+        return visitas.findByEstado(EstadoVisita.DENTRO).size();
+    }
+
+    @Override
+    public int finalizarEvacuacion(boolean simulacro, int personasASalvo, int personasSinConfirmar, long duracionSegundos) {
+        if (evacuacionEnCurso().isEmpty()) {
+            throw new BusinessException("No hay ninguna evacuación en curso: ya fue finalizada desde otro puesto.");
+        }
+        return personasSinConfirmar;
+    }
+
+    @Override
+    public Optional<com.acme.sica.report.EvacuacionEnCurso> evacuacionEnCurso() {
+        return auditoria.ultimaDe(com.acme.sica.events.AuditActions.EVACUACION_INICIADA,
+                        com.acme.sica.events.AuditActions.EVACUACION_FINALIZADA)
+                .filter(r -> com.acme.sica.events.AuditActions.EVACUACION_INICIADA.equals(r.accion()))
+                // una alarma olvidada no debe quedar activa para siempre
+                .filter(r -> r.fechaHora() != null && r.fechaHora().isAfter(LocalDateTime.now().minusHours(12)))
+                .map(r -> new com.acme.sica.report.EvacuacionEnCurso(r.fechaHora(),
+                        com.acme.sica.util.Json.extract(r.detalles(), "simulacro").map(Boolean::parseBoolean).orElse(false),
+                        r.usuarioNombre()));
+    }
+
+    @Override
     public TablaReporte reporteEvacuacion() {
         LocalDateTime ahora = LocalDateTime.now();
         List<Visita> dentro = visitas.findByEstado(EstadoVisita.DENTRO);

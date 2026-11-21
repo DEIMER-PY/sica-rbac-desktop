@@ -11,6 +11,8 @@ import com.acme.sica.model.Permiso;
 import com.acme.sica.model.Usuario;
 import com.acme.sica.model.Visita;
 import com.acme.sica.view.Disposable;
+import com.acme.sica.view.Avisos;
+import com.acme.sica.view.Dialogos;
 import com.acme.sica.view.Fx;
 import com.acme.sica.view.QrCodes;
 import com.acme.sica.view.Ui;
@@ -28,7 +30,6 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.TextInputDialog;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.HBox;
@@ -36,7 +37,6 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.util.Duration;
-import org.controlsfx.control.Notifications;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2AL;
 
@@ -127,11 +127,9 @@ public class SolicitudesController implements Disposable {
     private void resolver(Visita v, boolean aprobar) {
         String observacion = null;
         if (!aprobar) {
-            TextInputDialog d = new TextInputDialog();
-            d.setTitle("SICA");
-            d.setHeaderText("Rechazar ingreso de " + v.personaNombre());
-            d.setContentText("Motivo (opcional):");
-            var r = d.showAndWait();
+            var r = Dialogos.pedirTexto("Rechazar el ingreso de " + v.personaNombre(),
+                    "Portería verá el rechazo al instante y no permitirá el ingreso.",
+                    "Motivo (opcional, lo verá portería)", false, "Rechazar ingreso", true);
             if (r.isEmpty()) {
                 return;
             }
@@ -139,9 +137,11 @@ public class SolicitudesController implements Disposable {
         }
         String obs = observacion;
         Fx.async(() -> ctx.accesoService().resolverSolicitud(v.id(), aprobar, obs), ok -> {
-            Notifications.create().title(aprobar ? "Ingreso aprobado" : "Ingreso rechazado")
-                    .text(ok.personaNombre() + (aprobar ? " puede ingresar; portería ya fue notificada." : " no ingresará."))
-                    .owner(pendientesList.getScene().getWindow()).showConfirm();
+            if (aprobar) {
+                Avisos.exito("Ingreso aprobado", ok.personaNombre() + " puede ingresar; portería ya fue notificada.");
+            } else {
+                Avisos.info("Ingreso rechazado", ok.personaNombre() + " no ingresará. Portería ya fue notificada.");
+            }
             refrescar();
         });
     }
@@ -164,8 +164,8 @@ public class SolicitudesController implements Disposable {
                     motivoField.getText(), placaField.getText()));
         }, v -> {
             List.of(nombreField, documentoField, motivoField, placaField, fotoField).forEach(TextField::clear);
-            Notifications.create().title("Invitado pre-registrado")
-                    .text(v.personaNombre() + " · pase " + v.codigoPase()).owner(qrCard.getScene().getWindow()).showConfirm();
+            Avisos.exito("Invitado pre-registrado", v.personaNombre() + " · pase " + v.codigoPase()
+                    + ". Portería ya lo ve en «Esperados de hoy».");
             mostrarPase(v);
             refrescar();
         });

@@ -4,78 +4,124 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
-<?import com.acme.sica.view.plano.PlanoComplejo?>
 
+<!-- Login: a la izquierda el complejo en video (o un degradado si no hay video); a la derecha una credencial
+     de acceso con el formulario y, debajo, los roles de demostración como fichas con lo que cada uno hace. -->
 <HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acme.sica.controller.LoginController">
 
-  <!-- Panel de marca: el plano del complejo de noche, con la identidad encima -->
-  <StackPane styleClass="login-hero" HBox.hgrow="ALWAYS" minWidth="420">
-    <PlanoComplejo fx:id="planoFondo" styleClass="plano-fondo"/>
+  <StackPane fx:id="hero" styleClass="login-hero" HBox.hgrow="ALWAYS" minWidth="380" prefWidth="640">
+    <!-- capa de video: se rellena desde el controlador si existe /media/login.mp4 -->
+    <StackPane fx:id="videoSlot" styleClass="login-video"/>
     <Region styleClass="login-velo"/>
-    <VBox spacing="20" alignment="BOTTOM_LEFT" styleClass="login-hero-texto">
-      <StackPane styleClass="brand-mark, brand-mark-grande" maxWidth="-Infinity">
-        <FontIcon iconLiteral="fth-shield"/>
-      </StackPane>
-      <Label text="SICA" styleClass="hero-title"/>
-      <Label text="Control de acceso de Zona Acme: quién está dentro, quién espera y qué pasó, en tiempo real."
-             styleClass="hero-subtitle" maxWidth="470"/>
-      <FlowPane hgap="10" vgap="10" maxWidth="520">
-        <padding><Insets top="8"/></padding>
-        <Label text="Permisos por rol" styleClass="hero-feature">
-          <graphic><FontIcon iconLiteral="fth-key"/></graphic>
-        </Label>
-        <Label text="Aprobación en vivo" styleClass="hero-feature">
-          <graphic><FontIcon iconLiteral="fth-radio"/></graphic>
-        </Label>
-        <Label text="Bitácora inmutable" styleClass="hero-feature">
-          <graphic><FontIcon iconLiteral="fth-lock"/></graphic>
-        </Label>
-        <Label text="Evacuación al instante" styleClass="hero-feature">
-          <graphic><FontIcon iconLiteral="fth-life-buoy"/></graphic>
-        </Label>
-      </FlowPane>
+    <VBox styleClass="login-hero-texto">
+      <HBox spacing="12" alignment="CENTER_LEFT">
+        <StackPane styleClass="brand-mark" maxWidth="-Infinity">
+          <FontIcon iconLiteral="fth-shield"/>
+        </StackPane>
+        <VBox>
+          <Label text="SICA" styleClass="login-marca"/>
+          <Label text="Zona Acme" styleClass="login-marca-sub"/>
+        </VBox>
+      </HBox>
+      <Region VBox.vgrow="ALWAYS"/>
+      <VBox spacing="16" maxWidth="520">
+        <Label text="Quién está dentro, quién espera y qué pasó." styleClass="login-titular" wrapText="true"
+               minHeight="-Infinity"/>
+        <Label text="Control de acceso del complejo en tiempo real, para portería, seguridad y cada empresa."
+               styleClass="login-bajada" wrapText="true" minHeight="-Infinity"/>
+      </VBox>
+      <HBox spacing="28" styleClass="login-capacidades">
+        <Label text="Permisos por rol" styleClass="login-cap"><graphic><FontIcon iconLiteral="fth-key"/></graphic></Label>
+        <Label text="Aprobación en vivo" styleClass="login-cap"><graphic><FontIcon iconLiteral="fth-radio"/></graphic></Label>
+        <Label text="Pase de lista" styleClass="login-cap"><graphic><FontIcon iconLiteral="fth-life-buoy"/></graphic></Label>
+      </HBox>
     </VBox>
   </StackPane>
 
-  <!-- Formulario -->
-  <VBox styleClass="login-card" alignment="CENTER_LEFT" prefWidth="520" minWidth="440">
-    <Label text="Bienvenido de nuevo" styleClass="login-saludo"/>
-    <Label text="Iniciar sesión" styleClass="title-1"/>
-    <Label text="Ingrese con su correo institucional." styleClass="muted"/>
+  <VBox styleClass="login-lado" alignment="CENTER" prefWidth="560" minWidth="460" HBox.hgrow="SOMETIMES">
+    <Region VBox.vgrow="ALWAYS"/>
 
-    <Label text="Correo">
-      <padding><Insets top="14"/></padding>
-    </Label>
-    <TextField fx:id="emailField" promptText="usuario@acme.com" accessibleText="Correo electrónico"/>
+    <!-- La credencial: ranura de la cinta arriba, franja de identidad y el formulario -->
+    <VBox styleClass="credencial" maxWidth="420" prefWidth="420">
+      <StackPane styleClass="credencial-cabeza">
+        <Region styleClass="credencial-ranura" maxWidth="-Infinity" maxHeight="-Infinity"
+                StackPane.alignment="TOP_CENTER"/>
+        <HBox spacing="14" alignment="CENTER_LEFT">
+          <StackPane styleClass="credencial-foto">
+            <FontIcon iconLiteral="fth-user"/>
+          </StackPane>
+          <VBox spacing="2">
+            <Label text="Iniciar sesión" styleClass="credencial-titulo"/>
+            <Label text="Use su correo institucional de Zona Acme" styleClass="credencial-sub"/>
+          </VBox>
+        </HBox>
+      </StackPane>
 
-    <Label text="Contraseña"/>
-    <PasswordField fx:id="passwordField" promptText="••••••••" accessibleText="Contraseña" onAction="#onLogin"/>
+      <VBox styleClass="credencial-cuerpo" spacing="8">
+        <Label text="Correo" styleClass="login-etiqueta" labelFor="$emailField"/>
+        <HBox styleClass="campo-icono" alignment="CENTER_LEFT">
+          <FontIcon iconLiteral="fth-mail"/>
+          <TextField fx:id="emailField" promptText="usuario@acme.com" accessibleText="Correo electrónico"
+                     HBox.hgrow="ALWAYS"/>
+        </HBox>
 
-    <Label fx:id="errorLabel" styleClass="danger" wrapText="true" visible="false" managed="false"/>
+        <Label text="Contraseña" styleClass="login-etiqueta" labelFor="$passwordField">
+          <padding><Insets top="6"/></padding>
+        </Label>
+        <HBox styleClass="campo-icono" alignment="CENTER_LEFT">
+          <FontIcon iconLiteral="fth-lock"/>
+          <StackPane HBox.hgrow="ALWAYS">
+            <PasswordField fx:id="passwordField" promptText="Su contraseña" accessibleText="Contraseña" onAction="#onLogin"/>
+            <TextField fx:id="passwordVisible" visible="false" managed="false" accessibleText="Contraseña visible"
+                       onAction="#onLogin"/>
+          </StackPane>
+          <ToggleButton fx:id="verPassword" styleClass="button-icon, flat, ver-clave" focusTraversable="true"
+                        accessibleText="Mostrar u ocultar la contraseña">
+            <graphic><FontIcon iconLiteral="fth-eye"/></graphic>
+            <tooltip><Tooltip text="Mostrar u ocultar la contraseña"/></tooltip>
+          </ToggleButton>
+        </HBox>
+        <Label fx:id="mayusAviso" text="Bloq Mayús está activado" styleClass="login-mayus" visible="false" managed="false">
+          <graphic><FontIcon iconLiteral="fth-arrow-up-circle"/></graphic>
+        </Label>
 
-    <Button fx:id="loginButton" text="Ingresar" defaultButton="true" onAction="#onLogin"
-            maxWidth="Infinity" prefHeight="42" styleClass="accent">
-      <graphic><FontIcon iconLiteral="fth-log-in"/></graphic>
-    </Button>
-    <ProgressBar fx:id="progress" maxWidth="Infinity" visible="false" managed="false"/>
+        <Label fx:id="errorLabel" styleClass="login-error" wrapText="true" visible="false" managed="false"
+               minHeight="-Infinity">
+          <graphic><FontIcon iconLiteral="fth-alert-circle"/></graphic>
+        </Label>
 
-    <VBox fx:id="demoBox" spacing="8">
-      <padding><Insets top="26"/></padding>
-      <Label text="Acceso rápido de demostración" styleClass="text-bold"/>
-      <FlowPane fx:id="demoChips" hgap="8" vgap="8"/>
+        <Button fx:id="loginButton" text="Ingresar" defaultButton="true" onAction="#onLogin"
+                maxWidth="Infinity" styleClass="accent, login-boton">
+          <graphic><FontIcon iconLiteral="fth-log-in"/></graphic>
+          <VBox.margin><Insets top="12"/></VBox.margin>
+        </Button>
+        <ProgressBar fx:id="progress" maxWidth="Infinity" visible="false" managed="false"/>
+      </VBox>
+    </VBox>
+
+    <!-- Roles de demostración: una ficha por rol, con lo que ve al entrar -->
+    <VBox fx:id="demoBox" spacing="10" maxWidth="420" prefWidth="420">
+      <padding><Insets top="24"/></padding>
+      <Label text="O entre como un rol de demostración" styleClass="login-demo-titulo"/>
+      <GridPane fx:id="demoChips" hgap="8" vgap="8">
+        <columnConstraints>
+          <ColumnConstraints percentWidth="50"/>
+          <ColumnConstraints percentWidth="50"/>
+        </columnConstraints>
+      </GridPane>
     </VBox>
 
     <Region VBox.vgrow="ALWAYS"/>
-    <HBox spacing="10" alignment="CENTER_LEFT">
-      <Button text="Tema" onAction="#onToggleTheme" styleClass="flat" accessibleText="Cambiar tema claro u oscuro">
+    <HBox spacing="6" alignment="CENTER_LEFT" maxWidth="420" prefWidth="420">
+      <Button text="Tema" onAction="#onToggleTheme" styleClass="flat, small" accessibleText="Cambiar tema claro u oscuro">
         <graphic><FontIcon iconLiteral="fth-moon"/></graphic>
       </Button>
-      <Button text="Contraste" onAction="#onToggleContrast" styleClass="flat" accessibleText="Activar alto contraste">
+      <Button text="Contraste" onAction="#onToggleContrast" styleClass="flat, small" accessibleText="Activar alto contraste">
         <graphic><FontIcon iconLiteral="fth-eye"/></graphic>
       </Button>
       <Region HBox.hgrow="ALWAYS"/>
-      <Label fx:id="dbStatus" styleClass="muted"/>
+      <Label fx:id="dbStatus" styleClass="login-bd" minWidth="-Infinity"/>
     </HBox>
   </VBox>
 </HBox>

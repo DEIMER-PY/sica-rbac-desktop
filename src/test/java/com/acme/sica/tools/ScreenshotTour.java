@@ -79,6 +79,38 @@ public final class ScreenshotTour {
                 runFx(() -> { if (encima[0] != stage[0]) { encima[0].hide(); } });
                 continue;
             }
+            if (v.startsWith("CLIC:")) {   // pulsa el botón con ese texto (primero dentro de un diálogo abierto)
+                String texto = v.substring(5);
+                // sin esperar: el botón puede abrir un diálogo modal (bucle de eventos anidado)
+                Platform.runLater(() -> {
+                    javafx.scene.Parent raiz = stage[0].getScene().getRoot();
+                    java.util.List<javafx.scene.control.ButtonBase> botones = raiz.lookupAll("*").stream()
+                            .filter(n -> n instanceof javafx.scene.control.ButtonBase bb && texto.equals(bb.getText())
+                                    && bb.isVisible() && !bb.isDisabled())
+                            .map(n -> (javafx.scene.control.ButtonBase) n).toList();
+                    botones.stream().filter(bb -> dentroDeDialogo(bb)).findFirst()
+                            .or(() -> botones.stream().findFirst()).ifPresent(javafx.scene.control.ButtonBase::fire);
+                });
+                Thread.sleep(1600);
+                snap(stage[0], out.resolve(String.format("%02d-clic.png", i++)));
+                continue;
+            }
+            if (v.startsWith("ESCRIBIR:")) {   // escribe en el primer campo de texto visible del módulo
+                String texto = v.substring(9);
+                runFx(() -> stage[0].getScene().getRoot().lookupAll(".content-area .text-field").stream()
+                        .filter(javafx.scene.Node::isVisible)
+                        .filter(n -> !(n.getParent() instanceof javafx.scene.control.DatePicker)).findFirst()
+                        .ifPresent(n -> ((javafx.scene.control.TextField) n).setText(texto)));
+                Thread.sleep(800);
+                snap(stage[0], out.resolve(String.format("%02d-escribir.png", i++)));
+                continue;
+            }
+            if (v.equals("DEMO:error")) {   // diálogo de error inesperado, para revisar su diseño
+                Platform.runLater(() -> com.acme.sica.view.Fx.error(new IllegalStateException("Prueba de diseño del diálogo")));
+                Thread.sleep(1200);
+                snap(stage[0], out.resolve(String.format("%02d-error.png", i++)));
+                continue;
+            }
             if (v.startsWith("ESPERAR:")) {   // deja correr el poller para ver eventos de otros equipos
                 Thread.sleep(Long.parseLong(v.substring(8)) * 1000);
                 snap(stage[0], out.resolve(String.format("%02d-tras-espera.png", i++)));
@@ -89,12 +121,24 @@ public final class ScreenshotTour {
             Thread.sleep(2500);
             snap(stage[0], out.resolve(String.format("%02d-%s.png", i++, v.toLowerCase())));
         }
+        // si el tour dio una alarma de prueba, la cierra para no dejar una evacuación abierta en la base
+        ctx.reporteService().evacuacionEnCurso()
+                .ifPresent(e -> ctx.reporteService().finalizarEvacuacion(e.simulacro(), 0, 0, 0));
         ctx.authService().logout();
         if (cambiado[0]) {
             runFx(Theme::toggleDark);
         }
         Platform.exit();
         System.exit(0);
+    }
+
+    private static boolean dentroDeDialogo(javafx.scene.Node n) {
+        for (javafx.scene.Node p = n; p != null; p = p.getParent()) {
+            if (p.getStyleClass().contains("dialogo")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void runFx(Runnable r) throws InterruptedException {
