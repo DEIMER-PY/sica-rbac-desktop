@@ -91,6 +91,12 @@
   -fx-effect: dropshadow(gaussian, -sica-acento-borde, 18, 0.15, 0, 2);
 }
 .brand-mark .ikonli-font-icon { -fx-icon-color: -sica-sobre-acento; -fx-icon-size: 22px; }
+/* Logotipo: la barrera de portería que dibuja la S de SICA (trazo vectorial, toma el color del acento) */
+.marca-trazo {
+  -fx-fill: transparent; -fx-stroke: -sica-sobre-acento; -fx-stroke-width: 2.7;
+  -fx-stroke-line-cap: round; -fx-stroke-line-join: round;
+  -fx-scale-x: 1.18; -fx-scale-y: 1.18;
+}
 .sidebar .brand { -fx-font-size: 1.35em; -fx-text-fill: -sica-tinta; }
 .sidebar .brand-sub { -fx-text-fill: -color-fg-subtle; -fx-font-size: 0.85em; }
 .sidebar .section-label {

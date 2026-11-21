@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
@@ -12,7 +13,7 @@
       <VBox fx:id="sidebar" styleClass="sidebar" prefWidth="284" minWidth="76">
         <HBox spacing="12" alignment="CENTER_LEFT">
           <padding><Insets left="6" bottom="8"/></padding>
-          <StackPane styleClass="brand-mark"><FontIcon iconLiteral="fth-shield"/></StackPane>
+          <StackPane styleClass="brand-mark" accessibleText="SICA"><SVGPath styleClass="marca-trazo" content="M5 3.5 V19 M3.2 3.5 H10.8 M5 8.2 L17.8 10.4 M5 13 L17.8 16.4"/></StackPane>
           <VBox styleClass="solo-expandido">
             <Label text="SICA" styleClass="brand"/>
             <Label text="Zona Acme" styleClass="brand-sub"/>
