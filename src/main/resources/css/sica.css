@@ -66,7 +66,22 @@
 }
 /* Menú compacto: solo íconos centrados; la marca y el estado de la BD se reducen a su símbolo */
 .sidebar.compacto { -fx-padding: 20 12 16 12; }
-.sidebar.compacto .nav-button { -fx-alignment: center; -fx-padding: 10 0 10 0; }
+.sidebar.compacto .nav-button { -fx-alignment: center; -fx-padding: 9 0 9 0; }
+/* Contraído: una línea corta separa los grupos que en expandido llevan título */
+.nav-separador {
+  -fx-min-height: 1; -fx-pref-height: 1; -fx-max-height: 1; -fx-max-width: 24;
+  -fx-background-color: -sica-borde; -fx-translate-x: 14;
+}
+.sidebar.compacto .nav-separador { -fx-padding: 0; }
+/* Barra de desplazamiento del menú: fina y discreta; solo aparece si el menú no cabe */
+.sidebar-scroll > .scroll-bar:vertical { -fx-pref-width: 6; -fx-background-color: transparent; -fx-padding: 0 1 0 0; }
+.sidebar-scroll > .scroll-bar:vertical .track { -fx-background-color: transparent; -fx-border-color: transparent; }
+.sidebar-scroll > .scroll-bar:vertical .thumb { -fx-background-color: -sica-borde; -fx-background-radius: 3; }
+.sidebar-scroll > .scroll-bar:vertical:hover .thumb { -fx-background-color: -color-fg-subtle; }
+.sidebar-scroll > .scroll-bar .increment-button, .sidebar-scroll > .scroll-bar .decrement-button {
+  -fx-padding: 0; -fx-pref-height: 0; -fx-pref-width: 0;
+}
+.sidebar-scroll > .scroll-bar .increment-arrow, .sidebar-scroll > .scroll-bar .decrement-arrow { -fx-padding: 0; -fx-shape: " "; }
 .sidebar.compacto .nav-button .ikonli-font-icon { -fx-icon-size: 19px; }
 .sidebar.compacto .sidebar-status { -fx-alignment: center; -fx-padding: 12 0 12 0; }
 .brand-mark {
@@ -81,7 +96,7 @@
 .sidebar .section-label {
   -fx-text-fill: -color-fg-subtle;
   -fx-font-size: 0.8em;
-  -fx-padding: 16 12 6 12;
+  -fx-padding: 10 12 3 12;
 }
 .nav-button {
   -fx-background-color: transparent;
@@ -90,7 +105,7 @@
   -fx-border-width: 1;
   -fx-border-radius: 9;
   -fx-alignment: center-left;
-  -fx-padding: 8 12 8 12;
+  -fx-padding: 7 12 7 12;
   -fx-graphic-text-gap: 12;
   -fx-font-size: 1em;
   -fx-cursor: hand;
@@ -157,7 +172,7 @@
   -fx-background-radius: 10;
   -fx-border-color: -sica-borde;
   -fx-border-radius: 10;
-  -fx-padding: 10 12 10 12;
+  -fx-padding: 7 12 7 12;
 }
 .sidebar-status .status-title { -fx-text-fill: -color-fg-default; -fx-font-size: 0.86em; }
 .sidebar-status .status-detail { -fx-text-fill: -color-fg-subtle; -fx-font-size: 0.78em; }

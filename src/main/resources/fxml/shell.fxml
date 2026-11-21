@@ -8,7 +8,7 @@
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.acme.sica.controller.ShellController" styleClass="shell-raiz">
   <left>
-    <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" styleClass="edge-to-edge">
+    <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" styleClass="edge-to-edge, sidebar-scroll">
       <VBox fx:id="sidebar" styleClass="sidebar" prefWidth="284" minWidth="76">
         <HBox spacing="12" alignment="CENTER_LEFT">
           <padding><Insets left="6" bottom="8"/></padding>
@@ -20,12 +20,12 @@
         </HBox>
         <VBox fx:id="navBox" spacing="2"/>
         <Region VBox.vgrow="ALWAYS"/>
-        <HBox styleClass="sidebar-status" alignment="CENTER_LEFT" spacing="8">
-          <FontIcon fx:id="dbDot" iconLiteral="mdal-fiber_manual_record" iconSize="12"/>
-          <VBox styleClass="solo-expandido">
-            <Label fx:id="dbEstado" text="Comprobando base de datos…" styleClass="status-title"/>
-            <Label fx:id="dbDetalle" styleClass="status-detail"/>
-          </VBox>
+        <VBox fx:id="pieBox" spacing="2"><padding><Insets bottom="6"/></padding></VBox>
+        <!-- Estado de la base de datos en una línea; el detalle va en la ayuda emergente -->
+        <HBox fx:id="dbCaja" styleClass="sidebar-status" alignment="CENTER_LEFT" spacing="8">
+          <FontIcon fx:id="dbDot" iconLiteral="mdal-fiber_manual_record" iconSize="10"/>
+          <Label fx:id="dbEstado" text="Comprobando base de datos…" styleClass="status-title, solo-expandido"/>
+          <Label fx:id="dbDetalle" styleClass="status-detail, solo-expandido" minWidth="-Infinity"/>
         </HBox>
       </VBox>
     </ScrollPane>

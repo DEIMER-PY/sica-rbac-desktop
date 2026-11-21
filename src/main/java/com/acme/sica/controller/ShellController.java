@@ -77,6 +77,8 @@ public class ShellController {
     @FXML private Label dbEstado;
     @FXML private Label dbDetalle;
     @FXML private FontIcon dbDot;
+    @FXML private HBox dbCaja;
+    @FXML private VBox pieBox;
     private Timeline sondeoBd;
 
     public ShellController(AppContext context, Navigator navigator) {
@@ -127,45 +129,63 @@ public class ShellController {
                 .collect(Collectors.groupingBy(View::seccion, LinkedHashMap::new, Collectors.toList()));
         int[] atajo = {1};
         porSeccion.forEach((seccion, vistas) -> {
+            // Preferencias va al pie del menú, sin título: como Ajustes en Ubuntu o en Jardinería
+            if ("Preferencias".equals(seccion)) {
+                vistas.forEach(v -> pieBox.getChildren().add(botonMenu(v, atajo)));
+                return;
+            }
             Label l = new Label(seccion);
             l.getStyleClass().addAll("section-label", "solo-expandido");
             navBox.getChildren().add(l);
-            vistas.forEach(v -> {
-                ToggleButton b = new ToggleButton(v.titulo(), new FontIcon(v.icono()));
-                b.getStyleClass().add("nav-button");
-                b.setMaxWidth(Double.MAX_VALUE);
-                b.setToggleGroup(group);
-                // Ícono + nombre (+ número de atajo a la derecha, como en una placa de señalética).
-                // En el menú compacto solo queda el ícono: el nombre pasa al tooltip.
-                Label texto = new Label(v.titulo());
-                texto.getStyleClass().add("solo-expandido");
-                Region sp = new Region();
-                HBox.setHgrow(sp, Priority.ALWAYS);
-                sp.getStyleClass().add("solo-expandido");
-                HBox contenido = new HBox(14, new FontIcon(v.icono()), texto, sp);
-                contenido.setAlignment(Pos.CENTER_LEFT);
-                contenido.prefWidthProperty().bind(b.widthProperty().subtract(40));
-                b.setGraphic(contenido);
-                b.setText(null);
-                if (atajo[0] <= 9) {
-                    Label tecla = new Label(String.valueOf(atajo[0]));
-                    tecla.getStyleClass().addAll("nav-key", "solo-expandido");
-                    contenido.getChildren().add(tecla);
-                    b.setTooltip(new Tooltip(v.titulo() + "  (Ctrl+" + atajo[0] + ")"));
-                    b.setAccessibleText("Abrir " + v.titulo() + ", atajo Control " + atajo[0]);
-                } else {
-                    b.setTooltip(new Tooltip(v.titulo()));
-                    b.setAccessibleText("Abrir " + v.titulo());
-                }
-                atajo[0]++;
-                b.setOnAction(e -> {
-                    b.setSelected(true);
-                    navigator.go(v);
-                });
-                navButtons.put(v, b);
-                navBox.getChildren().add(b);
-            });
+            // en el menú contraído los grupos se separan con una línea corta en lugar del título
+            if (navBox.getChildren().size() > 1) {
+                Region linea = new Region();
+                linea.getStyleClass().addAll("nav-separador", "solo-compacto");
+                VBox.setMargin(linea, new javafx.geometry.Insets(7, 0, 7, 0));
+                linea.setVisible(false);
+                linea.setManaged(false);
+                navBox.getChildren().add(navBox.getChildren().size() - 1, linea);
+            }
+            vistas.forEach(v -> navBox.getChildren().add(botonMenu(v, atajo)));
         });
+    }
+
+    /** Entrada del menú: ícono + nombre + número de atajo; en contraído solo el ícono (el nombre va al tooltip). */
+    private ToggleButton botonMenu(View v, int[] atajo) {
+        ToggleButton b = new ToggleButton(v.titulo(), new FontIcon(v.icono()));
+        b.getStyleClass().add("nav-button");
+        b.setMaxWidth(Double.MAX_VALUE);
+        b.setToggleGroup(group);
+        // Ícono + nombre (+ número de atajo a la derecha, como en una placa de señalética).
+        // En el menú compacto solo queda el ícono: el nombre pasa al tooltip.
+        Label texto = new Label(v.titulo());
+        texto.getStyleClass().add("solo-expandido");
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+        sp.getStyleClass().add("solo-expandido");
+        HBox contenido = new HBox(14, new FontIcon(v.icono()), texto, sp);
+        contenido.setAlignment(Pos.CENTER_LEFT);
+        contenido.prefWidthProperty().bind(b.widthProperty().subtract(40));
+        contenidos.put(b, contenido);
+        b.setGraphic(contenido);
+        b.setText(null);
+        if (atajo[0] <= 9) {
+            Label tecla = new Label(String.valueOf(atajo[0]));
+            tecla.getStyleClass().addAll("nav-key", "solo-expandido");
+            contenido.getChildren().add(tecla);
+            b.setTooltip(new Tooltip(v.titulo() + "  (Ctrl+" + atajo[0] + ")"));
+            b.setAccessibleText("Abrir " + v.titulo() + ", atajo Control " + atajo[0]);
+        } else {
+            b.setTooltip(new Tooltip(v.titulo()));
+            b.setAccessibleText("Abrir " + v.titulo());
+        }
+        atajo[0]++;
+        b.setOnAction(e -> {
+            b.setSelected(true);
+            navigator.go(v);
+        });
+        navButtons.put(v, b);
+        return b;
     }
 
     private View vistaInicial() {
@@ -331,6 +351,7 @@ public class ShellController {
 
     private static final double MENU_ANCHO = 284;
     private static final double MENU_COMPACTO = 76;
+    private final Map<ToggleButton, HBox> contenidos = new LinkedHashMap<>();
     private static final java.util.prefs.Preferences PREFS =
             java.util.prefs.Preferences.userNodeForPackage(ShellController.class);
 
@@ -349,10 +370,27 @@ public class ShellController {
             sidebar.getStyleClass().remove("compacto");
         }
         // en compacto los textos salen del layout; al expandir vuelven cuando el ancho ya creció
-        Runnable textos = () -> sidebar.lookupAll(".solo-expandido").forEach(n -> {
-            n.setVisible(!compacto);
-            n.setManaged(!compacto);
-        });
+        Runnable textos = () -> {
+            sidebar.lookupAll(".solo-expandido").forEach(n -> {
+                n.setVisible(!compacto);
+                n.setManaged(!compacto);
+            });
+            sidebar.lookupAll(".solo-compacto").forEach(n -> {
+                n.setVisible(compacto);
+                n.setManaged(compacto);
+            });
+            // contraído: el ícono queda centrado en el botón; expandido: ícono, nombre y atajo a lo ancho
+            contenidos.forEach((b, c) -> {
+                c.prefWidthProperty().unbind();
+                if (compacto) {
+                    c.setPrefWidth(Region.USE_COMPUTED_SIZE);
+                    c.setAlignment(Pos.CENTER);
+                } else {
+                    c.prefWidthProperty().bind(b.widthProperty().subtract(40));
+                    c.setAlignment(Pos.CENTER_LEFT);
+                }
+            });
+        };
         double destino = compacto ? MENU_COMPACTO : MENU_ANCHO;
         if (!animar) {
             textos.run();
@@ -395,8 +433,10 @@ public class ShellController {
     }
 
     private void mostrarEstadoBd(boolean ok, long ms) {
-        dbEstado.setText(ok ? "Base de datos en línea" : "Sin conexión a la base de datos");
-        dbDetalle.setText(ok ? "Respuesta en " + ms + " ms" : "Se reintenta cada 20 s");
+        dbEstado.setText(ok ? "Base de datos en línea" : "Sin conexión");
+        dbDetalle.setText(ok ? ms + " ms" : "reintento en 20 s");
+        Tooltip.install(dbCaja, new Tooltip(ok ? "Base de datos en línea: respondió en " + ms + " ms. Se comprueba cada 20 s."
+                : "Sin conexión a la base de datos. Se reintenta cada 20 s."));
         dbDot.getStyleClass().setAll("ikonli-font-icon", ok ? "status-ok" : "status-error");
     }
 
