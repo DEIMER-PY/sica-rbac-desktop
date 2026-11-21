@@ -281,6 +281,8 @@ public class ShellController {
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.K, KeyCombination.SHORTCUT_DOWN), this::onPaleta);
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.F1), this::onAtajos);
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.B, KeyCombination.SHORTCUT_DOWN), this::onMenu);
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.COMMA, KeyCombination.SHORTCUT_DOWN),
+                () -> navigator.go(View.AJUSTES));
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.LEFT, KeyCombination.ALT_DOWN), navigator::atras);
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.RIGHT, KeyCombination.ALT_DOWN), navigator::adelante);
         // botones laterales del ratón (atrás/adelante), como en un navegador
@@ -313,6 +315,12 @@ public class ShellController {
         lista.add(new CommandPalette.Comando("Ver avisos recientes", "General",
                 org.kordamp.ikonli.feather.Feather.BELL, null, this::onBell));
         lista.add(new CommandPalette.Comando("Cambiar tema claro u oscuro", "Accesibilidad", Material2AL.BRIGHTNESS_6, "Ctrl+T", Theme::toggleDark));
+        lista.add(new CommandPalette.Comando("Ajustes de apariencia", "Preferencias",
+                org.kordamp.ikonli.feather.Feather.SETTINGS, "Ctrl+,", () -> navigator.go(View.AJUSTES)));
+        for (var perfil : Theme.perfiles()) {
+            lista.add(new CommandPalette.Comando("Perfil: " + perfil.nombre(), "Apariencia · " + perfil.resumen(),
+                    org.kordamp.ikonli.feather.Feather.DROPLET, null, () -> Theme.activar(perfil)));
+        }
         lista.add(new CommandPalette.Comando("Alto contraste", "Accesibilidad", Material2AL.BRIGHTNESS_MEDIUM, null, Theme::toggleHighContrast));
         lista.add(new CommandPalette.Comando("Aumentar texto", "Accesibilidad", Material2AL.ADD, "Ctrl++", this::onZoomIn));
         lista.add(new CommandPalette.Comando("Reducir texto", "Accesibilidad", Material2MZ.REMOVE, "Ctrl+-", this::onZoomOut));

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- Ajustes de apariencia: perfiles como en la terminal de Ubuntu. El contenido se arma en el controlador
+     porque las fichas de perfil, las miniaturas de tema y las muestras de acento salen de los enumerados. -->
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="edge-to-edge, ajustes-scroll"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.acme.sica.controller.AjustesController">
+  <VBox fx:id="contenido" spacing="16" styleClass="ajustes"/>
+</ScrollPane>

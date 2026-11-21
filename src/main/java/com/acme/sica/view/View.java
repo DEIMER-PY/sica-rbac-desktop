@@ -17,7 +17,8 @@ public enum View {
     BITACORA("bitacora", "Bitácora de auditoría", Feather.SHIELD, "Consultas", Permiso.GENERAR_REPORTE_AUDITORIA),
     PERSONAS("personas", "Personas", Feather.USERS, "Administración", Permiso.VER_PERSONAS),
     EMPRESAS("empresas", "Empresas", Feather.BRIEFCASE, "Administración", Permiso.VER_EMPRESAS),
-    USUARIOS("usuarios", "Usuarios y roles", Feather.KEY, "Administración", Permiso.VER_USUARIOS);
+    USUARIOS("usuarios", "Usuarios y roles", Feather.KEY, "Administración", Permiso.VER_USUARIOS),
+    AJUSTES("ajustes", "Ajustes", Feather.SETTINGS, "Preferencias", null);
 
     private final String fxml;
     private final String titulo;

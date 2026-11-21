@@ -147,6 +147,11 @@ public class Navigator {
     }
 
     private static void animarEntrada(Node node, double desplazamiento) {
+        if (Theme.movimientoReducido()) {
+            node.setOpacity(1);
+            node.setTranslateY(0);
+            return;
+        }
         FadeTransition fade = new FadeTransition(Duration.millis(260), node);
         fade.setFromValue(0);
         fade.setToValue(1);

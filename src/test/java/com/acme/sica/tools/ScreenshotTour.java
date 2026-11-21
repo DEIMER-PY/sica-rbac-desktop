@@ -41,8 +41,10 @@ public final class ScreenshotTour {
         // -Dtour.tema=dark|light captura en ese tema y al final deja la preferencia del usuario como estaba
         String tema = System.getProperty("tour.tema");
         boolean[] cambiado = {false};
+        String[] perfilOriginal = new String[1];
         runFx(() -> {
             Theme.applyInitial();
+            perfilOriginal[0] = Theme.activo().nombre();
             if (tema != null && tema.equals("dark") != Theme.darkProperty().get()) {
                 Theme.toggleDark();
                 cambiado[0] = true;
@@ -105,6 +107,15 @@ public final class ScreenshotTour {
                 snap(stage[0], out.resolve(String.format("%02d-escribir.png", i++)));
                 continue;
             }
+            if (v.startsWith("PERFIL:")) {   // activa un perfil de apariencia; al final se vuelve al del usuario
+                String nombre = v.substring(7);
+                runFx(() -> Theme.perfiles().stream().filter(p -> p.nombre().equals(nombre)).findFirst()
+                        .ifPresent(Theme::activar));
+                Thread.sleep(1200);
+                snap(stage[0], out.resolve(String.format("%02d-perfil-%s.png", i++,
+                        nombre.toLowerCase().replaceAll("[^a-z0-9]+", "-"))));
+                continue;
+            }
             if (v.equals("DEMO:error")) {   // diálogo de error inesperado, para revisar su diseño
                 Platform.runLater(() -> com.acme.sica.view.Fx.error(new IllegalStateException("Prueba de diseño del diálogo")));
                 Thread.sleep(1200);
@@ -125,6 +136,8 @@ public final class ScreenshotTour {
         ctx.reporteService().evacuacionEnCurso()
                 .ifPresent(e -> ctx.reporteService().finalizarEvacuacion(e.simulacro(), 0, 0, 0));
         ctx.authService().logout();
+        runFx(() -> Theme.perfiles().stream().filter(p -> p.nombre().equals(perfilOriginal[0])).findFirst()
+                .ifPresent(Theme::activar));
         if (cambiado[0]) {
             runFx(Theme::toggleDark);
         }
