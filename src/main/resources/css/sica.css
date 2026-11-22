@@ -1217,13 +1217,13 @@
   -fx-pref-width: 250; -fx-padding: 14; -fx-background-color: -sica-hover; -fx-background-radius: 12;
   -fx-border-color: -color-border-default; -fx-border-radius: 12;
 }
-.rol-nombre { -fx-font-weight: bold; -fx-text-fill: -color-fg-default; }
-.rol-icono { -fx-min-width: 34; -fx-min-height: 34; -fx-alignment: center; -fx-background-radius: 9; -fx-background-color: -color-bg-default; }
-.rol-icono.danger .ikonli-font-icon { -fx-icon-color: -color-danger-fg; }
-.rol-icono.accent .ikonli-font-icon { -fx-icon-color: -color-accent-fg; }
-.rol-icono.success .ikonli-font-icon { -fx-icon-color: -color-success-fg; }
-.rol-icono.warning .ikonli-font-icon { -fx-icon-color: -color-warning-fg; }
-.rol-icono.neutral .ikonli-font-icon { -fx-icon-color: -color-fg-muted; }
+.rbac-nombre { -fx-font-weight: bold; -fx-text-fill: -color-fg-default; }
+.rbac-icono { -fx-min-width: 34; -fx-min-height: 34; -fx-alignment: center; -fx-background-radius: 9; -fx-background-color: -color-bg-default; }
+.rbac-icono.danger .ikonli-font-icon { -fx-icon-color: -color-danger-fg; }
+.rbac-icono.accent .ikonli-font-icon { -fx-icon-color: -color-accent-fg; }
+.rbac-icono.success .ikonli-font-icon { -fx-icon-color: -color-success-fg; }
+.rbac-icono.warning .ikonli-font-icon { -fx-icon-color: -color-warning-fg; }
+.rbac-icono.neutral .ikonli-font-icon { -fx-icon-color: -color-fg-muted; }
 .rol-barra { -fx-pref-height: 8; }
 .rol-barra.danger > .bar { -fx-background-color: -color-danger-emphasis; }
 .rol-barra.success > .bar { -fx-background-color: -color-success-emphasis; }
@@ -1307,3 +1307,45 @@
   -fx-background-color: -sica-acento-tinte; -fx-text-fill: -color-fg-default; -fx-font-weight: bold;
 }
 .agenda-codigo { -fx-graphic-text-gap: 6; -fx-font-family: monospace; }
+
+/* ---------- 19. Tarjeta de acceso del login -------------------------------- */
+/* Sobria: sin franja de color. La identidad está en la luz lateral, como la de un torniquete. */
+.acceso {
+  -fx-background-color: -sica-panel; -fx-background-radius: 16;
+  -fx-border-color: -color-border-default; -fx-border-radius: 16;
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.32), 36, 0.08, 0, 14);
+}
+.light .acceso { -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.10), 30, 0.08, 0, 10); }
+.acceso-luz {
+  -fx-background-color: -color-border-default; -fx-background-radius: 16 0 0 16;
+}
+.acceso.escribiendo .acceso-luz { -fx-background-color: -sica-acento; }
+.acceso.verificando .acceso-luz { -fx-background-color: -color-warning-emphasis; }
+.acceso.denegado .acceso-luz { -fx-background-color: -color-danger-emphasis; }
+.acceso.concedido .acceso-luz { -fx-background-color: -color-success-emphasis; }
+.acceso-cuerpo { -fx-padding: 22 28 22 24; }
+.acceso-estado {
+  -fx-text-fill: -color-fg-muted; -fx-font-size: 0.86em; -fx-graphic-text-gap: 8;
+  -fx-padding: 4 10 4 8; -fx-background-color: -sica-hover; -fx-background-radius: 999;
+}
+.acceso-punto {
+  -fx-min-width: 8; -fx-min-height: 8; -fx-max-width: 8; -fx-max-height: 8; -fx-background-radius: 4;
+  -fx-background-color: -color-fg-subtle;
+}
+.acceso.escribiendo .acceso-punto { -fx-background-color: -sica-acento; }
+.acceso.verificando .acceso-punto { -fx-background-color: -color-warning-emphasis; }
+.acceso.denegado .acceso-punto { -fx-background-color: -color-danger-emphasis; }
+.acceso.concedido .acceso-punto { -fx-background-color: -color-success-emphasis; }
+.acceso.denegado .acceso-estado { -fx-text-fill: -color-danger-fg; }
+.acceso.concedido .acceso-estado { -fx-text-fill: -color-success-fg; }
+.acceso-titulo {
+  -fx-font-family: "Overpass"; -fx-font-weight: 800; -fx-font-size: 1.9em; -fx-text-fill: -color-fg-default;
+  -fx-padding: 8 0 0 0;
+}
+.acceso-sub { -fx-text-fill: -color-fg-muted; }
+.acceso-recordar { -fx-text-fill: -color-fg-muted; -fx-font-size: 0.9em; -fx-padding: 4 0 0 0; }
+.acceso .campo-icono { -fx-min-height: 48; }
+.acceso.denegado .campo-icono { -fx-border-color: -color-danger-emphasis; }
+.esquinas-suaves .acceso { -fx-background-radius: 8; -fx-border-radius: 8; }
+.esquinas-suaves .acceso-luz { -fx-background-radius: 8 0 0 8; }
+.esquinas-rectas .acceso, .esquinas-rectas .acceso-luz { -fx-background-radius: 0; -fx-border-radius: 0; }

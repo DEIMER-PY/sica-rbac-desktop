@@ -74,6 +74,12 @@ public class LoginController {
     @FXML private VBox demoBox;
     @FXML private GridPane demoChips;
     @FXML private Label dbStatus;
+    @FXML private HBox acceso;
+    @FXML private Label estadoAcceso;
+    @FXML private javafx.scene.control.CheckBox recordar;
+    private static final java.util.prefs.Preferences PREFS =
+            java.util.prefs.Preferences.userNodeForPackage(LoginController.class);
+    private static final List<String> ESTADOS = List.of("escribiendo", "verificando", "denegado", "concedido");
 
     public LoginController(AppContext context, Navigator navigator) {
         this.context = context;
@@ -90,7 +96,11 @@ public class LoginController {
             demoChips.add(fichaDemo(DEMOS.get(i)), i % 2, i / 2, ultimaSola ? 2 : 1, 1);
         }
         configurarContrasena();
-        Platform.runLater(emailField::requestFocus);
+        configurarLuz();
+        String guardado = PREFS.get("correo", "");
+        recordar.setSelected(!guardado.isEmpty());
+        emailField.setText(guardado);
+        Platform.runLater(() -> (guardado.isEmpty() ? emailField : passwordField).requestFocus());
         Rectangle recorte = new Rectangle();
         recorte.widthProperty().bind(hero.widthProperty());
         recorte.heightProperty().bind(hero.heightProperty());
@@ -224,6 +234,37 @@ public class LoginController {
         videoSlot.getChildren().clear();
     }
 
+    /** La luz sigue el foco y el texto: escribiendo mientras se llena el formulario, reposo si se deja. */
+    private void configurarLuz() {
+        Runnable segunFoco = () -> {
+            boolean enCampo = emailField.isFocused() || passwordField.isFocused() || passwordVisible.isFocused();
+            boolean hayTexto = !emailField.getText().isBlank() || !passwordField.getText().isEmpty();
+            if (!acceso.getStyleClass().contains("verificando") && !acceso.getStyleClass().contains("concedido")
+                    && !acceso.getStyleClass().contains("denegado")) {
+                estado(enCampo || hayTexto ? "escribiendo" : null,
+                        enCampo || hayTexto ? "Escribiendo credenciales" : "Listo para ingresar");
+            }
+        };
+        for (TextField c : List.of(emailField, passwordField, passwordVisible)) {
+            c.focusedProperty().addListener((o, a, b) -> segunFoco.run());
+            c.textProperty().addListener((o, a, b) -> {
+                if (acceso.getStyleClass().contains("denegado")) {
+                    estado(null, "Listo para ingresar");
+                }
+                segunFoco.run();
+            });
+        }
+    }
+
+    /** Cambia la luz de la tarjeta (null = reposo) y el texto de estado que la acompaña. */
+    private void estado(String clase, String texto) {
+        acceso.getStyleClass().removeAll(ESTADOS);
+        if (clase != null) {
+            acceso.getStyleClass().add(clase);
+        }
+        estadoAcceso.setText(texto);
+    }
+
     private void verificarConexion() {
         dbStatus.setText("Conectando a la base de datos…");
         Fx.async(() -> context.authService().baseDeDatosDisponible(),
@@ -239,18 +280,32 @@ public class LoginController {
         boolean sinCorreo = email == null || email.isBlank();
         if (sinCorreo || pass == null || pass.isBlank()) {
             mostrarError(sinCorreo ? "Escriba su correo para continuar." : "Escriba su contraseña.");
+            estado("denegado", "Faltan datos");
             (sinCorreo ? emailField : passwordField).requestFocus();
             return;
         }
         ocupado(true);
+        estado("verificando", "Verificando credenciales…");
         Fx.async(() -> context.authService().login(email, pass),
-                usuario -> navigator.showShell(),
+                usuario -> {
+                    if (recordar.isSelected()) {
+                        PREFS.put("correo", email.trim());
+                    } else {
+                        PREFS.remove("correo");
+                    }
+                    estado("concedido", "Acceso concedido: bienvenido, " + usuario.nombre().split(" ")[0]);
+                    javafx.animation.PauseTransition p = new javafx.animation.PauseTransition(
+                            Duration.millis(Theme.movimientoReducido() ? 0 : 450));
+                    p.setOnFinished(e -> navigator.showShell());
+                    p.play();
+                },
                 err -> {
                     ocupado(false);
-                    passwordField.clear();
+                    passwordField.clear();   // antes de marcar «denegado»: borrar la clave cuenta como edición
                     mostrarError(Fx.mensaje(err));
                     sacudir();
                     passwordField.requestFocus();
+                    estado("denegado", "Acceso denegado");
                 });
     }
 

@@ -237,7 +237,7 @@ public class UsuariosController {
             long permisos = matriz.getItems().stream().filter(f -> f.porRol().get(r.id()).get()).count();
             long usuarios = datos.stream().filter(u -> r.id().equals(u.rolId())).count();
             Label nombre = new Label(corto(r.nombre()));
-            nombre.getStyleClass().add("rol-nombre");
+            nombre.getStyleClass().add("rbac-nombre");
             nombre.setTooltip(new javafx.scene.control.Tooltip(r.nombre()));
             Label cuantos = new Label(permisos + "/" + total + " permisos");
             cuantos.getStyleClass().add("fila-sub");
@@ -255,7 +255,7 @@ public class UsuariosController {
             pista.setMinHeight(6);
             relleno.setMinHeight(6);
             Label ic = new Label(null, new org.kordamp.ikonli.javafx.FontIcon(icono(r.nombre())));
-            ic.getStyleClass().addAll("rol-icono", variante(r.nombre()));
+            ic.getStyleClass().addAll("rbac-icono", variante(r.nombre()));
             javafx.scene.layout.VBox textos = new javafx.scene.layout.VBox(1, nombre, cuantos);
             textos.setMinWidth(0);
             javafx.scene.layout.HBox cab = new javafx.scene.layout.HBox(10, ic, textos);

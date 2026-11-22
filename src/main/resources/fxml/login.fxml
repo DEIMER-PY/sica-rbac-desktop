@@ -43,23 +43,18 @@
   <VBox styleClass="login-lado" alignment="CENTER" prefWidth="560" minWidth="460" HBox.hgrow="SOMETIMES">
     <Region VBox.vgrow="ALWAYS"/>
 
-    <!-- La credencial: ranura de la cinta arriba, franja de identidad y el formulario -->
-    <VBox styleClass="credencial" maxWidth="420" prefWidth="420">
-      <StackPane styleClass="credencial-cabeza">
-        <Region styleClass="credencial-ranura" maxWidth="-Infinity" maxHeight="-Infinity"
-                StackPane.alignment="TOP_CENTER"/>
-        <HBox spacing="14" alignment="CENTER_LEFT">
-          <StackPane styleClass="credencial-foto">
-            <FontIcon iconLiteral="fth-user"/>
-          </StackPane>
-          <VBox spacing="2">
-            <Label text="Iniciar sesión" styleClass="credencial-titulo"/>
-            <Label text="Use su correo institucional de Zona Acme" styleClass="credencial-sub"/>
-          </VBox>
-        </HBox>
-      </StackPane>
-
-      <VBox styleClass="credencial-cuerpo" spacing="8">
+    <!-- Tarjeta de acceso: a la izquierda una luz como la de un torniquete que acompaña cada paso
+         (reposo, escribiendo, verificando, denegado, concedido); a la derecha el formulario. -->
+    <HBox fx:id="acceso" styleClass="acceso" maxWidth="420" prefWidth="420">
+      <Region styleClass="acceso-luz" minWidth="6" prefWidth="6" maxWidth="6"/>
+      <VBox styleClass="acceso-cuerpo" spacing="8" HBox.hgrow="ALWAYS">
+        <Label fx:id="estadoAcceso" text="Listo para ingresar" styleClass="acceso-estado">
+          <graphic><Region styleClass="acceso-punto"/></graphic>
+        </Label>
+        <Label text="Iniciar sesión" styleClass="acceso-titulo"/>
+        <Label text="Ingrese con su correo de Zona Acme." styleClass="acceso-sub">
+          <padding><Insets bottom="4"/></padding>
+        </Label>
         <Label text="Correo" styleClass="login-etiqueta" labelFor="$emailField"/>
         <HBox styleClass="campo-icono" alignment="CENTER_LEFT">
           <FontIcon iconLiteral="fth-mail"/>
@@ -83,6 +78,7 @@
             <tooltip><Tooltip text="Mostrar u ocultar la contraseña"/></tooltip>
           </ToggleButton>
         </HBox>
+        <CheckBox fx:id="recordar" text="Recordar mi correo en este equipo" styleClass="acceso-recordar"/>
         <Label fx:id="mayusAviso" text="Bloq Mayús está activado" styleClass="login-mayus" visible="false" managed="false">
           <graphic><FontIcon iconLiteral="fth-arrow-up-circle"/></graphic>
         </Label>
@@ -99,11 +95,11 @@
         </Button>
         <ProgressBar fx:id="progress" maxWidth="Infinity" visible="false" managed="false"/>
       </VBox>
-    </VBox>
+    </HBox>
 
     <!-- Roles de demostración: una ficha por rol, con lo que ve al entrar -->
     <VBox fx:id="demoBox" spacing="10" maxWidth="420" prefWidth="420">
-      <padding><Insets top="24"/></padding>
+      <padding><Insets top="16"/></padding>
       <Label text="O entre como un rol de demostración" styleClass="login-demo-titulo"/>
       <GridPane fx:id="demoChips" hgap="8" vgap="8">
         <columnConstraints>

@@ -58,6 +58,16 @@ public final class ScreenshotTour {
         });
         Thread.sleep(1500);
         snap(stage[0], out.resolve("00-login.png"));
+        if (Boolean.getBoolean("tour.loginFallido")) {   // estado «Acceso denegado» de la tarjeta
+            runFx(() -> {
+                javafx.scene.Parent raiz = stage[0].getScene().getRoot();
+                ((javafx.scene.control.TextField) raiz.lookup(".campo-icono .text-field")).setText(email);
+                ((javafx.scene.control.PasswordField) raiz.lookup(".password-field")).setText("clave-incorrecta");
+                raiz.lookupAll(".login-boton").forEach(b -> ((javafx.scene.control.Button) b).fire());
+            });
+            Thread.sleep(2500);
+            snap(stage[0], out.resolve("00-login-denegado.png"));
+        }
 
         ctx.authService().login(email, pass);
         runFx(() -> nav[0].showShell());
