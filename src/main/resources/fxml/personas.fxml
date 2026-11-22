@@ -7,7 +7,7 @@
 <VBox spacing="14" styleClass="card" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acme.sica.controller.PersonasController">
   <HBox spacing="10" alignment="CENTER_LEFT">
-    <TextField fx:id="buscar" promptText="Buscar por nombre, documento o empresa" prefWidth="200" HBox.hgrow="ALWAYS"
+    <TextField fx:id="buscar" promptText="Buscar por nombre, documento o empresa" prefWidth="260" minWidth="200" HBox.hgrow="ALWAYS"
                accessibleText="Buscar personas"/>
     <ComboBox fx:id="filtroTipo" promptText="Tipo" minWidth="-Infinity"/>
     <CheckBox fx:id="soloBloqueadas" text="Con prohibición" minWidth="-Infinity"/>

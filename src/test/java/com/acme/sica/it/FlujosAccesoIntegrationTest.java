@@ -257,4 +257,64 @@ class FlujosAccesoIntegrationTest {
             assertTrue(e.getMessage().contains("Funcionario de Empresa"));
         }
     }
+
+    @Test
+    void funcionarioSoloVeEnElHistorialLasVisitasASuEmpresa() {
+        LocalDateTime desde = LocalDateTime.now().minusDays(30);
+        LocalDateTime hasta = LocalDateTime.now().plusDays(3);
+        // garantiza visitas a dos empresas distintas en el rango
+        login("admin@acme.com", "Admin2026*");
+        ctx.accesoService().preRegistrar(new PreRegistro("Invitada Otra Empresa", "7070707070", null, 2,
+                LocalDateTime.now().plusHours(2), "Reunión", null));
+        List<Visita> todas = ctx.accesoService().visitas(desde, hasta);
+        assertTrue(todas.stream().map(Visita::empresaDestinoId).distinct().count() > 1);
+        ctx.authService().logout();
+
+        login("funcionario@acme.com", "Func2026*");
+        Integer suEmpresa = ctx.session().usuario().map(Usuario::empresaId).orElseThrow();
+        List<Visita> propias = ctx.accesoService().visitas(desde, hasta);
+        assertFalse(propias.isEmpty());
+        assertTrue(propias.stream().allMatch(v -> suEmpresa.equals(v.empresaDestinoId())),
+                "un funcionario no debe ver visitantes de otras empresas");
+        assertTrue(propias.size() < todas.size());
+    }
+
+    @Test
+    void losEventosDeIngresoLlevanElNombreDeLaPersonaParaLosAvisos() {
+        login("guarda@acme.com", "Guarda2026*");
+        Persona mateo = ctx.personaService().buscarPorDocumento("3003003001").orElseThrow();
+        assertThrows(BusinessException.class,
+                () -> ctx.accesoService().registrarIngreso(new SolicitudIngreso(mateo.id(), false, 1, null, null)));
+        RegistroAuditoria denegado = ultimoRegistro();
+        assertEquals(AuditActions.INGRESO_DENEGADO, denegado.accion());
+        assertTrue(denegado.detalles().contains(mateo.nombre()), denegado.detalles());
+
+        Persona pedro = ctx.personaService().buscarPorDocumento("1001001004").orElseThrow();
+        ctx.accesoService().registrarIngreso(new SolicitudIngreso(pedro.id(), false, null, null, null));
+        RegistroAuditoria ingreso = ctx.auditoriaRepository().findAfter(Math.max(0, ctx.auditoriaRepository().maxId() - 5), 5)
+                .stream().filter(r -> AuditActions.CHECK_IN.equals(r.accion())).reduce((a, b) -> b).orElseThrow();
+        assertTrue(ingreso.detalles().contains(pedro.nombre()), ingreso.detalles());
+    }
+
+    @Test
+    void confirmarIngresoNoDejaDosVisitasAbiertasDeLaMismaPersona() {
+        login("admin@acme.com", "Admin2026*");
+        Visita primera = ctx.accesoService().preRegistrar(new PreRegistro("Invitado Repetido", "6060606060", null, 2,
+                LocalDateTime.now(), "Primera", null));
+        ctx.accesoService().confirmarIngreso(primera.id());
+        Visita segunda = ctx.accesoService().preRegistrar(new PreRegistro("Invitado Repetido", "6060606060", null, 2,
+                LocalDateTime.now(), "Segunda", null));
+        ctx.accesoService().confirmarIngreso(segunda.id());
+
+        long abiertas = ctx.accesoService().personasDentro().stream()
+                .filter(v -> v.personaId().equals(segunda.personaId())).count();
+        assertEquals(1, abiertas);
+        assertEquals(EstadoVisita.CERRADA_SISTEMA, ctx.accesoService().visita(primera.id()).orElseThrow().estado());
+        assertTrue(accionesRecientes(3).contains(AuditActions.CIERRE_SISTEMA_SALIDA_OLVIDADA));
+    }
+
+    private static RegistroAuditoria ultimoRegistro() {
+        long max = ctx.auditoriaRepository().maxId();
+        return ctx.auditoriaRepository().findAfter(max - 1, 1).get(0);
+    }
 }

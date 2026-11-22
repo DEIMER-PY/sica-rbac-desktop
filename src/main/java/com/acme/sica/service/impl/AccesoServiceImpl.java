@@ -101,9 +101,17 @@ public class AccesoServiceImpl implements AccesoService {
         return tx.inTransaction(() -> {
             Visita v = cargar(visitaId);
             v.estado().pasarA(EstadoVisita.DENTRO);
+            // misma regla que la cadena de ingreso: una persona no puede tener dos visitas abiertas a la vez
+            visitas.findAbiertaByPersona(v.personaId()).filter(abierta -> !abierta.id().equals(v.id())).ifPresent(abierta -> {
+                visitas.cambiarEstado(abierta.id(), abierta.estado().pasarA(EstadoVisita.CERRADA_SISTEMA), null);
+                audit.registrar(AuditActions.CIERRE_SISTEMA_SALIDA_OLVIDADA, "visitas", abierta.id(), Json.obj()
+                        .put("persona_id", v.personaId()).put("persona", v.personaNombre())
+                        .put("documento", v.personaDocumento())
+                        .put("fecha_entrada_anterior", abierta.fechaEntrada()).put("detectado_en", ahora()));
+            });
             visitas.registrarEntrada(v.id(), ahora());
             audit.registrar(AuditActions.CHECK_IN, "visitas", v.id(), Json.obj()
-                    .put("persona_id", v.personaId()).put("documento", v.personaDocumento())
+                    .put("persona_id", v.personaId()).put("persona", v.personaNombre()).put("documento", v.personaDocumento())
                     .put("empresa_destino_id", v.empresaDestinoId()).put("escenario", "APROBACION_PREVIA"));
             return cargar(visitaId);
         });
@@ -197,7 +205,11 @@ public class AccesoServiceImpl implements AccesoService {
 
     @Override
     public List<Visita> visitas(LocalDateTime desde, LocalDateTime hasta) {
-        return visitas.findBetween(desde, hasta);
+        // como pendientes() y programadas(): un funcionario solo ve las visitas a su empresa
+        Integer empresa = operador().empresaId();
+        List<Visita> todas = visitas.findBetween(desde, hasta);
+        return empresa == null ? todas
+                : todas.stream().filter(v -> Objects.equals(empresa, v.empresaDestinoId())).toList();
     }
 
     @Override

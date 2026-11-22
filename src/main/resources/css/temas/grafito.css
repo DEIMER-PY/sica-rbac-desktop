@@ -1,0 +1,37 @@
+/* Tema «Grafito»: Gris pizarra neutro, cómodo para muchas horas.
+ * Solo superficies, texto, bordes y colores de estado; el acento se elige aparte (acentos.css). */
+.root {
+  -sica-papel: #0c0e12;
+  -sica-panel: #101216;
+  -sica-borde: rgba(255, 255, 255, 0.07);
+  -sica-vidrio: rgba(255, 255, 255, 0.02);
+  -sica-tinta: #ffffff;
+  -sica-hover: rgba(255, 255, 255, 0.05);
+  -sica-campo: #111318;
+  -sica-sombra: rgba(0, 0, 0, 0.55);
+  -sica-campo-borde: #2d323d;
+  -sica-campo-hover: #454c5a;
+  -color-fg-default: #e8eaef;
+  -color-fg-muted: #a6acb8;
+  -color-fg-subtle: #858c9c;
+  -color-fg-emphasis: #ffffff;
+  -color-bg-default: #15181e;
+  -color-bg-subtle: #181b22;
+  -color-bg-inset: #0b0d10;
+  -color-bg-overlay: #15181e;
+  -color-border-default: #2b303b;
+  -color-border-muted: #21252d;
+  -color-border-subtle: #1b1e25;
+  -color-success-fg: #4ade9a;
+  -color-success-emphasis: #1faf6e;
+  -color-success-muted: #1d4a35;
+  -color-success-subtle: #10261c;
+  -color-warning-fg: #f5c35b;
+  -color-warning-emphasis: #c98a12;
+  -color-warning-muted: #4a3a14;
+  -color-warning-subtle: #26200f;
+  -color-danger-fg: #ff8a7a;
+  -color-danger-emphasis: #dc4a37;
+  -color-danger-muted: #4f2620;
+  -color-danger-subtle: #2a1512;
+}

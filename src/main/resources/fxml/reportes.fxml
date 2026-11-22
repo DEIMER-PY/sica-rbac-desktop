@@ -31,12 +31,12 @@
       </MenuButton>
     </HBox>
 
-    <FlowPane fx:id="kpiPane" hgap="16" vgap="16"/>
+    <HBox fx:id="kpiPane" spacing="16"/>
 
     <HBox spacing="18">
       <VBox styleClass="card" HBox.hgrow="ALWAYS" prefWidth="400">
         <Label text="Visitas por estado" styleClass="card-title"/>
-        <PieChart fx:id="estadoChart" labelsVisible="false" legendSide="RIGHT" prefHeight="300"/>
+        <StackPane fx:id="estadoSlot" alignment="CENTER_LEFT" minHeight="240" VBox.vgrow="ALWAYS"/>
       </VBox>
       <VBox styleClass="card" HBox.hgrow="ALWAYS" prefWidth="400">
         <Label text="Visitas por empresa" styleClass="card-title"/>

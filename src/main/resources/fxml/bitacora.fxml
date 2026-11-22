@@ -4,21 +4,17 @@
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<VBox spacing="14" styleClass="card" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<!-- Bitácora: filtros, fichas por categoría, ritmo por hora y tabla legible con panel de detalle. -->
+<VBox spacing="12" styleClass="card" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acme.sica.controller.BitacoraController">
-  <HBox spacing="10" alignment="CENTER_LEFT">
-    <FontIcon iconLiteral="mdal-lock" iconSize="18"/>
-    <Label text="Registro inmutable: la base de datos rechaza cualquier modificación o borrado (triggers + permisos)."
-           styleClass="muted" wrapText="true" HBox.hgrow="ALWAYS"/>
-  </HBox>
   <HBox spacing="10" alignment="CENTER_LEFT">
     <Label text="Desde" minWidth="-Infinity"/>
     <DatePicker fx:id="desde" prefWidth="140" minWidth="-Infinity"/>
     <Label text="Hasta" minWidth="-Infinity"/>
     <DatePicker fx:id="hasta" prefWidth="140" minWidth="-Infinity"/>
-    <ComboBox fx:id="accion" promptText="Acción" prefWidth="190"/>
-    <ComboBox fx:id="usuario" promptText="Usuario" prefWidth="150"/>
-    <TextField fx:id="buscar" promptText="Buscar en detalles" HBox.hgrow="ALWAYS" prefWidth="160" minWidth="120"/>
+    <ComboBox fx:id="accion" promptText="Acción" prefWidth="210" minWidth="-Infinity"/>
+    <ComboBox fx:id="usuario" promptText="Usuario" prefWidth="170" minWidth="-Infinity"/>
+    <TextField fx:id="buscar" promptText="Buscar en los detalles" HBox.hgrow="ALWAYS" prefWidth="160" minWidth="120"/>
     <Button text="PDF" onAction="#onPdf" minWidth="-Infinity">
       <graphic><FontIcon iconLiteral="mdmz-picture_as_pdf"/></graphic>
     </Button>
@@ -26,22 +22,35 @@
       <graphic><FontIcon iconLiteral="mdmz-table_view"/></graphic>
     </Button>
   </HBox>
-  <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
-    <columns>
-      <TableColumn fx:id="colId" text="#" prefWidth="60"/>
-      <TableColumn fx:id="colFecha" text="Fecha y hora" prefWidth="140"/>
-      <TableColumn fx:id="colUsuario" text="Usuario" prefWidth="160"/>
-      <TableColumn fx:id="colAccion" text="Acción" prefWidth="210"/>
-      <TableColumn fx:id="colTabla" text="Tabla" prefWidth="120"/>
-      <TableColumn fx:id="colRegistro" text="Registro" prefWidth="70"/>
-      <TableColumn fx:id="colDetalles" text="Detalles" prefWidth="300"/>
-    </columns>
-    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
-  </TableView>
+  <HBox spacing="16" alignment="CENTER_LEFT">
+    <FlowPane fx:id="categorias" hgap="8" vgap="8" HBox.hgrow="ALWAYS"/>
+    <VBox fx:id="ritmoCaja" spacing="4" minWidth="300" prefWidth="360">
+      <Label fx:id="ritmoTitulo" text="Actividad por hora" styleClass="fila-sub"/>
+      <HBox fx:id="ritmo" spacing="2" alignment="BOTTOM_LEFT" styleClass="bitacora-ritmo" prefHeight="40" minHeight="40"/>
+    </VBox>
+  </HBox>
+  <SplitPane dividerPositions="0.68" VBox.vgrow="ALWAYS">
+    <TableView fx:id="tabla">
+      <columns>
+        <TableColumn fx:id="colId" text="#" prefWidth="64" minWidth="56"/>
+        <TableColumn fx:id="colFecha" text="Cuándo" prefWidth="120" minWidth="110"/>
+        <TableColumn fx:id="colUsuario" text="Usuario" prefWidth="160"/>
+        <TableColumn fx:id="colAccion" text="Acción" prefWidth="230"/>
+        <TableColumn fx:id="colDetalles" text="Detalles" prefWidth="300"/>
+      </columns>
+      <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+    </TableView>
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="edge-to-edge">
+      <VBox fx:id="detalle" spacing="12" styleClass="bitacora-detalle"/>
+    </ScrollPane>
+  </SplitPane>
   <HBox spacing="10" alignment="CENTER_LEFT">
     <Label fx:id="resumen" styleClass="muted"/>
     <Region HBox.hgrow="ALWAYS"/>
-    <Label fx:id="vivo" text="Nuevos eventos aparecen automáticamente" styleClass="muted">
+    <Label text="Registro inmutable: la base de datos rechaza modificaciones y borrados" styleClass="muted">
+      <graphic><FontIcon iconLiteral="mdal-lock"/></graphic>
+    </Label>
+    <Label fx:id="vivo" text="Nuevos eventos aparecen solos" styleClass="muted">
       <graphic><FontIcon iconLiteral="mdmz-wifi_tethering"/></graphic>
     </Label>
   </HBox>

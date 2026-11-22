@@ -4,11 +4,11 @@
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
+<!-- Incidentes: cifras arriba, línea de tiempo a la izquierda y el detalle legible a la derecha. -->
 <VBox spacing="14" styleClass="card" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acme.sica.controller.IncidentesController">
   <HBox spacing="10" alignment="CENTER_LEFT">
     <TextField fx:id="buscar" promptText="Buscar en descripción, persona o reportante" HBox.hgrow="ALWAYS" prefWidth="200"/>
-    <Label text="Para registrar un incidente, selecciónelo desde Historial de visitas." styleClass="muted" minWidth="-Infinity"/>
     <Button fx:id="pdfBtn" text="PDF" onAction="#onPdf" minWidth="-Infinity">
       <graphic><FontIcon iconLiteral="mdmz-picture_as_pdf"/></graphic>
     </Button>
@@ -16,21 +16,20 @@
       <graphic><FontIcon iconLiteral="mdmz-table_view"/></graphic>
     </Button>
   </HBox>
-  <SplitPane dividerPositions="0.62" VBox.vgrow="ALWAYS">
-    <TableView fx:id="tabla">
-      <columns>
-        <TableColumn fx:id="colId" text="#" prefWidth="50"/>
-        <TableColumn fx:id="colFecha" text="Fecha" prefWidth="130"/>
-        <TableColumn fx:id="colPersona" text="Persona" prefWidth="160"/>
-        <TableColumn fx:id="colVisita" text="Visita" prefWidth="70"/>
-        <TableColumn fx:id="colReporta" text="Reportado por" prefWidth="150"/>
-      </columns>
-      <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
-    </TableView>
-    <VBox spacing="10" style="-fx-padding: 0 0 0 16;">
-      <Label text="Detalle del incidente" styleClass="card-title"/>
-      <Label fx:id="detalleMeta" styleClass="muted" wrapText="true"/>
-      <TextArea fx:id="detalle" editable="false" wrapText="true" VBox.vgrow="ALWAYS"/>
+  <HBox fx:id="cifras" spacing="12"/>
+  <HBox spacing="18" VBox.vgrow="ALWAYS">
+    <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="520" minWidth="360">
+      <Label fx:id="listaTitulo" text="Línea de tiempo" styleClass="fila-sub"/>
+      <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="edge-to-edge" VBox.vgrow="ALWAYS">
+        <VBox fx:id="linea" styleClass="incidentes-linea"/>
+      </ScrollPane>
     </VBox>
-  </SplitPane>
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="edge-to-edge" prefWidth="440" minWidth="340">
+      <VBox fx:id="detalle" spacing="14" styleClass="incidente-detalle"/>
+    </ScrollPane>
+  </HBox>
+  <HBox spacing="8" alignment="CENTER_LEFT">
+    <FontIcon iconLiteral="fth-info"/>
+    <Label text="Para registrar un incidente, elija la visita en Historial de visitas y pulse «Registrar incidente»." styleClass="muted"/>
+  </HBox>
 </VBox>

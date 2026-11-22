@@ -5,7 +5,6 @@ import com.acme.sica.report.TablaReporte;
 import com.acme.sica.service.ReporteService;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
-import org.controlsfx.control.Notifications;
 
 import java.awt.Desktop;
 import java.io.File;
@@ -31,8 +30,7 @@ public final class Exportador {
             return;
         }
         Fx.async(() -> service.exportar(reporte.get(), formato, destino.toPath()), path -> {
-            Notifications.create().title("Reporte exportado").text(path.getFileName().toString())
-                    .owner(owner).showConfirm();
+            Avisos.exito("Reporte exportado", path.getFileName() + " se guardó y se abrirá en su visor.");
             try {
                 if (Desktop.isDesktopSupported()) {
                     Desktop.getDesktop().open(destino);

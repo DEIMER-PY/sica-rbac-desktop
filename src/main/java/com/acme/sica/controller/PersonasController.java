@@ -10,6 +10,9 @@ import com.acme.sica.model.Persona;
 import com.acme.sica.model.TipoPersona;
 import com.acme.sica.view.Disposable;
 import com.acme.sica.view.Forms;
+import com.acme.sica.view.Avisos;
+import com.acme.sica.view.Dialogos;
+import com.acme.sica.view.Filtros;
 import com.acme.sica.view.Fx;
 import com.acme.sica.view.Ui;
 import javafx.application.Platform;
@@ -19,7 +22,6 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -28,8 +30,6 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.TextInputDialog;
-import org.controlsfx.control.Notifications;
 
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -64,6 +64,7 @@ public class PersonasController implements Disposable {
 
     @FXML
     private void initialize() {
+        new Filtros().texto(buscar).valor(filtroTipo, null).casilla(soloBloqueadas).colocarTras(soloBloqueadas);
         filtroTipo.getItems().setAll(TipoPersona.values());
         Fx.colObj(colFoto, p -> p);
         colFoto.setCellFactory(c -> new TableCell<>() {
@@ -96,7 +97,7 @@ public class PersonasController implements Disposable {
         SortedList<Persona> ordenada = new SortedList<>(filtrada);
         ordenada.comparatorProperty().bind(tabla.comparatorProperty());
         tabla.setItems(ordenada);
-        tabla.setPlaceholder(new Label("No hay personas que coincidan con el filtro."));
+        tabla.setPlaceholder(Ui.vacio(org.kordamp.ikonli.feather.Feather.SEARCH, "Nadie coincide con la búsqueda", "Revise el nombre o documento, o quite el filtro de tipo."));
         tabla.setRowFactory(tv -> {
             var row = new javafx.scene.control.TableRow<Persona>();
             row.setOnMouseClicked(e -> {
@@ -206,17 +207,15 @@ public class PersonasController implements Disposable {
         boolean bloquear = !p.bloqueada();
         String motivo = null;
         if (bloquear) {
-            TextInputDialog d = new TextInputDialog();
-            d.initOwner(tabla.getScene().getWindow());
-            d.setTitle("SICA");
-            d.setHeaderText("Prohibir el ingreso de " + p.nombre());
-            d.setContentText("Motivo (obligatorio):");
-            var r = d.showAndWait();
+            var r = Dialogos.pedirTexto("Prohibir el ingreso de " + p.nombre(),
+                    "Portería no podrá registrar su ingreso hasta que se levante la prohibición. El motivo queda en la bitácora.",
+                    "Motivo de la prohibición", true, "Prohibir ingreso", true);
             if (r.isEmpty()) {
                 return;
             }
             motivo = r.get();
-        } else if (!Fx.confirmar("Levantar prohibición", "¿Permitir nuevamente el ingreso de " + p.nombre() + "?")) {
+        } else if (!Dialogos.confirmar("Levantar la prohibición de " + p.nombre(),
+                "Podrá volver a ingresar al complejo desde portería.", "Permitir ingreso", false)) {
             return;
         }
         String m = motivo;
@@ -230,7 +229,9 @@ public class PersonasController implements Disposable {
     @FXML
     private void onEliminar() {
         Persona p = tabla.getSelectionModel().getSelectedItem();
-        if (p == null || !Fx.confirmar("Eliminar persona", "¿Eliminar a " + p.nombre() + "? Esta acción no se puede deshacer.")) {
+        if (p == null || !Fx.confirmarPeligro("¿Eliminar a " + p.nombre() + "?",
+                "Se borrará su ficha. Esta acción no se puede deshacer; si tiene visitas registradas, el sistema no lo permitirá.",
+                "Eliminar persona")) {
             return;
         }
         Fx.asyncRun(() -> ctx.personaService().eliminar(p.id()), () -> {
@@ -240,8 +241,7 @@ public class PersonasController implements Disposable {
     }
 
     private void notificar(String titulo, String texto) {
-        Node owner = tabla;
-        Notifications.create().title(titulo).text(texto).owner(owner.getScene().getWindow()).showConfirm();
+        Avisos.exito(titulo, texto);
     }
 
     @Override

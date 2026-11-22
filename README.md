@@ -7,7 +7,7 @@ Aplicación de escritorio **JavaFX + MySQL** para controlar el acceso de trabaja
 "Zona Acme". Incluye control de acceso basado en roles (**RBAC**) almacenado en la base de datos, una **bitácora de
 auditoría inmutable** alimentada desde la capa de servicio y notificaciones **en tiempo real entre equipos**.
 
-![Portería](docs/img/03-porteria.png)
+![Inicio con el tablero de visitas de hoy](docs/img/kanban.png)
 
 ## Tabla de contenido
 1. [El problema](#1-el-problema)
@@ -44,14 +44,16 @@ siquiera el administrador puede alterar.
 
 | Módulo | Qué hace | Roles |
 |---|---|---|
+| **Inicio** | Saludo con el resumen del día, indicadores con tendencia, **kanban de visitas de hoy** (por aprobar → esperados → dentro → salieron; se arrastran las tarjetas o se usa su botón) y **ocupación por edificio** | Todos (cada uno ve lo suyo) |
 | **Portería** | Busca a la persona por documento y aplica el escenario que corresponda (ver abajo). Hace check-in y check-out, lista las visitas esperadas hoy y las personas dentro | Guarda, Supervisor |
-| **Solicitudes y pre-registro** | Bandeja **en vivo** de solicitudes de la empresa del funcionario (aprobar o rechazar con motivo). Pre-registro de invitados con **pase QR** | Funcionario |
+| **Solicitudes y pre-registro** | Bandeja **en vivo** de solicitudes de la empresa del funcionario, con el **tiempo de espera** en color (aprobar o rechazar con motivo). **Agenda de invitados** por día y pre-registro con atajos de fecha y hora y **pase QR** | Funcionario |
 | **Personas** | CRUD de trabajadores e invitados; bloquear y desbloquear el acceso | Supervisor, Admin |
-| **Empresas / Usuarios y roles** | CRUD y **matriz editable rol × permiso** | Admin |
-| **Historial de visitas / Incidentes** | Consulta filtrada y registro de incidentes asociados a una visita | Supervisor |
+| **Empresas / Usuarios y roles** | Empresas como tarjetas de edificio (funcionarios, dentro ahora, visitas de 14 días). Usuarios con filtro por rol y **matriz editable rol × permiso** | Admin |
+| **Historial de visitas** | **Cronograma** por día con barras de entrada a salida (o tabla), filtros y exportación. Un funcionario solo ve las visitas a su empresa | Supervisor, Funcionario |
+| **Incidentes** | **Línea de tiempo** con cifras (7 y 30 días, reincidentes) y detalle de cada incidente | Supervisor |
 | **Reportes** | Gráficos (ingresos por hora, por empresa, estados) y exportación **PDF/CSV** | Supervisor, Admin |
-| **Bitácora de auditoría** | Visor filtrable que se actualiza en vivo y se puede exportar | Supervisor, Admin |
-| **Modo evacuación** | Lista de quién está dentro en este momento, exportable a PDF | Guarda, Supervisor |
+| **Bitácora de auditoría** | Acciones legibles por categoría (accesos, alertas, sesiones…), ritmo por hora y panel de detalle; se actualiza en vivo y se exporta | Supervisor, Admin |
+| **Modo evacuación** | **Pase de lista agrupado por edificio**: cada edificio muestra cuántos faltan y filtra la lista; se marca «a salvo» con clic o barra espaciadora. Exportable a PDF | Guarda, Supervisor |
 | **Proyección en vivo** | Pantalla para proyector con el QR del portal móvil y la actividad anonimizada | Supervisor, Admin |
 
 **Los cuatro escenarios de ingreso del enunciado:**
@@ -64,6 +66,10 @@ siquiera el administrador puede alterar.
 
 Además: una persona **bloqueada** recibe ingreso denegado (y queda auditado), y una solicitud repetida se retoma
 en lugar de duplicarse.
+
+**Avisos en tiempo real según el rol** (también entre equipos distintos): el funcionario recibe las solicitudes de su
+empresa y un aviso cuando su invitado llega; portería, la aprobación o el rechazo; seguridad, los intentos de ingreso
+denegados, los incidentes nuevos y las salidas olvidadas. Nadie recibe aviso de sus propias acciones.
 
 ## 3. Modelo de datos (ER)
 
@@ -410,8 +416,11 @@ La pantalla de inicio de sesión tiene accesos rápidos a estas cuentas.
 
 | | |
 |---|---|
-| ![Login](docs/img/00-login.png) | ![Inicio](docs/img/01-inicio.png) |
-| ![Usuarios y roles](docs/img/04-usuarios.png) | ![Bitácora](docs/img/05-bitacora.png) |
+| ![Inicio de sesión](docs/img/login.png) | ![Inicio](docs/img/inicio.png) |
+| ![Portería](docs/img/porteria.png) | ![Solicitudes y agenda](docs/img/solicitudes.png) |
+| ![Historial en cronograma](docs/img/historial.png) | ![Incidentes](docs/img/incidentes.png) |
+| ![Modo evacuación por edificio](docs/img/evacuacion.png) | ![Empresas](docs/img/empresas.png) |
+| ![Usuarios y roles](docs/img/usuarios.png) | ![Bitácora de auditoría](docs/img/bitacora.png) |
 
 ## 13. Pruebas y calidad
 
@@ -427,7 +436,8 @@ La pantalla de inicio de sesión tiene accesos rápidos a estas cuentas.
   - validaciones de personas;
   - portal móvil: servidor HTTP real en un puerto libre, límite por IP, campo trampa y SSE.
 - **Arquitectura:** 7 reglas de ArchUnit (ver sección 4).
-- **Integración:** los 4 escenarios de ingreso de punta a punta contra MySQL 8 en un contenedor.
+- **Integración:** los 4 escenarios de ingreso de punta a punta contra MySQL 8 en un contenedor, más RBAC, bitácora
+  inmutable, eventos entre instancias y el alcance por empresa del historial (`-Pintegration`: 82 pruebas en total).
 - **CI:** GitHub Actions compila y prueba en Ubuntu, Windows y macOS, y ejecuta la integración en Ubuntu.
 
 ## 14. Flujo de trabajo Git

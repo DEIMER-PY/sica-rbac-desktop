@@ -47,6 +47,7 @@ public final class Forms {
         ButtonType guardar = new ButtonType("Guardar", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
         d.getDialogPane().getButtonTypes().addAll(guardar, ButtonType.CANCEL);
         d.getDialogPane().setContent(grid);
+        Theme.estilizar(d.getDialogPane());
         if (focoInicial != null) {
             Platform.runLater(focoInicial::requestFocus);
         }

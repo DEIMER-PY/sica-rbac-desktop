@@ -33,7 +33,7 @@ public class PreRegistradoStrategy implements IngresoStrategy {
         aprobada.estado().pasarA(EstadoVisita.DENTRO);
         visitas.registrarEntrada(aprobada.id(), ctx.ahora());
         audit.registrar(AuditActions.CHECK_IN, "visitas", aprobada.id(),
-                Json.obj().put("persona_id", ctx.persona().id())
+                Json.obj().put("persona_id", ctx.persona().id()).put("persona", ctx.persona().nombre())
                         .put("documento", ctx.persona().documento())
                         .put("empresa_destino_id", aprobada.empresaDestinoId())
                         .put("escenario", escenario().name()));

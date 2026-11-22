@@ -1,66 +1,89 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.acme.sica.controller.ShellController">
+            fx:controller="com.acme.sica.controller.ShellController" styleClass="shell-raiz">
   <left>
-    <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" styleClass="edge-to-edge">
-      <VBox fx:id="sidebar" styleClass="sidebar">
-        <HBox spacing="10" alignment="CENTER_LEFT">
-          <FontIcon iconLiteral="mdmz-security" styleClass="brand-icon"/>
-          <VBox>
+    <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" styleClass="edge-to-edge, sidebar-scroll">
+      <VBox fx:id="sidebar" styleClass="sidebar" prefWidth="284" minWidth="76">
+        <HBox spacing="12" alignment="CENTER_LEFT">
+          <padding><Insets left="6" bottom="8"/></padding>
+          <StackPane styleClass="brand-mark" accessibleText="SICA"><SVGPath styleClass="marca-trazo" content="M5 3.5 V19 M3.2 3.5 H10.8 M5 8.2 L17.8 10.4 M5 13 L17.8 16.4"/></StackPane>
+          <VBox styleClass="solo-expandido">
             <Label text="SICA" styleClass="brand"/>
             <Label text="Zona Acme" styleClass="brand-sub"/>
           </VBox>
         </HBox>
         <VBox fx:id="navBox" spacing="2"/>
         <Region VBox.vgrow="ALWAYS"/>
-        <HBox styleClass="sidebar-status" alignment="CENTER_LEFT" spacing="8">
-          <FontIcon fx:id="dbDot" iconLiteral="mdal-fiber_manual_record" iconSize="12"/>
-          <VBox>
-            <Label fx:id="dbEstado" text="Comprobando base de datos…" styleClass="status-title"/>
-            <Label fx:id="dbDetalle" styleClass="status-detail"/>
-          </VBox>
+        <VBox fx:id="pieBox" spacing="2"><padding><Insets bottom="6"/></padding></VBox>
+        <!-- Estado de la base de datos en una línea; el detalle va en la ayuda emergente -->
+        <HBox fx:id="dbCaja" styleClass="sidebar-status" alignment="CENTER_LEFT" spacing="8">
+          <FontIcon fx:id="dbDot" iconLiteral="mdal-fiber_manual_record" iconSize="10"/>
+          <Label fx:id="dbEstado" text="Comprobando base de datos…" styleClass="status-title, solo-expandido"/>
+          <Label fx:id="dbDetalle" styleClass="status-detail, solo-expandido" minWidth="-Infinity"/>
         </HBox>
       </VBox>
     </ScrollPane>
   </left>
 
   <center>
-    <BorderPane>
+    <!-- La "hoja": el área de trabajo flota sobre el tono del menú -->
+    <BorderPane styleClass="hoja">
+      <BorderPane.margin><Insets top="10" right="10" bottom="10"/></BorderPane.margin>
       <top>
         <HBox styleClass="topbar">
+          <Button fx:id="menuButton" styleClass="button-icon, flat" onAction="#onMenu"
+                  accessibleText="Contraer o expandir el menú, atajo Control B">
+            <graphic><FontIcon iconLiteral="fth-sidebar" iconSize="18"/></graphic>
+            <tooltip><Tooltip text="Contraer o expandir el menú (Ctrl+B)"/></tooltip>
+          </Button>
+          <HBox spacing="2" alignment="CENTER_LEFT">
+            <Button fx:id="atrasButton" styleClass="button-icon, flat, nav-historial" onAction="#onAtras"
+                    accessibleText="Volver al módulo anterior, atajo Alt flecha izquierda">
+              <graphic><FontIcon iconLiteral="fth-arrow-left"/></graphic>
+              <tooltip><Tooltip text="Atrás (Alt+←)"/></tooltip>
+            </Button>
+            <Button fx:id="adelanteButton" styleClass="button-icon, flat, nav-historial" onAction="#onAdelante"
+                    accessibleText="Avanzar al módulo siguiente, atajo Alt flecha derecha">
+              <graphic><FontIcon iconLiteral="fth-arrow-right"/></graphic>
+              <tooltip><Tooltip text="Adelante (Alt+→)"/></tooltip>
+            </Button>
+          </HBox>
           <VBox>
             <Label fx:id="pageSection" styleClass="breadcrumb"/>
-            <Label fx:id="pageTitle" styleClass="page-title"/>
+            <Label fx:id="pageTitle" styleClass="page-title" minWidth="-Infinity"/>
           </VBox>
           <Region HBox.hgrow="ALWAYS"/>
           <Button fx:id="searchButton" styleClass="search-launcher" onAction="#onPaleta"
                   accessibleText="Buscar módulo o acción, atajo Control K">
             <graphic>
               <HBox spacing="10" alignment="CENTER_LEFT">
-                <FontIcon iconLiteral="mdmz-search" iconSize="18"/>
-                <Label text="Buscar módulo o acción"/>
+                <FontIcon iconLiteral="fth-search" iconSize="16"/>
+                <Label text="Buscar…" minWidth="-Infinity"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label text="Ctrl" styleClass="kbd"/>
+                <Label text="Ctrl" styleClass="kbd" minWidth="-Infinity"/>
                 <Label text="K" styleClass="kbd"/>
               </HBox>
             </graphic>
           </Button>
-          <Label fx:id="liveIndicator" text="EN VIVO" styleClass="live-indicator"
+          <Label fx:id="liveIndicator" text="EN VIVO" styleClass="live-indicator" minWidth="-Infinity"
                  accessibleText="Sincronización en tiempo real activa">
             <graphic><FontIcon fx:id="liveDot" iconLiteral="mdal-fiber_manual_record" iconSize="12"/></graphic>
             <tooltip><Tooltip text="Los cambios de otros puestos se reflejan automáticamente"/></tooltip>
           </Label>
-          <Button fx:id="bellButton" styleClass="button-icon, flat" onAction="#onBell" accessibleText="Solicitudes pendientes">
-            <graphic><FontIcon iconLiteral="mdmz-notifications" iconSize="20"/></graphic>
-            <tooltip><Tooltip text="Solicitudes pendientes"/></tooltip>
+          <Button fx:id="bellButton" styleClass="button-icon, flat" onAction="#onBell"
+                  accessibleText="Centro de avisos: solicitudes pendientes y avisos recientes">
+            <graphic><FontIcon iconLiteral="fth-bell" iconSize="18"/></graphic>
+            <tooltip><Tooltip text="Avisos y solicitudes"/></tooltip>
           </Button>
           <MenuButton styleClass="flat" accessibleText="Opciones de accesibilidad">
-            <graphic><FontIcon iconLiteral="mdal-format_size" iconSize="20"/></graphic>
+            <graphic><FontIcon iconLiteral="fth-sliders" iconSize="18"/></graphic>
             <items>
               <MenuItem text="Cambiar tema claro/oscuro (Ctrl+T)" onAction="#onToggleTheme"/>
               <MenuItem text="Alto contraste" onAction="#onToggleContrast"/>
@@ -73,15 +96,15 @@
               <MenuItem text="Atajos de teclado (F1)" onAction="#onAtajos"/>
             </items>
           </MenuButton>
-          <HBox styleClass="user-chip">
-            <FontIcon iconLiteral="mdal-account_circle" iconSize="26"/>
-            <VBox>
+          <HBox styleClass="user-chip" maxWidth="260">
+            <StackPane fx:id="avatarSlot" minWidth="-Infinity"/>
+            <VBox minWidth="0">
               <Label fx:id="userName" styleClass="text-bold"/>
               <Label fx:id="userRole" styleClass="role"/>
             </VBox>
           </HBox>
           <Button styleClass="button-icon, flat" onAction="#onLogout" accessibleText="Cerrar sesión">
-            <graphic><FontIcon iconLiteral="mdmz-power_settings_new" iconSize="20"/></graphic>
+            <graphic><FontIcon iconLiteral="fth-log-out" iconSize="18"/></graphic>
             <tooltip><Tooltip text="Cerrar sesión (Ctrl+L)"/></tooltip>
           </Button>
         </HBox>
