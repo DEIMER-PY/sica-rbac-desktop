@@ -103,7 +103,7 @@ public class AccesoServiceImpl implements AccesoService {
             v.estado().pasarA(EstadoVisita.DENTRO);
             visitas.registrarEntrada(v.id(), ahora());
             audit.registrar(AuditActions.CHECK_IN, "visitas", v.id(), Json.obj()
-                    .put("persona_id", v.personaId()).put("documento", v.personaDocumento())
+                    .put("persona_id", v.personaId()).put("persona", v.personaNombre()).put("documento", v.personaDocumento())
                     .put("empresa_destino_id", v.empresaDestinoId()).put("escenario", "APROBACION_PREVIA"));
             return cargar(visitaId);
         });

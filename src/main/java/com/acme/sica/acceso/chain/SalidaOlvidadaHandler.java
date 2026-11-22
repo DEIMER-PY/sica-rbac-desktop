@@ -29,7 +29,7 @@ public class SalidaOlvidadaHandler extends IngresoHandler {
             // fecha_salida queda NULL a propósito: la hora real de salida es desconocida.
             visitas.cambiarEstado(abierta.id(), destino, null);
             audit.registrar(AuditActions.CIERRE_SISTEMA_SALIDA_OLVIDADA, "visitas", abierta.id(),
-                    Json.obj().put("persona_id", ctx.persona().id())
+                    Json.obj().put("persona_id", ctx.persona().id()).put("persona", ctx.persona().nombre())
                             .put("documento", ctx.persona().documento())
                             .put("fecha_entrada_anterior", abierta.fechaEntrada())
                             .put("detectado_en", ctx.ahora()));

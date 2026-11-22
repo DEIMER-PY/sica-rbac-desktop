@@ -28,7 +28,8 @@ public final class ScreenshotTour {
         String email = args[0];
         String pass = args[1];
         List<String> vistas = new ArrayList<>(List.of(args).subList(2, args.length));
-        Path out = Files.createDirectories(Path.of("target", "screens"));
+        // -Dtour.salida=carpeta permite correr varios recorridos a la vez (p. ej. dos puestos)
+        Path out = Files.createDirectories(Path.of(System.getProperty("tour.salida", "target/screens")));
 
         CountDownLatch started = new CountDownLatch(1);
         Platform.startup(started::countDown);

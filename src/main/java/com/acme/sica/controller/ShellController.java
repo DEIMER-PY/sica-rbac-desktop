@@ -237,7 +237,42 @@ public class ShellController {
                     e -> Fx.ui(() -> notificar("Cambio en restricción de acceso",
                             "Se actualizó el estado de acceso de una persona (registro #" + e.registroId() + ").", false))));
         }
+        // Seguridad (supervisor): intentos de personas con prohibición e incidentes registrados por otros
+        boolean seguridad = context.session().puede(Permiso.VER_INCIDENTES);
+        if (seguridad) {
+            subs.add(EventBus.get().subscribe(
+                    e -> e.is(AuditActions.INGRESO_DENEGADO) && !esMio(e, u),
+                    e -> Fx.ui(() -> notificar(Avisos.Tipo.ALERTA, "Intento de ingreso denegado",
+                            e.detalle("persona").orElse("Una persona con prohibición") + " intentó ingresar en portería.",
+                            "Ver incidentes", View.INCIDENTES))));
+            subs.add(EventBus.get().subscribe(
+                    e -> e.is(AuditActions.REGISTRO_INCIDENTE) && !esMio(e, u),
+                    e -> Fx.ui(() -> notificar(Avisos.Tipo.ADVERTENCIA, "Nuevo incidente registrado",
+                            "Se registró el incidente #" + e.registroId() + ".", "Ver incidente", View.INCIDENTES))));
+        }
+        // Salida olvidada: quien consulta el historial se entera de la visita cerrada por el sistema
+        if (seguridad || context.session().puede(Permiso.MODO_EVACUACION)) {
+            subs.add(EventBus.get().subscribe(
+                    e -> e.is(AuditActions.CIERRE_SISTEMA_SALIDA_OLVIDADA) && !esMio(e, u),
+                    e -> Fx.ui(() -> notificar(Avisos.Tipo.ADVERTENCIA, "Salida olvidada",
+                            e.detalle("persona").orElse("Una persona") + " no registró su salida anterior; el sistema la cerró.",
+                            context.session().puede(Permiso.VER_VISITAS) ? "Ver historial" : null,
+                            context.session().puede(Permiso.VER_VISITAS) ? View.VISITAS : null))));
+        }
+        // Funcionario: su invitado ya entró al complejo
+        if (puedeAprobar && u.empresaId() != null) {
+            subs.add(EventBus.get().subscribe(
+                    e -> e.is(AuditActions.CHECK_IN) && paraMiEmpresa(e, u)
+                            && e.detalle("escenario").map(x -> !x.equals("TRABAJADOR")).orElse(true),
+                    e -> Fx.ui(() -> notificar(Avisos.Tipo.EXITO, "Su invitado llegó",
+                            e.detalle("persona").orElse("Su invitado") + " ya ingresó al complejo.", null, null))));
+        }
         subs.add(EventBus.get().subscribe(e -> e.is(AuditActions.VISITAS), e -> Fx.ui(this::actualizarCampana)));
+    }
+
+    /** La persona que hizo la acción no necesita que se la avisen. */
+    private static boolean esMio(DomainEvent e, Usuario u) {
+        return Objects.equals(e.usuarioId(), u.id());
     }
 
     private static boolean paraMiEmpresa(DomainEvent e, Usuario u) {
