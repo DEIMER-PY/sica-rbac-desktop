@@ -19,7 +19,7 @@ public class PersonaBloqueadaHandler extends IngresoHandler {
     protected void manejar(ContextoIngreso ctx) {
         if (ctx.persona().bloqueada()) {
             ctx.alRechazar(() -> audit.registrar(AuditActions.INGRESO_DENEGADO, "personas", ctx.persona().id(),
-                    Json.obj().put("documento", ctx.persona().documento()).put("motivo", "persona_con_prohibicion")));
+                    Json.obj().put("persona", ctx.persona().nombre()).put("documento", ctx.persona().documento()).put("motivo", "persona_con_prohibicion")));
             throw new BusinessException("ACCESO DENEGADO: " + ctx.persona().nombre()
                     + " tiene prohibición de ingreso. Notifique al supervisor de seguridad.");
         }

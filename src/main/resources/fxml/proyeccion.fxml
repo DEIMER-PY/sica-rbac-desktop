@@ -4,20 +4,30 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import com.acme.sica.view.plano.PlanoComplejo?>
 
 <HBox spacing="20" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acme.sica.controller.ProyeccionController">
 
   <VBox styleClass="card, proyeccion-qr" alignment="CENTER" spacing="12" prefWidth="460" minWidth="380">
     <Label text="Escanee para solicitar ingreso" styleClass="title-2" wrapText="true"/>
-    <ImageView fx:id="qrImage" fitWidth="340" fitHeight="340" preserveRatio="true"
-               accessibleText="Código QR del portal móvil de solicitud de ingreso"/>
+    <!-- Visor de escáner: esquinas ámbar alrededor de una placa blanca -->
+    <StackPane styleClass="qr-visor" maxWidth="-Infinity" maxHeight="-Infinity">
+      <StackPane styleClass="qr-placa">
+        <ImageView fx:id="qrImage" fitWidth="300" fitHeight="300" preserveRatio="true"
+                   accessibleText="Código QR del portal móvil de solicitud de ingreso"/>
+      </StackPane>
+      <Region styleClass="qr-esquina, ni" StackPane.alignment="TOP_LEFT"/>
+      <Region styleClass="qr-esquina, nd" StackPane.alignment="TOP_RIGHT"/>
+      <Region styleClass="qr-esquina, si" StackPane.alignment="BOTTOM_LEFT"/>
+      <Region styleClass="qr-esquina, sd" StackPane.alignment="BOTTOM_RIGHT"/>
+    </StackPane>
     <Label fx:id="urlLabel" styleClass="proyeccion-url" wrapText="true"/>
     <Label text="Llene el formulario en su celular: la empresa que visita lo aprobará en vivo desde SICA."
            styleClass="muted" wrapText="true" textAlignment="CENTER"/>
     <Label fx:id="portalEstado" wrapText="true"/>
     <Button text="Pantalla completa (Esc para salir)" onAction="#onPantallaCompleta" styleClass="button-outlined">
-      <graphic><FontIcon iconLiteral="mdmz-tv"/></graphic>
+      <graphic><FontIcon iconLiteral="fth-maximize"/></graphic>
     </Button>
   </VBox>
 
@@ -29,11 +39,13 @@
         <graphic><FontIcon iconLiteral="mdal-lock"/></graphic>
       </Label>
     </HBox>
-    <Label text="Contadores desde que se abrió esta pantalla" styleClass="muted"/>
-    <FlowPane fx:id="kpiPane" hgap="14" vgap="14"/>
-    <VBox styleClass="card" VBox.vgrow="ALWAYS">
+    <VBox styleClass="card" VBox.vgrow="ALWAYS" minHeight="300">
+      <PlanoComplejo fx:id="plano" VBox.vgrow="ALWAYS"/>
+    </VBox>
+    <HBox fx:id="kpiPane" spacing="14"/>
+    <VBox styleClass="card" minHeight="150" maxHeight="260">
       <VBox fx:id="feedBox" spacing="8" accessibleText="Actividad reciente"/>
-      <Label fx:id="feedVacio" text="Esperando la primera solicitud…" styleClass="muted"/>
+      <StackPane fx:id="feedVacio" VBox.vgrow="ALWAYS"/>
     </VBox>
   </VBox>
 </HBox>

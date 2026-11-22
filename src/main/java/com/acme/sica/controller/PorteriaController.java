@@ -14,6 +14,7 @@ import com.acme.sica.model.Persona;
 import com.acme.sica.model.TipoPersona;
 import com.acme.sica.model.Visita;
 import com.acme.sica.view.Disposable;
+import com.acme.sica.view.Avisos;
 import com.acme.sica.view.Fx;
 import com.acme.sica.view.Ui;
 import javafx.application.Platform;
@@ -33,7 +34,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import org.controlsfx.control.Notifications;
 import org.kordamp.ikonli.material2.Material2AL;
 import org.kordamp.ikonli.material2.Material2MZ;
 
@@ -58,6 +58,7 @@ public class PorteriaController implements Disposable {
 
     @FXML private TextField documentoField;
     @FXML private VBox fichaCard;
+    @FXML private VBox guiaCasos;
     @FXML private HBox personaBox;
     @FXML private VBox bannerBox;
     @FXML private ComboBox<Empresa> empresaCombo;
@@ -84,6 +85,8 @@ public class PorteriaController implements Disposable {
 
     @FXML
     private void initialize() {
+        guiaCasos.visibleProperty().bind(fichaCard.visibleProperty().or(nuevoCard.visibleProperty()).not());
+        guiaCasos.managedProperty().bind(guiaCasos.visibleProperty());
         Fx.async(() -> ctx.empresaService().listar(), empresas -> {
             empresaCombo.getItems().setAll(empresas);
             nuevoEmpresa.getItems().setAll(empresas);
@@ -95,7 +98,7 @@ public class PorteriaController implements Disposable {
         });
 
         solicitudesList.setCellFactory(lv -> new SolicitudCell());
-        solicitudesList.setPlaceholder(new Label("Sin solicitudes ni visitas esperadas por ahora."));
+        solicitudesList.setPlaceholder(Ui.vacio(org.kordamp.ikonli.feather.Feather.INBOX, "Nadie esperado por ahora", "Los invitados pre-registrados y las solicitudes aprobadas aparecerán aquí."));
 
         FilteredList<Visita> filtrada = new FilteredList<>(dentro, v -> true);
         dentroFiltro.textProperty().addListener((o, a, txt) -> filtrada.setPredicate(v -> txt == null || txt.isBlank()
@@ -103,7 +106,7 @@ public class PorteriaController implements Disposable {
                 .toLowerCase().contains(txt.toLowerCase())));
         dentroList.setItems(filtrada);
         dentroList.setCellFactory(lv -> new DentroCell());
-        dentroList.setPlaceholder(new Label("No hay personas dentro."));
+        dentroList.setPlaceholder(Ui.vacio(org.kordamp.ikonli.feather.Feather.USERS, "Nadie dentro", "Cada ingreso registrado en portería aparecerá en esta lista."));
 
         // Observer: cualquier cambio de visitas (de este u otro equipo) refresca la pantalla
         sub = EventBus.get().subscribe(e -> e.is(AuditActions.VISITAS) || e.is(AuditActions.CAMBIO_ESTADO_ACCESO),
@@ -258,11 +261,12 @@ public class PorteriaController implements Disposable {
         String titulo = r.requiereAprobacion() ? "Solicitud enviada" : "Ingreso registrado";
         String texto = r.visita().personaNombre() + " · " + r.escenario()
                 + (r.avisos().isEmpty() ? "" : "\n" + String.join("\n", r.avisos()));
-        Notifications n = Notifications.create().title(titulo).text(texto).owner(fichaCard.getScene().getWindow());
         if (r.avisos().stream().anyMatch(a -> a.contains("salida"))) {
-            n.showWarning();
+            Avisos.advertencia(titulo, texto);
+        } else if (r.requiereAprobacion()) {
+            Avisos.info(titulo, texto + "\nLe avisaremos aquí cuando la empresa responda.");
         } else {
-            n.showConfirm();
+            Avisos.exito(titulo, texto);
         }
         buscar(r.visita().personaDocumento(), true);
         refrescarListas();
@@ -276,8 +280,7 @@ public class PorteriaController implements Disposable {
 
     private void registrarSalida(Visita v) {
         Fx.async(() -> ctx.accesoService().registrarSalida(v.id()), fuera -> {
-            Notifications.create().title("Salida registrada").text(fuera.personaNombre() + " salió a las "
-                    + fuera.fechaSalida().format(Fx.HORA)).owner(dentroList.getScene().getWindow()).showConfirm();
+            Avisos.exito("Salida registrada", fuera.personaNombre() + " salió a las " + fuera.fechaSalida().format(Fx.HORA) + ".");
             if (fichaActual != null && fichaActual.persona().id().equals(v.personaId())) {
                 buscar(v.personaDocumento(), false);
             }
@@ -287,8 +290,7 @@ public class PorteriaController implements Disposable {
 
     private void confirmarIngreso(Visita v) {
         Fx.async(() -> ctx.accesoService().confirmarIngreso(v.id()), ok -> {
-            Notifications.create().title("Check-in realizado").text(ok.personaNombre() + " ingresó a "
-                    + ok.empresaDestinoNombre()).owner(solicitudesList.getScene().getWindow()).showConfirm();
+            Avisos.exito("Ingreso registrado", ok.personaNombre() + " ingresó a " + ok.empresaDestinoNombre() + ".");
             refrescarTodo();
         });
     }
@@ -344,7 +346,11 @@ public class PorteriaController implements Disposable {
                     : "Solicitada " + (v.creadoEn() != null ? v.creadoEn().format(Fx.HORA) : "");
             Label info = new Label((v.empresaDestinoNombre() == null ? "" : v.empresaDestinoNombre() + " · ") + cuando);
             info.getStyleClass().add("muted");
-            VBox textos = new VBox(2, nombre, info, Ui.badge(v.estado()));
+            Label insignia = Ui.badge(v.estado());
+            insignia.setMinWidth(Region.USE_PREF_SIZE);
+            HBox estadoFila = new HBox(8, insignia);   // el botón va aquí, no al lado del nombre
+            estadoFila.setAlignment(Pos.CENTER_LEFT);
+            VBox textos = new VBox(2, nombre, info, estadoFila);
             textos.setMinWidth(0);   // el texto cede espacio; los botones nunca se recortan
             HBox.setHgrow(textos, Priority.ALWAYS);
             HBox fila = new HBox(10, Ui.avatar(v.personaFoto(), v.personaNombre(), 40), textos);
@@ -355,7 +361,9 @@ public class PorteriaController implements Disposable {
                 b.setMinWidth(Region.USE_PREF_SIZE);
                 b.setAccessibleText("Permitir ingreso de " + v.personaNombre());
                 b.setOnAction(e -> confirmarIngreso(v));
-                fila.getChildren().add(b);
+                Region sp = new Region();
+                HBox.setHgrow(sp, Priority.ALWAYS);
+                estadoFila.getChildren().addAll(sp, b);
             }
             fila.getStyleClass().add("request-card");
             setGraphic(fila);

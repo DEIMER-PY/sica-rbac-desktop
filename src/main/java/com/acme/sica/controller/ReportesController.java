@@ -10,18 +10,13 @@ import com.acme.sica.report.TablaReporte;
 import com.acme.sica.view.Exportador;
 import com.acme.sica.view.Fx;
 import com.acme.sica.view.Ui;
-import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.chart.AreaChart;
-import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.MenuItem;
-import javafx.scene.control.Tooltip;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
-import org.kordamp.ikonli.material2.Material2AL;
-import org.kordamp.ikonli.material2.Material2MZ;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -41,8 +36,9 @@ public class ReportesController {
 
     @FXML private DatePicker desde;
     @FXML private DatePicker hasta;
-    @FXML private FlowPane kpiPane;
-    @FXML private PieChart estadoChart;
+    @FXML private javafx.scene.layout.Pane kpiPane;
+    @FXML private javafx.scene.layout.StackPane estadoSlot;
+    private final com.acme.sica.view.Dona estadoDona = new com.acme.sica.view.Dona("visitas", com.acme.sica.view.Dona::colorEstado);
     @FXML private VBox empresaBox;
     @FXML private AreaChart<String, Number> horaChart;
     @FXML private MenuItem bitacoraPdf;
@@ -54,15 +50,16 @@ public class ReportesController {
 
     @FXML
     private void initialize() {
-        kVisitas = Ui.kpi(Material2AL.HISTORY, "Visitas del periodo", "accent");
-        kDentro = Ui.kpi(Material2MZ.PEOPLE, "Dentro ahora", "success");
-        kPermanencia = Ui.kpi(Material2AL.ACCESS_TIME, "Permanencia promedio", "accent");
-        kOlvidadas = Ui.kpi(Material2MZ.WARNING, "Salidas olvidadas", "warning");
-        kIncidentes = Ui.kpi(Material2MZ.REPORT_PROBLEM, "Incidentes", "danger");
+        kVisitas = Ui.kpi(org.kordamp.ikonli.feather.Feather.ACTIVITY, "Visitas del periodo", "accent");
+        kDentro = Ui.kpi(org.kordamp.ikonli.feather.Feather.USERS, "Dentro ahora", "success");
+        kPermanencia = Ui.kpi(org.kordamp.ikonli.feather.Feather.CLOCK, "Permanencia media", "accent");
+        kOlvidadas = Ui.kpi(org.kordamp.ikonli.feather.Feather.LOG_OUT, "Salidas olvidadas", "warning");
+        kIncidentes = Ui.kpi(org.kordamp.ikonli.feather.Feather.ALERT_TRIANGLE, "Incidentes", "danger");
         kpiPane.getChildren().setAll(kVisitas, kDentro, kPermanencia, kOlvidadas, kIncidentes);
 
         // CategoryAxis + animación pierde las etiquetas al reemplazar datos (bug conocido de JavaFX)
         horaChart.setAnimated(false);
+        estadoSlot.getChildren().setAll(estadoDona);
         Fx.ejeEntero((javafx.scene.chart.NumberAxis) horaChart.getYAxis());
 
         boolean auditoria =ctx.session().puede(Permiso.GENERAR_REPORTE_AUDITORIA);
@@ -84,10 +81,17 @@ public class ReportesController {
         return (hasta.getValue() == null ? LocalDate.now() : hasta.getValue()).plusDays(1).atStartOfDay();
     }
 
+    /** Nombres de empresa en el orden del plano (por id): fijan la letra y el color de cada edificio. */
+    private java.util.List<String> ordenEmpresas = java.util.List.of();
+
     private void cargar() {
         LocalDateTime d = inicio();
         LocalDateTime h = fin();
-        Fx.async(() -> ctx.reporteService().resumen(d, h), this::pintar);
+        Fx.async(() -> ctx.empresaService().listar(), empresas -> {
+            ordenEmpresas = empresas.stream().sorted(java.util.Comparator.comparing(com.acme.sica.model.Empresa::id))
+                    .map(com.acme.sica.model.Empresa::nombre).toList();
+            Fx.async(() -> ctx.reporteService().resumen(d, h), this::pintar);
+        }, err -> Fx.async(() -> ctx.reporteService().resumen(d, h), this::pintar));
     }
 
     private void pintar(ResumenOperativo r) {
@@ -97,15 +101,17 @@ public class ReportesController {
         Ui.setKpi(kOlvidadas, r.salidasOlvidadas());
         Ui.setKpi(kIncidentes, r.incidentes());
 
-        estadoChart.setData(FXCollections.observableArrayList(r.porEstado().entrySet().stream()
-                .map(e -> new PieChart.Data(e.getKey() + " (" + e.getValue() + ")", e.getValue()))
-                .toList()));
-        estadoChart.getData().forEach(d -> Tooltip.install(d.getNode(), new Tooltip(d.getName())));
+        estadoDona.setDatos(r.porEstado());
 
         long max = r.porEmpresa().values().stream().mapToLong(Long::longValue).max().orElse(1);
         empresaBox.getChildren().setAll(r.porEmpresa().entrySet().stream()
                 .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-                .map(e -> Ui.barra(e.getKey(), e.getValue(), max))
+                .map(e -> {
+                    int i = ordenEmpresas.indexOf(e.getKey());
+                    return i < 0 ? Ui.barra(e.getKey(), e.getValue(), max)
+                            : Ui.barra(e.getKey(), e.getValue(), max, com.acme.sica.view.Paleta.edificio(i),
+                                    com.acme.sica.view.plano.EstadoPlano.codigo(i));
+                })
                 .toList());
         if (r.porEmpresa().isEmpty()) {
             empresaBox.getChildren().setAll(new javafx.scene.control.Label("Sin visitas en el periodo."));

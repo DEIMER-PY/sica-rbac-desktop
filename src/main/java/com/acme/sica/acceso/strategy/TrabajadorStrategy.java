@@ -32,7 +32,7 @@ public class TrabajadorStrategy implements IngresoStrategy {
         Visita v = visitas.insert(factory.ingresoDirecto(ctx.persona(), ctx.ahora(),
                 ctx.solicitud().vehiculoPlaca(), ctx.operador().id()));
         audit.registrar(AuditActions.CHECK_IN, "visitas", v.id(),
-                Json.obj().put("persona_id", ctx.persona().id())
+                Json.obj().put("persona_id", ctx.persona().id()).put("persona", ctx.persona().nombre())
                         .put("documento", ctx.persona().documento())
                         .put("empresa_destino_id", v.empresaDestinoId())
                         .put("escenario", escenario().name()));

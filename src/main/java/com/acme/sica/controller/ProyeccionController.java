@@ -30,7 +30,6 @@ import javafx.util.Duration;
 import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2AL;
-import org.kordamp.ikonli.material2.Material2MZ;
 
 import java.net.HttpURLConnection;
 import java.net.URI;
@@ -73,9 +72,11 @@ public class ProyeccionController implements Disposable {
     @FXML private ImageView qrImage;
     @FXML private Label urlLabel;
     @FXML private Label portalEstado;
-    @FXML private FlowPane kpiPane;
+    @FXML private javafx.scene.layout.Pane kpiPane;
     @FXML private VBox feedBox;
-    @FXML private Label feedVacio;
+    @FXML private com.acme.sica.view.plano.PlanoComplejo plano;
+    private PlanoEnVivo planoEnVivo;
+    @FXML private javafx.scene.layout.StackPane feedVacio;
 
     public ProyeccionController(AppContext ctx) {
         this.ctx = ctx;
@@ -83,18 +84,25 @@ public class ProyeccionController implements Disposable {
 
     @FXML
     private void initialize() {
+        javafx.scene.layout.VBox espera = Ui.vacio(org.kordamp.ikonli.feather.Feather.RADIO,
+                "Esperando la primera solicitud", "Su solicitud aparecerá aquí al instante.");
+        espera.getStyleClass().add("compacto");
+        feedVacio.getChildren().setAll(espera);
         String url = GatewayApp.urlPublica(AppConfig.get());
         qrImage.setImage(QrCodes.generar(url, 600));
         urlLabel.setText(url);
         verificarPortal(url);
 
-        kSolicitudes = Ui.kpi(Material2AL.HOURGLASS_EMPTY, "Solicitudes", "warning");
-        kAprobadas = Ui.kpi(Material2AL.CHECK_CIRCLE, "Aprobadas", "success");
-        kRechazadas = Ui.kpi(Material2AL.CANCEL, "Rechazadas", "danger");
-        kDentro = Ui.kpi(Material2MZ.PEOPLE, "Personas dentro", "accent");
+        kSolicitudes = Ui.kpi(org.kordamp.ikonli.feather.Feather.INBOX, "Solicitudes", "desde que se abrió", "warning");
+        kAprobadas = Ui.kpi(org.kordamp.ikonli.feather.Feather.CHECK_CIRCLE, "Aprobadas", "desde que se abrió", "success");
+        kRechazadas = Ui.kpi(org.kordamp.ikonli.feather.Feather.X_CIRCLE, "Rechazadas", "desde que se abrió", "danger");
+        kDentro = Ui.kpi(org.kordamp.ikonli.feather.Feather.USERS, "Dentro", "en el complejo", "accent");
         kpiPane.getChildren().setAll(kSolicitudes, kAprobadas, kRechazadas, kDentro);
         actualizarContadores();
         cargarDentro();
+        plano.anonimo();
+        planoEnVivo = new PlanoEnVivo(ctx, plano);
+        planoEnVivo.cargar();
 
         sub = EventBus.get().subscribe(e -> ActividadPublica.PUBLICABLES.contains(e.accion()),
                 e -> Platform.runLater(() -> alEvento(e)));
@@ -184,6 +192,9 @@ public class ProyeccionController implements Disposable {
     public void dispose() {
         if (sub != null) {
             sub.close();
+        }
+        if (planoEnVivo != null) {
+            planoEnVivo.dispose();
         }
     }
 }

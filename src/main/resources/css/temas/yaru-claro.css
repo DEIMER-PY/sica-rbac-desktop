@@ -1,0 +1,37 @@
+/* Tema «Yaru claro»: El blanco cálido de Ubuntu.
+ * Solo superficies, texto, bordes y colores de estado; el acento se elige aparte (acentos.css). */
+.root {
+  -sica-papel: #fafafa;
+  -sica-panel: #ebebeb;
+  -sica-borde: rgba(0, 0, 0, 0.09);
+  -sica-vidrio: rgba(255, 255, 255, 0);
+  -sica-tinta: #262626;
+  -sica-hover: rgba(0, 0, 0, 0.05);
+  -sica-campo: #ffffff;
+  -sica-sombra: rgba(0, 0, 0, 0.12);
+  -sica-campo-borde: #cdcdcd;
+  -sica-campo-hover: #a8a8a8;
+  -color-fg-default: #262626;
+  -color-fg-muted: #565656;
+  -color-fg-subtle: #6b6b6b;
+  -color-fg-emphasis: #ffffff;
+  -color-bg-default: #ffffff;
+  -color-bg-subtle: #f6f5f4;
+  -color-bg-inset: #ebebeb;
+  -color-bg-overlay: #ffffff;
+  -color-border-default: #d6d6d6;
+  -color-border-muted: #e2e2e2;
+  -color-border-subtle: #ebebeb;
+  -color-success-fg: #1a7a48;
+  -color-success-emphasis: #26a269;
+  -color-success-muted: #b8e6cb;
+  -color-success-subtle: #e3f6ea;
+  -color-warning-fg: #8a5a00;
+  -color-warning-emphasis: #e5a50a;
+  -color-warning-muted: #f5dc93;
+  -color-warning-subtle: #fdf5d8;
+  -color-danger-fg: #c01c28;
+  -color-danger-emphasis: #e01b24;
+  -color-danger-muted: #f5c1c3;
+  -color-danger-subtle: #fdeaea;
+}

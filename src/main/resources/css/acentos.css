@@ -1,0 +1,346 @@
+/*
+ * Colores de acento (como en la configuración de Ubuntu). Cada acento tiene una variante para temas
+ * oscuros y otra para claros; el texto de acento cumple AA (4,5:1) sobre las tarjetas y el texto sobre
+ * el botón principal también. Archivo generado: ver docs/APARIENCIA.md.
+ *
+ *   -color-accent-*     controles de AtlantaFX (botón principal, foco, selección)
+ *   -sica-acento        firma: página activa, marca, indicadores
+ *   -sica-sobre-acento  texto sobre un relleno de acento
+ *   -sica-marca         degradado del logotipo y de la cabecera de la credencial
+ */
+
+/* Naranja */
+.dark.acento-naranja {
+  -color-accent-fg: #ee784f;
+  -color-accent-emphasis: #e95420;
+  -color-accent-muted: rgba(233, 84, 32, 0.45);
+  -color-accent-subtle: rgba(233, 84, 32, 0.16);
+  -sica-acento: #ec693c;
+  -sica-acento-suave: rgba(236, 105, 60, 0.13);
+  -sica-acento-borde: rgba(236, 105, 60, 0.38);
+  -sica-acento-tinte: rgba(233, 84, 32, 0.24);
+  -sica-brillo: rgba(233, 84, 32, 0.12);
+  -sica-sobre-acento: #141414;
+  -sica-marca: linear-gradient(to bottom right, #ef8661, #e95420 55%, #b93e12);
+}
+.light.acento-naranja {
+  -color-accent-fg: #c34113;
+  -color-accent-emphasis: #e84d17;
+  -color-accent-muted: rgba(233, 84, 32, 0.34);
+  -color-accent-subtle: rgba(233, 84, 32, 0.10);
+  -sica-acento: #c34113;
+  -sica-acento-suave: rgba(233, 84, 32, 0.10);
+  -sica-acento-borde: rgba(233, 84, 32, 0.34);
+  -sica-acento-tinte: rgba(233, 84, 32, 0.16);
+  -sica-brillo: rgba(233, 84, 32, 0.06);
+  -sica-sobre-acento: #141414;
+  -sica-marca: linear-gradient(to bottom right, #ef7f58, #e84d17 55%, #b03b11);
+}
+
+/* Rojo */
+.dark.acento-rojo {
+  -color-accent-fg: #e15b72;
+  -color-accent-emphasis: #da3450;
+  -color-accent-muted: rgba(218, 52, 80, 0.45);
+  -color-accent-subtle: rgba(218, 52, 80, 0.16);
+  -sica-acento: #de4a63;
+  -sica-acento-suave: rgba(222, 74, 99, 0.13);
+  -sica-acento-borde: rgba(222, 74, 99, 0.38);
+  -sica-acento-tinte: rgba(218, 52, 80, 0.24);
+  -sica-brillo: rgba(218, 52, 80, 0.12);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #e57084, #da3450 55%, #b12039);
+}
+.light.acento-rojo {
+  -color-accent-fg: #b5213a;
+  -color-accent-emphasis: #d82745;
+  -color-accent-muted: rgba(218, 52, 80, 0.34);
+  -color-accent-subtle: rgba(218, 52, 80, 0.10);
+  -sica-acento: #b5213a;
+  -sica-acento-suave: rgba(218, 52, 80, 0.10);
+  -sica-acento-borde: rgba(218, 52, 80, 0.34);
+  -sica-acento-tinte: rgba(218, 52, 80, 0.16);
+  -sica-brillo: rgba(218, 52, 80, 0.06);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #e36479, #d82745 55%, #a41e34);
+}
+
+/* Magenta */
+.dark.acento-magenta {
+  -color-accent-fg: #c577c5;
+  -color-accent-emphasis: #b34cb3;
+  -color-accent-muted: rgba(179, 76, 179, 0.45);
+  -color-accent-subtle: rgba(179, 76, 179, 0.16);
+  -sica-acento: #bf69bf;
+  -sica-acento-suave: rgba(191, 105, 191, 0.13);
+  -sica-acento-borde: rgba(191, 105, 191, 0.38);
+  -sica-acento-tinte: rgba(179, 76, 179, 0.24);
+  -sica-brillo: rgba(179, 76, 179, 0.12);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #c87ec8, #b34cb3 55%, #883a88);
+}
+.light.acento-magenta {
+  -color-accent-fg: #964096;
+  -color-accent-emphasis: #b34cb3;
+  -color-accent-muted: rgba(179, 76, 179, 0.34);
+  -color-accent-subtle: rgba(179, 76, 179, 0.10);
+  -sica-acento: #964096;
+  -sica-acento-suave: rgba(179, 76, 179, 0.10);
+  -sica-acento-borde: rgba(179, 76, 179, 0.34);
+  -sica-acento-tinte: rgba(179, 76, 179, 0.16);
+  -sica-brillo: rgba(179, 76, 179, 0.06);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #c87ec8, #b34cb3 55%, #883a88);
+}
+
+/* Violeta */
+.dark.acento-violeta {
+  -color-accent-fg: #8979dd;
+  -color-accent-emphasis: #5e48d1;
+  -color-accent-muted: rgba(119, 100, 216, 0.45);
+  -color-accent-subtle: rgba(119, 100, 216, 0.16);
+  -sica-acento: #7e6cda;
+  -sica-acento-suave: rgba(126, 108, 218, 0.13);
+  -sica-acento-borde: rgba(126, 108, 218, 0.38);
+  -sica-acento-tinte: rgba(119, 100, 216, 0.24);
+  -sica-brillo: rgba(119, 100, 216, 0.12);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #9081df, #5e48d1 55%, #422caf);
+}
+.light.acento-violeta {
+  -color-accent-fg: #402bab;
+  -color-accent-emphasis: #4c33cc;
+  -color-accent-muted: rgba(119, 100, 216, 0.34);
+  -color-accent-subtle: rgba(119, 100, 216, 0.10);
+  -sica-acento: #402bab;
+  -sica-acento-suave: rgba(119, 100, 216, 0.10);
+  -sica-acento-borde: rgba(119, 100, 216, 0.34);
+  -sica-acento-tinte: rgba(119, 100, 216, 0.16);
+  -sica-brillo: rgba(119, 100, 216, 0.06);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #7e6cda, #4c33cc 55%, #3a279b);
+}
+
+/* Azul */
+.dark.acento-azul {
+  -color-accent-fg: #3d9fff;
+  -color-accent-emphasis: #0073e6;
+  -color-accent-muted: rgba(0, 115, 229, 0.45);
+  -color-accent-subtle: rgba(0, 115, 229, 0.16);
+  -sica-acento: #2994ff;
+  -sica-acento-suave: rgba(41, 148, 255, 0.13);
+  -sica-acento-borde: rgba(41, 148, 255, 0.38);
+  -sica-acento-tinte: rgba(0, 115, 229, 0.24);
+  -sica-brillo: rgba(0, 115, 229, 0.12);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #2e97ff, #0073e6 55%, #0055a8);
+}
+.light.acento-azul {
+  -color-accent-fg: #006cd6;
+  -color-accent-emphasis: #0073e5;
+  -color-accent-muted: rgba(0, 115, 229, 0.34);
+  -color-accent-subtle: rgba(0, 115, 229, 0.10);
+  -sica-acento: #006cd6;
+  -sica-acento-suave: rgba(0, 115, 229, 0.10);
+  -sica-acento-borde: rgba(0, 115, 229, 0.34);
+  -sica-acento-tinte: rgba(0, 115, 229, 0.16);
+  -sica-brillo: rgba(0, 115, 229, 0.06);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #2d97ff, #0073e5 55%, #0054a8);
+}
+
+/* Azul señal */
+.dark.acento-senal {
+  -color-accent-fg: #5480ff;
+  -color-accent-emphasis: #1a54ff;
+  -color-accent-muted: rgba(79, 124, 255, 0.45);
+  -color-accent-subtle: rgba(79, 124, 255, 0.16);
+  -sica-acento: #4f7cff;
+  -sica-acento-suave: rgba(79, 124, 255, 0.13);
+  -sica-acento-borde: rgba(79, 124, 255, 0.38);
+  -sica-acento-tinte: rgba(79, 124, 255, 0.24);
+  -sica-brillo: rgba(79, 124, 255, 0.12);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #6189ff, #1a54ff 55%, #0038db);
+}
+.light.acento-senal {
+  -color-accent-fg: #0037d6;
+  -color-accent-emphasis: #0041ff;
+  -color-accent-muted: rgba(79, 124, 255, 0.34);
+  -color-accent-subtle: rgba(79, 124, 255, 0.10);
+  -sica-acento: #0037d6;
+  -sica-acento-suave: rgba(79, 124, 255, 0.10);
+  -sica-acento-borde: rgba(79, 124, 255, 0.34);
+  -sica-acento-tinte: rgba(79, 124, 255, 0.16);
+  -sica-brillo: rgba(79, 124, 255, 0.06);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #4776ff, #0041ff 55%, #0032c2);
+}
+
+/* Petróleo */
+.dark.acento-petroleo {
+  -color-accent-fg: #71cbc9;
+  -color-accent-emphasis: #3ea8a5;
+  -color-accent-muted: rgba(48, 130, 128, 0.45);
+  -color-accent-subtle: rgba(48, 130, 128, 0.16);
+  -sica-acento: #63c5c3;
+  -sica-acento-suave: rgba(99, 197, 195, 0.13);
+  -sica-acento-borde: rgba(99, 197, 195, 0.38);
+  -sica-acento-tinte: rgba(48, 130, 128, 0.24);
+  -sica-brillo: rgba(48, 130, 128, 0.12);
+  -sica-sobre-acento: #141414;
+  -sica-marca: linear-gradient(to bottom right, #66c7c4, #3ea8a5 55%, #2d7b79);
+}
+.light.acento-petroleo {
+  -color-accent-fg: #2d7b79;
+  -color-accent-emphasis: #308280;
+  -color-accent-muted: rgba(48, 130, 128, 0.34);
+  -color-accent-subtle: rgba(48, 130, 128, 0.10);
+  -sica-acento: #2d7b79;
+  -sica-acento-suave: rgba(48, 130, 128, 0.10);
+  -sica-acento-borde: rgba(48, 130, 128, 0.34);
+  -sica-acento-tinte: rgba(48, 130, 128, 0.16);
+  -sica-brillo: rgba(48, 130, 128, 0.06);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #43b6b3, #308280 55%, #1f5554);
+}
+
+/* Viridiana */
+.dark.acento-viridiana {
+  -color-accent-fg: #41fbbd;
+  -color-accent-emphasis: #05e197;
+  -color-accent-muted: rgba(3, 135, 91, 0.45);
+  -color-accent-subtle: rgba(3, 135, 91, 0.16);
+  -sica-acento: #2dfab6;
+  -sica-acento-suave: rgba(45, 250, 182, 0.13);
+  -sica-acento-borde: rgba(45, 250, 182, 0.38);
+  -sica-acento-tinte: rgba(3, 135, 91, 0.24);
+  -sica-brillo: rgba(3, 135, 91, 0.12);
+  -sica-sobre-acento: #141414;
+  -sica-marca: linear-gradient(to bottom right, #32fab8, #05e197 55%, #04a56f);
+}
+.light.acento-viridiana {
+  -color-accent-fg: #038258;
+  -color-accent-emphasis: #03875b;
+  -color-accent-muted: rgba(3, 135, 91, 0.34);
+  -color-accent-subtle: rgba(3, 135, 91, 0.10);
+  -sica-acento: #038258;
+  -sica-acento-suave: rgba(3, 135, 91, 0.10);
+  -sica-acento-borde: rgba(3, 135, 91, 0.34);
+  -sica-acento-tinte: rgba(3, 135, 91, 0.16);
+  -sica-brillo: rgba(3, 135, 91, 0.06);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #05cd8a, #03875b 55%, #024b33);
+}
+
+/* Oliva */
+.dark.acento-oliva {
+  -color-accent-fg: #aafe3f;
+  -color-accent-emphasis: #80e402;
+  -color-accent-muted: rgba(75, 133, 1, 0.45);
+  -color-accent-subtle: rgba(75, 133, 1, 0.16);
+  -sica-acento: #a1fd2a;
+  -sica-acento-suave: rgba(161, 253, 42, 0.13);
+  -sica-acento-borde: rgba(161, 253, 42, 0.38);
+  -sica-acento-tinte: rgba(75, 133, 1, 0.24);
+  -sica-brillo: rgba(75, 133, 1, 0.12);
+  -sica-sobre-acento: #141414;
+  -sica-marca: linear-gradient(to bottom right, #a3fd2f, #80e402 55%, #5ea701);
+}
+.light.acento-oliva {
+  -color-accent-fg: #488001;
+  -color-accent-emphasis: #4b8501;
+  -color-accent-muted: rgba(75, 133, 1, 0.34);
+  -color-accent-subtle: rgba(75, 133, 1, 0.10);
+  -sica-acento: #488001;
+  -sica-acento-suave: rgba(75, 133, 1, 0.10);
+  -sica-acento-borde: rgba(75, 133, 1, 0.34);
+  -sica-acento-tinte: rgba(75, 133, 1, 0.16);
+  -sica-brillo: rgba(75, 133, 1, 0.06);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #73cc02, #4b8501 55%, #294801);
+}
+
+/* Salvia */
+.dark.acento-salvia {
+  -color-accent-fg: #95a898;
+  -color-accent-emphasis: #657b69;
+  -color-accent-muted: rgba(101, 123, 105, 0.45);
+  -color-accent-subtle: rgba(101, 123, 105, 0.16);
+  -sica-acento: #899e8d;
+  -sica-acento-suave: rgba(137, 158, 141, 0.13);
+  -sica-acento-borde: rgba(137, 158, 141, 0.38);
+  -sica-acento-tinte: rgba(101, 123, 105, 0.24);
+  -sica-brillo: rgba(101, 123, 105, 0.12);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #899e8d, #657b69 55%, #4a5a4c);
+}
+.light.acento-salvia {
+  -color-accent-fg: #617664;
+  -color-accent-emphasis: #657b69;
+  -color-accent-muted: rgba(101, 123, 105, 0.34);
+  -color-accent-subtle: rgba(101, 123, 105, 0.10);
+  -sica-acento: #617664;
+  -sica-acento-suave: rgba(101, 123, 105, 0.10);
+  -sica-acento-borde: rgba(101, 123, 105, 0.34);
+  -sica-acento-tinte: rgba(101, 123, 105, 0.16);
+  -sica-brillo: rgba(101, 123, 105, 0.06);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #899e8d, #657b69 55%, #49594c);
+}
+
+/* Corteza */
+.dark.acento-corteza {
+  -color-accent-fg: #acac90;
+  -color-accent-emphasis: #848462;
+  -color-accent-muted: rgba(120, 120, 89, 0.45);
+  -color-accent-subtle: rgba(120, 120, 89, 0.16);
+  -sica-acento: #a4a484;
+  -sica-acento-suave: rgba(164, 164, 132, 0.13);
+  -sica-acento-borde: rgba(164, 164, 132, 0.38);
+  -sica-acento-tinte: rgba(120, 120, 89, 0.24);
+  -sica-brillo: rgba(120, 120, 89, 0.12);
+  -sica-sobre-acento: #141414;
+  -sica-marca: linear-gradient(to bottom right, #a6a687, #848462 55%, #616148);
+}
+.light.acento-corteza {
+  -color-accent-fg: #727255;
+  -color-accent-emphasis: #787859;
+  -color-accent-muted: rgba(120, 120, 89, 0.34);
+  -color-accent-subtle: rgba(120, 120, 89, 0.10);
+  -sica-acento: #727255;
+  -sica-acento-suave: rgba(120, 120, 89, 0.10);
+  -sica-acento-borde: rgba(120, 120, 89, 0.34);
+  -sica-acento-tinte: rgba(120, 120, 89, 0.16);
+  -sica-brillo: rgba(120, 120, 89, 0.06);
+  -sica-sobre-acento: #ffffff;
+  -sica-marca: linear-gradient(to bottom right, #9d9d7b, #787859 55%, #55553f);
+}
+
+/* Ámbar */
+.dark.acento-ambar {
+  -color-accent-fg: #feca3e;
+  -color-accent-emphasis: #f5b301;
+  -color-accent-muted: rgba(245, 179, 1, 0.45);
+  -color-accent-subtle: rgba(245, 179, 1, 0.16);
+  -sica-acento: #fec52a;
+  -sica-acento-suave: rgba(254, 197, 42, 0.13);
+  -sica-acento-borde: rgba(254, 197, 42, 0.38);
+  -sica-acento-tinte: rgba(245, 179, 1, 0.24);
+  -sica-brillo: rgba(245, 179, 1, 0.12);
+  -sica-sobre-acento: #141414;
+  -sica-marca: linear-gradient(to bottom right, #fecb3f, #f5b301 55%, #b88601);
+}
+.light.acento-ambar {
+  -color-accent-fg: #8e6801;
+  -color-accent-emphasis: #f5b301;
+  -color-accent-muted: rgba(245, 179, 1, 0.34);
+  -color-accent-subtle: rgba(245, 179, 1, 0.10);
+  -sica-acento: #8e6801;
+  -sica-acento-suave: rgba(245, 179, 1, 0.10);
+  -sica-acento-borde: rgba(245, 179, 1, 0.34);
+  -sica-acento-tinte: rgba(245, 179, 1, 0.16);
+  -sica-brillo: rgba(245, 179, 1, 0.06);
+  -sica-sobre-acento: #141414;
+  -sica-marca: linear-gradient(to bottom right, #fecb3f, #f5b301 55%, #b88601);
+}

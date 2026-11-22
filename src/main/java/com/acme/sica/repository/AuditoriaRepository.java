@@ -14,4 +14,7 @@ public interface AuditoriaRepository {
     List<RegistroAuditoria> findBetween(LocalDateTime desde, LocalDateTime hasta, int limit);
 
     long maxId();
+
+    /** Último registro con alguna de esas acciones (p. ej. para saber si hay una evacuación en curso). */
+    java.util.Optional<RegistroAuditoria> ultimaDe(String... acciones);
 }

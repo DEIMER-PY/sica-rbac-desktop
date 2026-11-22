@@ -24,7 +24,6 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
-import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2AL;
 import org.kordamp.ikonli.material2.Material2MZ;
@@ -32,7 +31,6 @@ import org.kordamp.ikonli.material2.Material2MZ;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.Map;
 import java.util.stream.IntStream;
 
 public class DashboardController implements Disposable {
@@ -40,19 +38,6 @@ public class DashboardController implements Disposable {
     private static final int MAX_FEED = 12;
 
     /** Traducción de acciones de la bitácora a texto e ícono legibles (Map + lambdas en lugar de if/else). */
-    private static final Map<String, Ikon> ICONOS = Map.ofEntries(
-            Map.entry(AuditActions.CHECK_IN, Material2AL.LOGIN),
-            Map.entry(AuditActions.CHECK_OUT, Material2AL.EXIT_TO_APP),
-            Map.entry(AuditActions.SOLICITUD_INGRESO, Material2AL.HOURGLASS_EMPTY),
-            Map.entry(AuditActions.APROBACION_VISITA, Material2AL.CHECK_CIRCLE),
-            Map.entry(AuditActions.RECHAZO_VISITA, Material2AL.CANCEL),
-            Map.entry(AuditActions.CIERRE_SISTEMA_SALIDA_OLVIDADA, Material2MZ.WARNING),
-            Map.entry(AuditActions.INGRESO_DENEGADO, Material2AL.BLOCK),
-            Map.entry(AuditActions.REGISTRO_INCIDENTE, Material2MZ.REPORT_PROBLEM),
-            Map.entry(AuditActions.PRE_REGISTRO_VISITA, Material2MZ.PERSON_ADD),
-            Map.entry(AuditActions.LOGIN_EXITOSO, Material2AL.ACCOUNT_CIRCLE),
-            Map.entry(AuditActions.LOGIN_FALLIDO, Material2AL.LOCK));
-
     private final AppContext ctx;
     private final Navigator navigator;
     private EventBus.Subscription sub;
@@ -66,8 +51,19 @@ public class DashboardController implements Disposable {
     @FXML private Label saludo;
     @FXML private Label subtitulo;
     @FXML private Label resumen;
+    @FXML private Label chipVivo;
+    @FXML private javafx.scene.layout.StackPane anilloSlot;
+    private final com.acme.sica.view.Anillo anillo = new com.acme.sica.view.Anillo(56);
     @FXML private FlowPane accesosPane;
-    @FXML private FlowPane kpiPane;
+    @FXML private javafx.scene.layout.Pane kpiPane;
+    @FXML private VBox planoCard;
+    @FXML private com.acme.sica.view.TableroEdificios tablero;
+    @FXML private Label planoResumen;
+    private PlanoEnVivo planoEnVivo;
+    @FXML private VBox kanbanCard;
+    @FXML private javafx.scene.layout.StackPane kanbanSlot;
+    @FXML private Label kanbanSub;
+    private KanbanVisitas kanban;
     @FXML private VBox chartCard;
     @FXML private BarChart<String, Number> horaChart;
     @FXML private VBox feedBox;
@@ -88,6 +84,11 @@ public class DashboardController implements Disposable {
                 new java.util.Locale("es", "CO")));
         subtitulo.setText(Character.toUpperCase(fecha.charAt(0)) + fecha.substring(1));
         resumen.setText("Desde aquí ve lo que pasa en el complejo en tiempo real. Use Ctrl+K para ir a cualquier módulo.");
+        chipVivo.setGraphic(new FontIcon(Material2AL.FIBER_MANUAL_RECORD));
+        marcarActualizado();
+        anilloSlot.getChildren().setAll(anillo);
+        anillo.setValor(-1, "aprobadas");
+        Ui.show(anilloSlot, ctx.session().puede(Permiso.VER_VISITAS));
         crearAccesos();
 
         Fx.ejeEntero((javafx.scene.chart.NumberAxis) horaChart.getYAxis());
@@ -95,11 +96,11 @@ public class DashboardController implements Disposable {
         boolean reportes = ctx.session().puede(Permiso.GENERAR_REPORTE);
         Ui.show(chartCard, reportes);
         if (reportes) {
-            kDentro = Ui.kpi(Material2MZ.PEOPLE, "Personas dentro ahora", "success");
-            kPendientes = Ui.kpi(Material2AL.HOURGLASS_EMPTY, "Solicitudes pendientes", "warning");
-            kVisitas = Ui.kpi(Material2AL.HISTORY, "Visitas (7 días)", "accent");
-            kOlvidadas = Ui.kpi(Material2MZ.WARNING, "Salidas olvidadas (7 días)", "danger");
-            kIncidentes = Ui.kpi(Material2MZ.REPORT_PROBLEM, "Incidentes (7 días)", "danger");
+            kDentro = Ui.kpi(org.kordamp.ikonli.feather.Feather.USERS, "Dentro ahora", "por edificio", "success");
+            kPendientes = Ui.kpi(org.kordamp.ikonli.feather.Feather.INBOX, "Solicitudes", "esperan respuesta", "warning");
+            kVisitas = Ui.kpi(org.kordamp.ikonli.feather.Feather.ACTIVITY, "Visitas", "últimos 7 días", "accent");
+            kOlvidadas = Ui.kpi(org.kordamp.ikonli.feather.Feather.CLOCK, "Salidas olvidadas", "últimos 7 días", "danger");
+            kIncidentes = Ui.kpi(org.kordamp.ikonli.feather.Feather.ALERT_TRIANGLE, "Incidentes", "últimos 7 días", "danger");
             kpiPane.getChildren().setAll(kDentro, kPendientes, kVisitas, kOlvidadas, kIncidentes);
             enlazar(kDentro, View.EVACUACION, "Ver quién está dentro");
             enlazar(kPendientes, ctx.session().puede(Permiso.APROBAR_VISITA) ? View.SOLICITUDES : View.PORTERIA,
@@ -113,18 +114,72 @@ public class DashboardController implements Disposable {
                     "Use el menú lateral para acceder a sus módulos. La actividad del complejo aparece en tiempo real.", "accent"));
         }
 
-        feedCount.setText("0 eventos");
+        iniciarKanban();
+        iniciarPlano();
+
+        feedCount.setText("en vivo");
         sub = EventBus.get().subscribe(e -> true, e -> Platform.runLater(() -> {
-            agregarAlFeed(e);
+            // la actividad muestra lo que pasa en el complejo, no sesiones ni cambios administrativos
+            if (e.is(AuditActions.VISITAS) || AuditActions.REGISTRO_INCIDENTE.equals(e.accion())) {
+                agregarAlFeed(e);
+            }
             if (reportes && e.is(AuditActions.VISITAS)) {
                 cargarResumen();
             }
         }));
     }
 
+    /** Kanban del día: solo para roles que consultan visitas; mover tarjetas depende de los demás permisos. */
+    private void iniciarKanban() {
+        boolean disponible = KanbanVisitas.disponible(ctx);
+        Ui.show(kanbanCard, disponible);
+        if (!disponible) {
+            return;
+        }
+        boolean mueve = ctx.session().puede(Permiso.APROBAR_VISITA) || ctx.session().puede(Permiso.REGISTRAR_VISITA)
+                || ctx.session().puede(Permiso.REGISTRAR_SALIDA);
+        if (!mueve) {
+            kanbanSub.setText("Así avanzan las visitas del día, en tiempo real.");
+        }
+        kanban = new KanbanVisitas(ctx, () -> { });
+        kanbanSlot.getChildren().setAll(kanban.vista());
+        kanban.cargar();
+    }
+
+    /** Tablero por edificio: solo para roles que pueden ver quién está dentro (evacuación). */
+    private void iniciarPlano() {
+        boolean disponible = PlanoEnVivo.disponible(ctx);
+        Ui.show(planoCard, disponible);
+        if (!disponible) {
+            return;
+        }
+        planoEnVivo = new PlanoEnVivo(ctx, null).alCambiar(est -> {
+            tablero.actualizar(est);
+            int n = est.totalDentro();
+            long p = est.totalPendientes();
+            planoResumen.setText((n == 1 ? "1 persona dentro" : n + " personas dentro")
+                    + (p == 0 ? "" : ", " + p + (p == 1 ? " solicitud pendiente" : " solicitudes pendientes"))
+                    + ". Pulse un edificio para ver quién está dentro.");
+            pintarOcupacion(est);
+        });
+        planoEnVivo.cargar();
+    }
+
     private void cargarResumen() {
         LocalDateTime hasta = LocalDateTime.now().plusDays(1);
         Fx.async(() -> ctx.reporteService().resumen(hasta.minusDays(8), hasta), this::pintar, err -> { });
+        if (ctx.session().puede(Permiso.VER_INCIDENTES)) {
+            Fx.async(() -> com.acme.sica.report.IndicadoresSemana.porDia(
+                            ctx.incidenteService().listar().stream().map(com.acme.sica.model.Incidente::fecha).toList(), LocalDate.now()),
+                    serie -> Ui.setSerie(kIncidentes, serie), err -> { });
+        }
+        if (ctx.session().puede(Permiso.VER_VISITAS)) {
+            Fx.async(() -> ctx.accesoService().visitas(LocalDate.now().minusDays(13).atStartOfDay(), hasta), visitas -> {
+                pintarSemana(com.acme.sica.report.IndicadoresSemana.de(visitas, LocalDate.now()));
+                precargarActividad(visitas);
+            }, err -> { });
+        }
+        marcarActualizado();
     }
 
     /** Accesos rápidos según lo que el rol puede hacer: el inicio es distinto para cada usuario. */
@@ -132,7 +187,7 @@ public class DashboardController implements Disposable {
         record Acceso(View vista, String texto, String estilo) { }
         java.util.List<Acceso> accesos = java.util.List.of(
                 new Acceso(View.PORTERIA, "Abrir portería", "accent"),
-                new Acceso(View.SOLICITUDES, "Revisar solicitudes", "accent"),
+                new Acceso(View.SOLICITUDES, "Revisar solicitudes", "button-outlined"),
                 new Acceso(View.EVACUACION, "Modo evacuación", "button-outlined"),
                 new Acceso(View.BITACORA, "Ver bitácora", "button-outlined"));
         accesos.stream()
@@ -164,6 +219,25 @@ public class DashboardController implements Disposable {
         return dentro + " y " + pend + ". " + alerta;
     }
 
+    private void marcarActualizado() {
+        chipVivo.setText("Actualizado a las " + LocalTime.now().format(Fx.HORA));
+    }
+
+    /** Mini gráficos, tendencia y anillo: la semana en un vistazo. */
+    private void pintarSemana(com.acme.sica.report.IndicadoresSemana s) {
+        Ui.setSerie(kVisitas, s.visitasPorDia());
+        Ui.setTendencia(kVisitas, s.variacionVisitas(), true);
+        Ui.setSerie(kOlvidadas, s.olvidadasPorDia());
+        Ui.setSerie(kPendientes, s.solicitudesPorDia());
+        anillo.setValor(s.tasaAprobacion(), "aprobadas");
+    }
+
+    private void pintarOcupacion(com.acme.sica.view.plano.EstadoPlano est) {
+        if (kDentro != null) {
+            Ui.setSegmentos(kDentro, est.empresas().stream().map(e -> (long) est.dentro(e.id()).size()).toList(), com.acme.sica.view.Paleta.EDIFICIOS);
+        }
+    }
+
     private void pintar(ResumenOperativo r) {
         resumen.setText(fraseResumen(r));
         Ui.setKpi(kDentro, r.dentroAhora());
@@ -178,16 +252,82 @@ public class DashboardController implements Disposable {
         horaChart.getData().setAll(serie);
     }
 
+    /** Movimiento de la actividad reciente: entrada o salida de una visita. */
+    private record Movimiento(com.acme.sica.model.Visita visita, boolean entrada, LocalDateTime fecha) { }
+
+    /** Al abrir, la actividad muestra los últimos movimientos reales; luego se suman los eventos en vivo. */
+    private void precargarActividad(java.util.List<com.acme.sica.model.Visita> visitas) {
+        if (eventos > 0) {
+            return;
+        }
+        java.util.List<Movimiento> movimientos = visitas.stream()
+                .<Movimiento>mapMulti((v, salida) -> {
+                    if (v.fechaEntrada() != null) {
+                        salida.accept(new Movimiento(v, true, v.fechaEntrada()));
+                    }
+                    if (v.fechaSalida() != null) {
+                        salida.accept(new Movimiento(v, false, v.fechaSalida()));
+                    }
+                })
+                .sorted(java.util.Comparator.comparing(Movimiento::fecha).reversed())
+                .limit(7)
+                .toList();
+        feedBox.getChildren().setAll(movimientos.stream().map(m -> filaActividad(
+                m.visita().personaFoto(), m.visita().personaNombre(),
+                (m.entrada() ? "Entró a " : "Salió de ")
+                        + java.util.Objects.requireNonNullElse(m.visita().empresaDestinoNombre(), "el complejo"),
+                cuando(m.fecha()), m.entrada() ? "entrada" : "salida")).toList());
+        Ui.show(feedEmpty, movimientos.isEmpty());
+    }
+
+    /** Hora si es de hoy; si no, el día y la hora. */
+    private static String cuando(LocalDateTime f) {
+        return f.toLocalDate().equals(LocalDate.now()) ? f.format(Fx.HORA)
+                : f.format(java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm", java.util.Locale.forLanguageTag("es")));
+    }
+
+    /** Fila de actividad: avatar con punto de tipo, nombre, acción y hora alineada a la derecha. */
+    private static HBox filaActividad(String foto, String nombre, String accion, String hora, String tipo) {
+        javafx.scene.shape.Circle punto = new javafx.scene.shape.Circle(5);
+        punto.getStyleClass().addAll("actividad-punto", tipo);
+        javafx.scene.layout.StackPane avatar = new javafx.scene.layout.StackPane(Ui.avatar(foto, nombre, 38), punto);
+        javafx.scene.layout.StackPane.setAlignment(punto, javafx.geometry.Pos.BOTTOM_RIGHT);
+        Label quien = new Label(nombre);
+        quien.getStyleClass().add("actividad-nombre");
+        Label que = new Label(accion);
+        que.getStyleClass().add("actividad-accion");
+        VBox textos = new VBox(1, quien, que);
+        HBox.setHgrow(textos, javafx.scene.layout.Priority.ALWAYS);
+        textos.setMinWidth(0);
+        Label h = new Label(hora);
+        h.getStyleClass().add("actividad-hora");
+        h.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        HBox fila = new HBox(12, avatar, textos, h);
+        fila.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        fila.getStyleClass().add("feed-item");
+        fila.setAccessibleText(nombre + ", " + accion + ", " + hora);
+        fila.setFocusTraversable(true);
+        return fila;
+    }
+
+    private static String tipoEvento(String accion) {
+        return switch (accion) {
+            case AuditActions.CHECK_IN, AuditActions.APROBACION_VISITA -> "entrada";
+            case AuditActions.CHECK_OUT -> "salida";
+            case AuditActions.SOLICITUD_INGRESO, AuditActions.PRE_REGISTRO_VISITA -> "solicitud";
+            case AuditActions.RECHAZO_VISITA, AuditActions.INGRESO_DENEGADO, AuditActions.REGISTRO_INCIDENTE,
+                 AuditActions.CIERRE_SISTEMA_SALIDA_OLVIDADA, AuditActions.LOGIN_FALLIDO -> "alerta";
+            default -> "sistema";
+        };
+    }
+
     private void agregarAlFeed(DomainEvent e) {
         Ui.show(feedEmpty, false);
         eventos++;
-        feedCount.setText(eventos + (eventos == 1 ? " evento" : " eventos"));
-        Label titulo = new Label(describir(e));
-        titulo.setWrapText(true);
-        Label hora = new Label(e.fecha() == null ? "" : e.fecha().format(Fx.HORA));
-        hora.getStyleClass().add("muted");
-        HBox item = new HBox(10, new FontIcon(ICONOS.getOrDefault(e.accion(), Material2AL.INFO)), new VBox(2, titulo, hora));
-        item.getStyleClass().add("feed-item");
+        feedCount.setText(eventos + (eventos == 1 ? " evento nuevo" : " eventos nuevos"));
+        String persona = e.detalle("persona").orElse(null);
+        HBox item = filaActividad(null, persona != null ? persona : "SICA", describir(e),
+                e.fecha() == null ? "" : e.fecha().format(Fx.HORA), tipoEvento(e.accion()));
         feedBox.getChildren().add(0, item);
         if (feedBox.getChildren().size() > MAX_FEED) {
             feedBox.getChildren().remove(MAX_FEED, feedBox.getChildren().size());
@@ -226,6 +366,12 @@ public class DashboardController implements Disposable {
     public void dispose() {
         if (sub != null) {
             sub.close();
+        }
+        if (planoEnVivo != null) {
+            planoEnVivo.dispose();
+        }
+        if (kanban != null) {
+            kanban.dispose();
         }
     }
 }

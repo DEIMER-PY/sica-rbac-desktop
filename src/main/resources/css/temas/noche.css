@@ -1,0 +1,37 @@
+/* Tema «Noche»: Azul medianoche, la sala de control original.
+ * Solo superficies, texto, bordes y colores de estado; el acento se elige aparte (acentos.css). */
+.root {
+  -sica-papel: #0a0f1a;
+  -sica-panel: #0c1322;
+  -sica-borde: rgba(148, 163, 184, 0.13);
+  -sica-vidrio: rgba(255, 255, 255, 0.025);
+  -sica-tinta: #ffffff;
+  -sica-hover: rgba(148, 163, 184, 0.08);
+  -sica-campo: #16213a;
+  -sica-sombra: rgba(0, 0, 0, 0.45);
+  -sica-campo-borde: #34456a;
+  -sica-campo-hover: #4a5f8c;
+  -color-fg-default: #e7ecf5;
+  -color-fg-muted: #9aa6bd;
+  -color-fg-subtle: #7a879f;
+  -color-fg-emphasis: #ffffff;
+  -color-bg-default: #111a2c;
+  -color-bg-subtle: #0f1727;
+  -color-bg-inset: #0b1220;
+  -color-bg-overlay: #111a2c;
+  -color-border-default: #24324d;
+  -color-border-muted: #1b2740;
+  -color-border-subtle: #172238;
+  -color-success-fg: #5ee0a0;
+  -color-success-emphasis: #22a06b;
+  -color-success-muted: #17402f;
+  -color-success-subtle: #0f2a20;
+  -color-warning-fg: #fbc94a;
+  -color-warning-emphasis: #f5b301;
+  -color-warning-muted: #4a3a0e;
+  -color-warning-subtle: #2a210a;
+  -color-danger-fg: #fb8b84;
+  -color-danger-emphasis: #e5484d;
+  -color-danger-muted: #4d1f22;
+  -color-danger-subtle: #2a1214;
+}

@@ -6,6 +6,8 @@ import com.acme.sica.model.Permiso;
 import com.acme.sica.model.Rol;
 import com.acme.sica.model.Usuario;
 import com.acme.sica.view.Forms;
+import com.acme.sica.view.Avisos;
+import com.acme.sica.view.Filtros;
 import com.acme.sica.view.Fx;
 import com.acme.sica.view.Ui;
 import javafx.beans.property.BooleanProperty;
@@ -24,8 +26,9 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.CheckBoxTableCell;
-import org.controlsfx.control.Notifications;
+import javafx.scene.layout.Region;
 
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,9 +53,12 @@ public class UsuariosController {
     @FXML private Button editarBtn;
     @FXML private Button eliminarBtn;
     @FXML private TableView<Usuario> tabla;
-    @FXML private TableColumn<Usuario, String> colNombre;
-    @FXML private TableColumn<Usuario, String> colEmail;
-    @FXML private TableColumn<Usuario, String> colRol;
+    @FXML private TableColumn<Usuario, Usuario> colNombre;
+    @FXML private TableColumn<Usuario, Usuario> colRol;
+    @FXML private javafx.scene.layout.FlowPane rolesFiltro;
+    @FXML private javafx.scene.layout.HBox rolesResumen;
+    private String rolFiltro;
+    private Runnable filtrar = () -> { };
     @FXML private TableColumn<Usuario, String> colEmpresa;
     @FXML private TableColumn<Usuario, Usuario> colActivo;
     @FXML private Tab rolesTab;
@@ -65,9 +71,37 @@ public class UsuariosController {
 
     @FXML
     private void initialize() {
-        Fx.col(colNombre, Usuario::nombre);
-        Fx.col(colEmail, Usuario::email);
-        Fx.col(colRol, Usuario::rolNombre);
+        new Filtros().texto(buscar).colocarTras(buscar);
+        Fx.colObj(colNombre, u -> u);
+        colNombre.setComparator(Comparator.comparing(Usuario::nombre, String.CASE_INSENSITIVE_ORDER));
+        colNombre.setCellFactory(c -> new javafx.scene.control.TableCell<>() {
+            @Override
+            protected void updateItem(Usuario u, boolean empty) {
+                super.updateItem(u, empty);
+                if (empty || u == null) {
+                    setGraphic(null);
+                    return;
+                }
+                Label n = new Label(u.nombre());
+                n.getStyleClass().add("fila-nombre");
+                Label m = new Label(u.email());
+                m.getStyleClass().add("fila-sub");
+                javafx.scene.layout.HBox h = new javafx.scene.layout.HBox(10, Ui.avatar(null, u.nombre(), 32),
+                        new javafx.scene.layout.VBox(0, n, m));
+                h.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+                h.setOpacity(u.activo() ? 1 : 0.55);
+                setGraphic(h);
+            }
+        });
+        Fx.colObj(colRol, u -> u);
+        colRol.setComparator(Comparator.comparing(u -> u.rolNombre() == null ? "" : u.rolNombre()));
+        colRol.setCellFactory(c -> new javafx.scene.control.TableCell<>() {
+            @Override
+            protected void updateItem(Usuario u, boolean empty) {
+                super.updateItem(u, empty);
+                setGraphic(empty || u == null ? null : insigniaRol(u.rolNombre()));
+            }
+        });
         Fx.col(colEmpresa, u -> u.empresaNombre() == null ? "—" : u.empresaNombre());
         Fx.colObj(colActivo, u -> u);
         colActivo.setCellFactory(c -> new javafx.scene.control.TableCell<>() {
@@ -78,9 +112,23 @@ public class UsuariosController {
             }
         });
         FilteredList<Usuario> filtrada = new FilteredList<>(datos);
-        buscar.textProperty().addListener((o, a, t) -> filtrada.setPredicate(u -> t == null || t.isBlank()
-                || (u.nombre() + u.email() + u.rolNombre()).toLowerCase().contains(t.toLowerCase())));
-        tabla.setItems(filtrada);
+        filtrar = () -> {
+            String t = buscar.getText() == null ? "" : buscar.getText().toLowerCase().trim();
+            filtrada.setPredicate(u -> (rolFiltro == null || rolFiltro.equals(u.rolNombre()))
+                    && (t.isEmpty() || (u.nombre() + " " + u.email() + " " + u.rolNombre() + " "
+                    + java.util.Objects.requireNonNullElse(u.empresaNombre(), "")).toLowerCase().contains(t)));
+        };
+        buscar.textProperty().addListener((o, a, t) -> filtrar.run());
+        javafx.collections.transformation.SortedList<Usuario> ordenada = new javafx.collections.transformation.SortedList<>(filtrada);
+        ordenada.comparatorProperty().bind(tabla.comparatorProperty());
+        tabla.setItems(ordenada);
+        tabla.setFixedCellSize(54);
+        tabla.setPlaceholder(Ui.vacio(org.kordamp.ikonli.feather.Feather.USERS, "Ningún usuario coincide",
+                "Quite el filtro de rol o pruebe con otro nombre o correo."));
+        datos.addListener((javafx.collections.ListChangeListener<Usuario>) c -> {
+            pintarFiltroRoles();
+            pintarResumenRoles();
+        });
 
         var sinSeleccion = tabla.getSelectionModel().selectedItemProperty().isNull();
         Ui.show(nuevoBtn, ctx.session().puede(Permiso.CREAR_USUARIO));
@@ -92,6 +140,7 @@ public class UsuariosController {
         Fx.async(() -> ctx.empresaService().listar(), empresas::setAll, err -> { });
         Fx.async(() -> ctx.usuarioService().roles(), r -> {
             roles = r;
+            pintarFiltroRoles();
             if (ctx.session().puede(Permiso.GESTIONAR_ROLES)) {
                 cargarMatriz();
             }
@@ -104,6 +153,124 @@ public class UsuariosController {
 
     private void cargar() {
         Fx.async(() -> ctx.usuarioService().listar(), datos::setAll);
+    }
+
+    /** Variante de color por rol: el mismo código visual en la tabla, los filtros y el resumen. */
+    private static String variante(String rol) {
+        if (rol == null) {
+            return "neutral";
+        }
+        return switch (rol) {
+            case Rol.SUPERUSUARIO -> "danger";
+            case Rol.SUPERVISOR -> "accent";
+            case Rol.GUARDA -> "success";
+            case Rol.FUNCIONARIO -> "warning";
+            default -> "neutral";
+        };
+    }
+
+    private static org.kordamp.ikonli.Ikon icono(String rol) {
+        if (rol == null) {
+            return org.kordamp.ikonli.feather.Feather.USER;
+        }
+        return switch (rol) {
+            case Rol.SUPERUSUARIO -> org.kordamp.ikonli.feather.Feather.KEY;
+            case Rol.SUPERVISOR -> org.kordamp.ikonli.feather.Feather.SHIELD;
+            case Rol.GUARDA -> org.kordamp.ikonli.feather.Feather.LOG_IN;
+            case Rol.FUNCIONARIO -> org.kordamp.ikonli.feather.Feather.BRIEFCASE;
+            case Rol.KIOSCO -> org.kordamp.ikonli.feather.Feather.MONITOR;
+            default -> org.kordamp.ikonli.feather.Feather.USER;
+        };
+    }
+
+    /** Nombre corto del rol para los encabezados de la matriz (el completo va en el tooltip). */
+    private static String corto(String rol) {
+        return switch (rol) {
+            case Rol.SUPERUSUARIO -> "Superusuario";
+            case Rol.SUPERVISOR -> "Supervisor";
+            case Rol.GUARDA -> "Guarda";
+            case Rol.FUNCIONARIO -> "Funcionario";
+            case Rol.KIOSCO -> "Kiosco";
+            default -> rol;
+        };
+    }
+
+    private static Label insigniaRol(String rol) {
+        Label l = new Label(rol == null ? "Sin rol" : rol, new org.kordamp.ikonli.javafx.FontIcon(icono(rol)));
+        l.getStyleClass().addAll("badge", variante(rol), "insignia-rol");
+        return l;
+    }
+
+    /** Fichas de filtro por rol, con cuántos usuarios tiene cada uno. */
+    private void pintarFiltroRoles() {
+        javafx.scene.control.ToggleGroup g = new javafx.scene.control.ToggleGroup();
+        rolesFiltro.getChildren().clear();
+        Map<String, Long> cuenta = datos.stream().filter(u -> u.rolNombre() != null)
+                .collect(Collectors.groupingBy(Usuario::rolNombre, LinkedHashMap::new, Collectors.counting()));
+        java.util.function.BiConsumer<String, String> ficha = (rol, texto) -> {
+            javafx.scene.control.ToggleButton b = new javafx.scene.control.ToggleButton(texto,
+                    rol == null ? null : new org.kordamp.ikonli.javafx.FontIcon(icono(rol)));
+            b.getStyleClass().add("ficha-filtro");
+            b.setToggleGroup(g);
+            b.setSelected(java.util.Objects.equals(rol, rolFiltro));
+            b.setOnAction(e -> {
+                rolFiltro = b.isSelected() ? rol : null;
+                if (!b.isSelected()) {
+                    g.getToggles().get(0).setSelected(true);
+                }
+                filtrar.run();
+            });
+            rolesFiltro.getChildren().add(b);
+        };
+        ficha.accept(null, "Todos  " + datos.size());
+        roles.stream().map(Rol::nombre).filter(cuenta::containsKey)
+                .forEach(r -> ficha.accept(r, r + "  " + cuenta.get(r)));
+    }
+
+    /** Tarjeta por rol en la pestaña de permisos: cuántos permisos tiene y cuántos usuarios lo usan. */
+    private void pintarResumenRoles() {
+        if (rolesResumen == null || matriz.getItems().isEmpty()) {
+            return;
+        }
+        int total = matriz.getItems().size();
+        rolesResumen.getChildren().setAll(roles.stream().map(r -> {
+            long permisos = matriz.getItems().stream().filter(f -> f.porRol().get(r.id()).get()).count();
+            long usuarios = datos.stream().filter(u -> r.id().equals(u.rolId())).count();
+            Label nombre = new Label(corto(r.nombre()));
+            nombre.getStyleClass().add("rbac-nombre");
+            nombre.setTooltip(new javafx.scene.control.Tooltip(r.nombre()));
+            Label cuantos = new Label(permisos + "/" + total + " permisos");
+            cuantos.getStyleClass().add("fila-sub");
+            Label gente = new Label(String.valueOf(usuarios), new org.kordamp.ikonli.javafx.FontIcon(org.kordamp.ikonli.feather.Feather.USER));
+            gente.getStyleClass().addAll("badge", "neutral");
+            gente.setTooltip(new javafx.scene.control.Tooltip(usuarios + (usuarios == 1 ? " usuario con este rol" : " usuarios con este rol")));
+            Region pista = new Region();
+            pista.getStyleClass().add("edificio-pista");
+            Region relleno = new Region();
+            relleno.getStyleClass().addAll("edificio-relleno", "rol-relleno", variante(r.nombre()));
+            relleno.maxWidthProperty().bind(pista.widthProperty().multiply((double) permisos / total));
+            javafx.scene.layout.StackPane barra = new javafx.scene.layout.StackPane(pista, relleno);
+            javafx.scene.layout.StackPane.setAlignment(relleno, javafx.geometry.Pos.CENTER_LEFT);
+            barra.setMinHeight(6);
+            pista.setMinHeight(6);
+            relleno.setMinHeight(6);
+            Label ic = new Label(null, new org.kordamp.ikonli.javafx.FontIcon(icono(r.nombre())));
+            ic.getStyleClass().addAll("rbac-icono", variante(r.nombre()));
+            javafx.scene.layout.VBox textos = new javafx.scene.layout.VBox(1, nombre, cuantos);
+            textos.setMinWidth(0);
+            javafx.scene.layout.HBox cab = new javafx.scene.layout.HBox(10, ic, textos);
+            cab.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            javafx.scene.layout.HBox.setHgrow(barra, javafx.scene.layout.Priority.ALWAYS);
+            javafx.scene.layout.HBox pie = new javafx.scene.layout.HBox(10, barra, gente);
+            pie.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            javafx.scene.layout.VBox v = new javafx.scene.layout.VBox(10, cab, pie);
+            v.getStyleClass().add("rol-tarjeta");
+            javafx.scene.layout.HBox.setHgrow(v, javafx.scene.layout.Priority.ALWAYS);
+            v.setMinWidth(0);
+            v.setPrefWidth(220);
+            v.setMaxWidth(Double.MAX_VALUE);
+            return v;
+        }).toList());
     }
 
     // ---------------- Usuarios ----------------
@@ -153,8 +320,7 @@ public class UsuariosController {
         String p = pass.getText();
         Fx.async(() -> actual == null ? ctx.usuarioService().crear(u, p)
                 : ctx.usuarioService().actualizar(u, p == null || p.isBlank() ? null : p), guardado -> {
-            Notifications.create().title(actual == null ? "Usuario creado" : "Usuario actualizado").text(guardado.email())
-                    .owner(tabla.getScene().getWindow()).showConfirm();
+            Avisos.exito(actual == null ? "Usuario creado" : "Usuario actualizado", guardado.email());
             cargar();
         });
     }
@@ -162,7 +328,7 @@ public class UsuariosController {
     @FXML
     private void onEliminar() {
         Usuario u = tabla.getSelectionModel().getSelectedItem();
-        if (u == null || !Fx.confirmar("Eliminar usuario", "¿Eliminar a " + u.nombre() + " (" + u.email() + ")?")) {
+        if (u == null || !Fx.confirmarPeligro("¿Eliminar a " + u.nombre() + "?", u.email() + " ya no podrá iniciar sesión. Sus acciones pasadas se conservan en la bitácora.", "Eliminar usuario")) {
             return;
         }
         Fx.asyncRun(() -> ctx.usuarioService().eliminar(u.id()), this::cargar);
@@ -186,22 +352,46 @@ public class UsuariosController {
             }).toList();
         }, filas -> {
             matriz.getColumns().clear();
-            TableColumn<FilaPermiso, String> colPermiso = new TableColumn<>("Permiso");
-            colPermiso.setPrefWidth(260);
-            Fx.col(colPermiso, f -> f.permiso().nombre());
-            TableColumn<FilaPermiso, String> colDesc = new TableColumn<>("Descripción");
-            colDesc.setPrefWidth(260);
-            Fx.col(colDesc, f -> f.permiso().descripcion());
-            matriz.getColumns().addAll(List.of(colPermiso, colDesc));
+            TableColumn<FilaPermiso, FilaPermiso> colPermiso = new TableColumn<>("Permiso");
+            colPermiso.setPrefWidth(380);
+            Fx.colObj(colPermiso, f -> f);
+            colPermiso.setSortable(false);
+            colPermiso.setCellFactory(c -> new javafx.scene.control.TableCell<>() {
+                @Override
+                protected void updateItem(FilaPermiso f, boolean empty) {
+                    super.updateItem(f, empty);
+                    if (empty || f == null) {
+                        setGraphic(null);
+                        return;
+                    }
+                    Label d = new Label(f.permiso().descripcion() == null ? f.permiso().nombre() : f.permiso().descripcion());
+                    d.getStyleClass().add("fila-nombre");
+                    Label n = new Label(f.permiso().nombre());
+                    n.getStyleClass().add("fila-sub");
+                    setGraphic(new javafx.scene.layout.VBox(0, d, n));
+                }
+            });
+            matriz.getColumns().add(colPermiso);
             roles.forEach(r -> {
-                TableColumn<FilaPermiso, Boolean> c = new TableColumn<>(r.nombre());
-                c.setPrefWidth(130);
+                TableColumn<FilaPermiso, Boolean> c = new TableColumn<>();
+                Label cab = new Label(corto(r.nombre()), new org.kordamp.ikonli.javafx.FontIcon(icono(r.nombre())));
+                cab.setTooltip(new javafx.scene.control.Tooltip(r.nombre()));
+                cab.getStyleClass().addAll("matriz-cabecera", variante(r.nombre()));
+                c.setGraphic(cab);
+                c.setPrefWidth(140);
+                c.setMinWidth(140);
+                c.setSortable(false);
+                c.setStyle("-fx-alignment: CENTER;");
                 c.setCellValueFactory(cd -> cd.getValue().porRol().get(r.id()));
                 c.setCellFactory(CheckBoxTableCell.forTableColumn(c));
                 c.setEditable(true);
                 matriz.getColumns().add(c);
             });
+            matriz.setFixedCellSize(50);
+            matriz.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_SUBSEQUENT_COLUMNS);
             matriz.getItems().setAll(filas);
+            filas.forEach(f -> f.porRol().values().forEach(b -> b.addListener((o, a, n) -> pintarResumenRoles())));
+            pintarResumenRoles();
             matrizSucia = false;
             matrizEstado.setText(filas.size() + " permisos · " + roles.size() + " roles");
         });
@@ -223,9 +413,7 @@ public class UsuariosController {
                         .map(f -> f.permiso().id())
                         .collect(Collectors.toSet()))),
                 () -> {
-                    Notifications.create().title("Permisos actualizados")
-                            .text("La matriz RBAC se guardó y quedó registrada en la bitácora.")
-                            .owner(matriz.getScene().getWindow()).showConfirm();
+                    Avisos.exito("Permisos actualizados", "La matriz de roles y permisos se guardó y quedó registrada en la bitácora.");
                     cargarMatriz();
                 });
     }
