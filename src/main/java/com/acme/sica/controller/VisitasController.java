@@ -35,6 +35,7 @@ import javafx.scene.control.TextField;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
@@ -50,6 +51,11 @@ public class VisitasController implements Disposable {
     @FXML private ComboBox<EstadoVisita> estado;
     @FXML private TextField buscar;
     @FXML private TableView<Visita> tabla;
+    @FXML private javafx.scene.layout.HBox modoBox;
+    @FXML private javafx.scene.control.ScrollPane cronoScroll;
+    @FXML private com.acme.sica.view.Cronograma cronograma;
+    private static final java.util.prefs.Preferences PREFS =
+            java.util.prefs.Preferences.userNodeForPackage(VisitasController.class);
     @FXML private TableColumn<Visita, String> colId;
     @FXML private TableColumn<Visita, String> colPersona;
     @FXML private TableColumn<Visita, String> colDoc;
@@ -111,6 +117,19 @@ public class VisitasController implements Disposable {
         resumen.textProperty().bind(Bindings.createStringBinding(
                 () -> filtrada.size() + " de " + datos.size() + " visitas", filtrada, datos));
 
+        // Cronograma y tabla comparten la selección: los botones de abajo funcionan en las dos vistas
+        javafx.scene.Node vacioCrono = Ui.vacio(org.kordamp.ikonli.feather.Feather.CALENDAR, "Sin visitas en este rango",
+                "Amplíe las fechas o cambie el estado para ver más visitas.");
+        Runnable pintarCrono = () -> cronograma.mostrar(List.copyOf(filtrada), vacioCrono);
+        filtrada.addListener((javafx.collections.ListChangeListener<Visita>) c -> pintarCrono.run());
+        cronograma.seleccionProperty().addListener((o, a, b) -> {
+            if (b != null && tabla.getSelectionModel().getSelectedItem() != b) {
+                tabla.getSelectionModel().select(b);
+            }
+        });
+        tabla.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> cronograma.seleccionProperty().set(b));
+        crearModos();
+
         var sel = tabla.getSelectionModel().selectedItemProperty();
         Ui.show(incidenteBtn, ctx.session().puede(Permiso.REGISTRAR_INCIDENTE));
         incidenteBtn.disableProperty().bind(sel.isNull());
@@ -125,6 +144,31 @@ public class VisitasController implements Disposable {
         hasta.valueProperty().addListener((o, a, b) -> onConsultar());
         sub = EventBus.get().subscribe(e -> e.is(AuditActions.VISITAS), e -> Platform.runLater(this::onConsultar));
         onConsultar();
+    }
+
+    /** Selector Cronograma / Tabla; la elección se recuerda. */
+    private void crearModos() {
+        javafx.scene.control.ToggleGroup g = new javafx.scene.control.ToggleGroup();
+        javafx.scene.control.ToggleButton crono = new javafx.scene.control.ToggleButton("Cronograma",
+                new org.kordamp.ikonli.javafx.FontIcon(org.kordamp.ikonli.feather.Feather.BAR_CHART_2));
+        javafx.scene.control.ToggleButton lista = new javafx.scene.control.ToggleButton("Tabla",
+                new org.kordamp.ikonli.javafx.FontIcon(org.kordamp.ikonli.feather.Feather.LIST));
+        crono.setToggleGroup(g);
+        lista.setToggleGroup(g);
+        crono.getStyleClass().add("left-pill");
+        lista.getStyleClass().add("right-pill");
+        modoBox.getChildren().setAll(crono, lista);
+        g.selectedToggleProperty().addListener((o, a, b) -> {
+            if (b == null) {
+                g.selectToggle(a);   // siempre hay una vista elegida
+                return;
+            }
+            boolean enCrono = b == crono;
+            cronoScroll.setVisible(enCrono);
+            tabla.setVisible(!enCrono);
+            PREFS.putBoolean("cronograma", enCrono);
+        });
+        g.selectToggle(PREFS.getBoolean("cronograma", true) ? crono : lista);
     }
 
     private LocalDateTime inicio() {

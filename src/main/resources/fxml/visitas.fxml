@@ -3,10 +3,12 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import com.acme.sica.view.Cronograma?>
 
 <VBox spacing="14" styleClass="card" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acme.sica.controller.VisitasController">
   <HBox spacing="10" alignment="CENTER_LEFT">
+    <HBox fx:id="modoBox" styleClass="segmentado" minWidth="-Infinity"/>
     <Label text="Desde" minWidth="-Infinity"/>
     <DatePicker fx:id="desde" prefWidth="140" minWidth="-Infinity"/>
     <Label text="Hasta" minWidth="-Infinity"/>
@@ -18,7 +20,11 @@
       <tooltip><Tooltip text="Consultar"/></tooltip>
     </Button>
   </HBox>
-  <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+  <StackPane VBox.vgrow="ALWAYS">
+  <ScrollPane fx:id="cronoScroll" fitToWidth="true" hbarPolicy="NEVER" styleClass="edge-to-edge">
+    <Cronograma fx:id="cronograma"/>
+  </ScrollPane>
+  <TableView fx:id="tabla" visible="false">
     <columns>
       <TableColumn fx:id="colId" text="#" prefWidth="50"/>
       <TableColumn fx:id="colPersona" text="Persona" prefWidth="150"/>
@@ -32,6 +38,7 @@
     </columns>
     <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
   </TableView>
+  </StackPane>
   <HBox spacing="10" alignment="CENTER_LEFT">
     <Label fx:id="resumen" styleClass="muted"/>
     <Region HBox.hgrow="ALWAYS"/>

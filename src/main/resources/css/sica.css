@@ -1157,3 +1157,30 @@
 }
 .edificio-lista { -fx-padding: 8 0 0 0; -fx-border-color: -color-border-default transparent transparent transparent; }
 .edificio-persona { -fx-text-fill: -color-fg-default; }
+
+/* ---------- 13. Cronograma de visitas -------------------------------------- */
+.cronograma { -fx-padding: 4 6 12 2; }
+.crono-dia { -fx-font-weight: bold; -fx-font-size: 1.1em; -fx-text-fill: -color-fg-default; }
+.crono-cuenta { -fx-text-fill: -color-fg-muted; -fx-font-size: 0.9em; }
+.crono-regla { -fx-padding: 0 0 4 0; -fx-border-color: transparent transparent -color-border-default transparent; }
+.crono-hora { -fx-text-fill: -color-fg-subtle; -fx-font-size: 0.8em; }
+.crono-fila { -fx-padding: 3 6 3 6; -fx-background-radius: 8; -fx-cursor: hand; }
+.crono-fila:hover { -fx-background-color: -sica-hover; }
+.crono-fila:focused { -fx-background-color: -sica-hover; -fx-border-color: -sica-acento-borde; -fx-border-radius: 8; }
+.crono-fila:elegida { -fx-background-color: -sica-acento-tinte; }
+.crono-nombre { -fx-text-fill: -color-fg-default; -fx-font-weight: bold; -fx-font-size: 0.92em; }
+.crono-empresa { -fx-text-fill: -color-fg-muted; -fx-font-size: 0.8em; }
+.crono-pista {
+  -fx-background-color: -sica-hover; -fx-background-radius: 7; -fx-background-insets: 10 0 10 0;
+}
+.crono-barra { -fx-background-radius: 7; -fx-opacity: 0.92; }
+.crono-barra.abierta {
+  -fx-border-color: -color-fg-default; -fx-border-style: segments(4, 3); -fx-border-radius: 7; -fx-border-width: 1.5;
+}
+.crono-barra.cerrada-sistema { -fx-border-color: -color-danger-emphasis; -fx-border-width: 2; -fx-border-radius: 7; }
+.crono-punto { -fx-background-radius: 6; -fx-border-color: -color-bg-default; -fx-border-width: 2; -fx-border-radius: 6; -fx-opacity: 0.85; }
+.crono-fila:elegida .crono-barra, .crono-fila:elegida .crono-punto { -fx-opacity: 1; -fx-effect: dropshadow(gaussian, -sica-acento, 8, 0.3, 0, 0); }
+.segmentado .toggle-button { -fx-padding: 6 12 6 12; }
+.crono-horas { -fx-text-fill: -color-fg-muted; -fx-font-size: 0.85em; -fx-padding: 0 0 0 12; }
+.crono-muestra { -fx-min-width: 10; -fx-min-height: 10; -fx-background-radius: 3; }
+.crono-leyenda { -fx-padding: 0 0 2 0; }
