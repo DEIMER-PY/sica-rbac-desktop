@@ -197,7 +197,11 @@ public class AccesoServiceImpl implements AccesoService {
 
     @Override
     public List<Visita> visitas(LocalDateTime desde, LocalDateTime hasta) {
-        return visitas.findBetween(desde, hasta);
+        // como pendientes() y programadas(): un funcionario solo ve las visitas a su empresa
+        Integer empresa = operador().empresaId();
+        List<Visita> todas = visitas.findBetween(desde, hasta);
+        return empresa == null ? todas
+                : todas.stream().filter(v -> Objects.equals(empresa, v.empresaDestinoId())).toList();
     }
 
     @Override

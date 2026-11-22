@@ -72,7 +72,7 @@
               </HBox>
             </graphic>
           </Button>
-          <Label fx:id="liveIndicator" text="EN VIVO" styleClass="live-indicator"
+          <Label fx:id="liveIndicator" text="EN VIVO" styleClass="live-indicator" minWidth="-Infinity"
                  accessibleText="Sincronización en tiempo real activa">
             <graphic><FontIcon fx:id="liveDot" iconLiteral="mdal-fiber_manual_record" iconSize="12"/></graphic>
             <tooltip><Tooltip text="Los cambios de otros puestos se reflejan automáticamente"/></tooltip>
@@ -96,9 +96,9 @@
               <MenuItem text="Atajos de teclado (F1)" onAction="#onAtajos"/>
             </items>
           </MenuButton>
-          <HBox styleClass="user-chip">
-            <StackPane fx:id="avatarSlot"/>
-            <VBox>
+          <HBox styleClass="user-chip" maxWidth="260">
+            <StackPane fx:id="avatarSlot" minWidth="-Infinity"/>
+            <VBox minWidth="0">
               <Label fx:id="userName" styleClass="text-bold"/>
               <Label fx:id="userRole" styleClass="role"/>
             </VBox>

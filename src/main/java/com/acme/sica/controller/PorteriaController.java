@@ -346,7 +346,11 @@ public class PorteriaController implements Disposable {
                     : "Solicitada " + (v.creadoEn() != null ? v.creadoEn().format(Fx.HORA) : "");
             Label info = new Label((v.empresaDestinoNombre() == null ? "" : v.empresaDestinoNombre() + " · ") + cuando);
             info.getStyleClass().add("muted");
-            VBox textos = new VBox(2, nombre, info, Ui.badge(v.estado()));
+            Label insignia = Ui.badge(v.estado());
+            insignia.setMinWidth(Region.USE_PREF_SIZE);
+            HBox estadoFila = new HBox(8, insignia);   // el botón va aquí, no al lado del nombre
+            estadoFila.setAlignment(Pos.CENTER_LEFT);
+            VBox textos = new VBox(2, nombre, info, estadoFila);
             textos.setMinWidth(0);   // el texto cede espacio; los botones nunca se recortan
             HBox.setHgrow(textos, Priority.ALWAYS);
             HBox fila = new HBox(10, Ui.avatar(v.personaFoto(), v.personaNombre(), 40), textos);
@@ -357,7 +361,9 @@ public class PorteriaController implements Disposable {
                 b.setMinWidth(Region.USE_PREF_SIZE);
                 b.setAccessibleText("Permitir ingreso de " + v.personaNombre());
                 b.setOnAction(e -> confirmarIngreso(v));
-                fila.getChildren().add(b);
+                Region sp = new Region();
+                HBox.setHgrow(sp, Priority.ALWAYS);
+                estadoFila.getChildren().addAll(sp, b);
             }
             fila.getStyleClass().add("request-card");
             setGraphic(fila);
