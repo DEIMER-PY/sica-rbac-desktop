@@ -107,6 +107,17 @@ public final class ScreenshotTour {
                 snap(stage[0], out.resolve(String.format("%02d-escribir.png", i++)));
                 continue;
             }
+            if (v.startsWith("PESTAÑA:")) {   // elige la pestaña con ese texto en el módulo actual
+                String texto = v.substring(8);
+                runFx(() -> stage[0].getScene().getRoot().lookupAll(".tab-pane").forEach(n -> {
+                    javafx.scene.control.TabPane tp = (javafx.scene.control.TabPane) n;
+                    tp.getTabs().stream().filter(tb -> texto.equals(tb.getText())).findFirst()
+                            .ifPresent(tb -> tp.getSelectionModel().select(tb));
+                }));
+                Thread.sleep(1500);
+                snap(stage[0], out.resolve(String.format("%02d-pestana.png", i++)));
+                continue;
+            }
             if (v.startsWith("DESPLAZAR:")) {   // mueve el desplazamiento del módulo (0 = arriba, 1 = abajo)
                 double pos = Double.parseDouble(v.substring(10));
                 runFx(() -> stage[0].getScene().getRoot().lookupAll(".content-area .scroll-pane").stream()
