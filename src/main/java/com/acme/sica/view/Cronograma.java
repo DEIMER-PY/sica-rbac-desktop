@@ -39,7 +39,7 @@ public class Cronograma extends VBox {
     private static final PseudoClass ELEGIDA = PseudoClass.getPseudoClass("elegida");
     private static final DateTimeFormatter DIA = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale.forLanguageTag("es-CO"));
     private static final double ANCHO_NOMBRE = 190;
-    private static final double ANCHO_HORAS = 128;
+    private static final double ANCHO_HORAS = 150;
 
     private final ObjectProperty<Visita> seleccion = new SimpleObjectProperty<>();
     private final Map<Integer, Node> barras = new HashMap<>();
@@ -248,7 +248,13 @@ public class Cronograma extends VBox {
     /** «07:04 → 15:30», «dentro desde 09:12» o el estado si no llegó a entrar. */
     private static String rotulo(Visita v, LocalDateTime a, LocalDateTime b) {
         if (v.fechaEntrada() == null) {
-            return v.estado().toString();
+            return switch (v.estado()) {
+                case PENDIENTE, PENDIENTE_OLVIDO -> "Por aprobar";
+                case APROBADO -> "Esperado " + a.format(Fx.HORA);
+                case RECHAZADO -> "Rechazado";
+                case EXPIRADO -> "No llegó";
+                default -> v.estado().toString();
+            };
         }
         if (v.estado() == EstadoVisita.DENTRO) {
             return "dentro desde " + a.format(Fx.HORA);

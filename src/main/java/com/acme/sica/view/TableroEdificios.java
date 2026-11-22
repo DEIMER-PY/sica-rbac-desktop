@@ -38,6 +38,7 @@ public class TableroEdificios extends FlowPane {
 
     public TableroEdificios() {
         super(14, 14);
+        setRowValignment(javafx.geometry.VPos.TOP);   // por defecto alinea por línea base y las tarjetas se descuadran
         getStyleClass().add("tablero-edificios");
     }
 
@@ -107,6 +108,7 @@ public class TableroEdificios extends FlowPane {
         HBox.setHgrow(sp, Priority.ALWAYS);
         HBox pie = new HBox(8, caras, sp);
         pie.setAlignment(Pos.CENTER_LEFT);
+        pie.setMinHeight(28);   // misma altura con o sin ocupantes
         if (esperando > 0) {
             Label esp = new Label(esperando + (esperando == 1 ? " espera" : " esperan"), new FontIcon(Feather.CLOCK));
             esp.getStyleClass().addAll("badge", "warning");
