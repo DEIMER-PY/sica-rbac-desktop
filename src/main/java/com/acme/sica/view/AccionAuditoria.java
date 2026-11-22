@@ -114,7 +114,12 @@ public record AccionAuditoria(String codigo, String texto, Ikon icono, Categoria
 
     /** Detalles en una línea: «Documento: 10 · Persona: Ana». */
     public static String resumen(String json) {
-        return String.join(" · ", detalles(json).entrySet().stream().map(e -> e.getKey() + ": " + e.getValue()).toList());
+        Map<String, String> d = detalles(json);
+        // en la línea corta, el nombre basta: el id queda en el panel de detalle
+        boolean conNombre = d.containsKey("Persona");
+        return String.join(" · ", d.entrySet().stream()
+                .filter(e -> !(conNombre && e.getKey().equals("Persona id")))
+                .map(e -> e.getKey() + ": " + e.getValue()).toList());
     }
 
     private static String clave(String k) {

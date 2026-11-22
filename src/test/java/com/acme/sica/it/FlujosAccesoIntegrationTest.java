@@ -296,6 +296,23 @@ class FlujosAccesoIntegrationTest {
         assertTrue(ingreso.detalles().contains(pedro.nombre()), ingreso.detalles());
     }
 
+    @Test
+    void confirmarIngresoNoDejaDosVisitasAbiertasDeLaMismaPersona() {
+        login("admin@acme.com", "Admin2026*");
+        Visita primera = ctx.accesoService().preRegistrar(new PreRegistro("Invitado Repetido", "6060606060", null, 2,
+                LocalDateTime.now(), "Primera", null));
+        ctx.accesoService().confirmarIngreso(primera.id());
+        Visita segunda = ctx.accesoService().preRegistrar(new PreRegistro("Invitado Repetido", "6060606060", null, 2,
+                LocalDateTime.now(), "Segunda", null));
+        ctx.accesoService().confirmarIngreso(segunda.id());
+
+        long abiertas = ctx.accesoService().personasDentro().stream()
+                .filter(v -> v.personaId().equals(segunda.personaId())).count();
+        assertEquals(1, abiertas);
+        assertEquals(EstadoVisita.CERRADA_SISTEMA, ctx.accesoService().visita(primera.id()).orElseThrow().estado());
+        assertTrue(accionesRecientes(3).contains(AuditActions.CIERRE_SISTEMA_SALIDA_OLVIDADA));
+    }
+
     private static RegistroAuditoria ultimoRegistro() {
         long max = ctx.auditoriaRepository().maxId();
         return ctx.auditoriaRepository().findAfter(max - 1, 1).get(0);

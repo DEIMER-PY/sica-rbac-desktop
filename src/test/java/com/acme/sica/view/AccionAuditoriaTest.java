@@ -44,4 +44,12 @@ class AccionAuditoriaTest {
         assertTrue(AccionAuditoria.resumen("texto libre").contains("texto libre"));
         assertTrue(AccionAuditoria.detalles(null).isEmpty());
     }
+
+    @Test
+    void elResumenOmiteElIdCuandoHayNombre() {
+        String r = AccionAuditoria.resumen("{\"persona_id\": 14, \"persona\": \"Lucas Prieto\", \"documento\": \"5005005004\"}");
+        assertTrue(r.startsWith("Persona: Lucas Prieto"), r);
+        assertTrue(!r.contains("Persona id"), r);
+        assertTrue(AccionAuditoria.resumen("{\"persona_id\": 14}").contains("Persona id: 14"));
+    }
 }
