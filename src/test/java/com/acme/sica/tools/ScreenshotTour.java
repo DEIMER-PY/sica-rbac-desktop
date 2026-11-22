@@ -118,6 +118,15 @@ public final class ScreenshotTour {
                 snap(stage[0], out.resolve(String.format("%02d-pestana.png", i++)));
                 continue;
             }
+            if (v.startsWith("FILA:")) {   // selecciona la fila n (desde 0) de la primera tabla visible del módulo
+                int n = Integer.parseInt(v.substring(5));
+                runFx(() -> stage[0].getScene().getRoot().lookupAll(".content-area .table-view").stream()
+                        .filter(javafx.scene.Node::isVisible).findFirst()
+                        .ifPresent(t -> ((javafx.scene.control.TableView<?>) t).getSelectionModel().select(n)));
+                Thread.sleep(900);
+                snap(stage[0], out.resolve(String.format("%02d-fila.png", i++)));
+                continue;
+            }
             if (v.startsWith("DESPLAZAR:")) {   // mueve el desplazamiento del módulo (0 = arriba, 1 = abajo)
                 double pos = Double.parseDouble(v.substring(10));
                 runFx(() -> stage[0].getScene().getRoot().lookupAll(".content-area .scroll-pane").stream()

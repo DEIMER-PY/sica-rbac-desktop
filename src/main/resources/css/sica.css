@@ -1242,3 +1242,29 @@
 .rol-relleno.success { -fx-background-color: -color-success-emphasis; }
 .rol-relleno.warning { -fx-background-color: -color-warning-emphasis; }
 .rol-relleno.neutral { -fx-background-color: -color-fg-subtle; }
+
+/* ---------- 16. Bitácora ---------------------------------------------------- */
+.bitacora-icono {
+  -fx-min-width: 26; -fx-min-height: 26; -fx-max-width: 26; -fx-max-height: 26; -fx-alignment: center;
+  -fx-background-radius: 7; -fx-background-color: -sica-hover;
+}
+.bitacora-icono .ikonli-font-icon { -fx-icon-size: 14px; }
+.bitacora-icono.grande { -fx-min-width: 44; -fx-min-height: 44; -fx-max-width: 44; -fx-max-height: 44; -fx-background-radius: 12; }
+.bitacora-icono.grande .ikonli-font-icon { -fx-icon-size: 22px; }
+.bitacora-icono.success .ikonli-font-icon { -fx-icon-color: -color-success-fg; }
+.bitacora-icono.danger .ikonli-font-icon { -fx-icon-color: -color-danger-fg; }
+.bitacora-icono.accent .ikonli-font-icon { -fx-icon-color: -color-accent-fg; }
+.bitacora-icono.warning .ikonli-font-icon { -fx-icon-color: -color-warning-fg; }
+.bitacora-icono.neutral .ikonli-font-icon { -fx-icon-color: -color-fg-muted; }
+.bitacora-accion { -fx-text-fill: -color-fg-default; }
+.bitacora-punto.success { -fx-fill: -color-success-emphasis; }
+.bitacora-punto.danger { -fx-fill: -color-danger-emphasis; }
+.bitacora-punto.accent { -fx-fill: -color-accent-emphasis; }
+.bitacora-punto.warning { -fx-fill: -color-warning-emphasis; }
+.bitacora-punto.neutral { -fx-fill: -color-fg-subtle; }
+.ficha-filtro:selected .bitacora-punto { -fx-stroke: -sica-sobre-acento; -fx-stroke-width: 1.5; }
+.ritmo-barra { -fx-background-color: -sica-acento; -fx-background-radius: 2 2 0 0; -fx-opacity: 0.85; }
+.ritmo-alerta { -fx-background-color: -color-danger-emphasis; -fx-background-radius: 2 2 0 0; }
+.bitacora-ritmo { -fx-border-color: transparent transparent -color-border-default transparent; }
+.bitacora-detalle { -fx-padding: 4 4 4 18; }
+.bitacora-valor { -fx-text-fill: -color-fg-default; }
