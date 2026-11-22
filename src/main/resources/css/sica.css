@@ -1357,7 +1357,8 @@
   -fx-border-radius: 12; -fx-padding: 12 14; -fx-alignment: top-left; -fx-cursor: hand;
 }
 .evac-edificio:hover { -fx-border-color: -sica-acento-borde; }
-.evac-edificio:disabled { -fx-opacity: 0.55; }
+.evac-edificio.vacio { -fx-opacity: 0.6; -fx-cursor: default; }
+.evac-edificio.vacio:hover { -fx-border-color: -color-border-default; }
 .evac-edificio.pendiente { -fx-border-color: -color-danger-emphasis; }
 .evac-edificio.pendiente .evac-edificio-estado { -fx-text-fill: -color-danger-fg; -fx-font-weight: bold; }
 .evac-edificio.despejado { -fx-border-color: -color-success-emphasis; }
@@ -1367,4 +1368,14 @@
 .pase-grupo {
   -fx-font-weight: bold; -fx-text-fill: -color-fg-muted; -fx-font-size: 0.9em; -fx-padding: 8 8 2 8;
   -fx-border-color: transparent transparent -color-border-default transparent;
+}
+
+/* ---------- 21. Alto contraste: ajustes de los módulos nuevos -------------- */
+/* Las placas de edificio usan fondos pastel en ambos temas: su letra siempre oscura */
+.high-contrast .edificio-placa, .high-contrast .placa-mini { -fx-text-fill: #141414; }
+/* Lo deshabilitado sigue siendo legible (no se atenúa tanto) */
+.high-contrast .evac-edificio.vacio { -fx-opacity: 1; }
+.high-contrast .evac-edificio.pendiente { -fx-border-width: 2; }
+.high-contrast .agenda-cita, .high-contrast .edificio-tarjeta {
+  -fx-border-color: -color-fg-muted;
 }

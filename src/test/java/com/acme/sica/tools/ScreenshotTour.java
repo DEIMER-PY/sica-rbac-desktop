@@ -41,6 +41,9 @@ public final class ScreenshotTour {
         // -Dtour.tema=dark|light captura en ese tema y al final deja la preferencia del usuario como estaba
         String tema = System.getProperty("tour.tema");
         boolean[] cambiado = {false};
+        // -Dtour.contraste=true captura en alto contraste y al final lo deja como estaba
+        boolean contraste = Boolean.getBoolean("tour.contraste");
+        boolean[] contrasteCambiado = {false};
         String[] perfilOriginal = new String[1];
         runFx(() -> {
             Theme.applyInitial();
@@ -48,6 +51,10 @@ public final class ScreenshotTour {
             if (tema != null && tema.equals("dark") != Theme.darkProperty().get()) {
                 Theme.toggleDark();
                 cambiado[0] = true;
+            }
+            if (contraste && !Theme.highContrastProperty().get()) {
+                Theme.toggleHighContrast();
+                contrasteCambiado[0] = true;
             }
             stage[0] = new Stage();
             stage[0].setWidth(Integer.getInteger("tour.ancho", 1366));
@@ -203,6 +210,9 @@ public final class ScreenshotTour {
                 .ifPresent(Theme::activar));
         if (cambiado[0]) {
             runFx(Theme::toggleDark);
+        }
+        if (contrasteCambiado[0]) {
+            runFx(Theme::toggleHighContrast);
         }
         Platform.exit();
         System.exit(0);

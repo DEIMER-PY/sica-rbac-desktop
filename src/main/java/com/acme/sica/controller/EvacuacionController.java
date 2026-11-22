@@ -289,9 +289,16 @@ public class EvacuacionController implements Disposable {
                 b.getStyleClass().add("elegido");
             }
             b.setPrefWidth(225);
-            b.setDisable(dentro.isEmpty());
+            if (dentro.isEmpty()) {
+                // no se deshabilita (atenuaría el texto dos veces): se ve más suave y no filtra
+                b.getStyleClass().add("vacio");
+                b.setFocusTraversable(false);
+            }
             b.setAccessibleText("Edificio " + placa.getText() + ", " + e.nombre() + ": " + texto + ". Pulse para filtrar el pase de lista.");
             b.setOnAction(ev -> {
+                if (dentro.isEmpty()) {
+                    return;
+                }
                 edificioFiltro = e.id().equals(edificioFiltro) ? null : e.id();
                 Ui.show(quitarFiltro, edificioFiltro != null);
                 aplicar.run();
