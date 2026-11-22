@@ -16,7 +16,6 @@ import com.acme.sica.view.Fx;
 import com.acme.sica.view.Paleta;
 import com.acme.sica.view.Ui;
 import com.acme.sica.view.plano.EstadoPlano;
-import com.acme.sica.view.plano.PlanoComplejo;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -73,8 +72,9 @@ public class EvacuacionController implements Disposable {
     private SortedList<Visita> ordenada;
     private Comparator<Visita> orden;
     private Runnable aplicar = () -> { };
-    /** Copia para el hilo de fondo que arma el plano: null = sin evacuación (mostrar a todos). */
-    private volatile java.util.Set<Integer> confirmadosParaPlano;
+    private List<Empresa> empresas = List.of();
+    /** Edificio elegido en el resumen para filtrar el pase de lista (null = todos). */
+    private Integer edificioFiltro;
     private EventBus.Subscription sub;
     private Timeline segundero;
     private Timeline recarga;
@@ -97,7 +97,8 @@ public class EvacuacionController implements Disposable {
     @FXML private Label actualizado;
     @FXML private Label planoTitulo;
     @FXML private Label planoNota;
-    @FXML private PlanoComplejo plano;
+    @FXML private javafx.scene.layout.FlowPane edificios;
+    @FXML private Button quitarFiltro;
     @FXML private Label listaAyuda;
     @FXML private TextField filtro;
     @FXML private CheckBox soloPendientes;
@@ -115,14 +116,17 @@ public class EvacuacionController implements Disposable {
         aplicar = () -> {
             String t = filtro.getText() == null ? "" : filtro.getText().toLowerCase().trim();
             boolean pendientes = soloPendientes.isSelected();
-            filtrada.setPredicate(v -> (!pendientes || !sesion.aSalvo.contains(v.id())) && (t.isEmpty()
+            Integer edificio = edificioFiltro;
+            filtrada.setPredicate(v -> (!pendientes || !sesion.aSalvo.contains(v.id()))
+                    && (edificio == null || edificio.equals(v.empresaDestinoId())) && (t.isEmpty()
                     || (v.personaNombre() + " " + v.personaDocumento() + " " + v.empresaDestinoNombre()).toLowerCase().contains(t)));
         };
         filtro.textProperty().addListener((o, a, b) -> aplicar.run());
         soloPendientes.selectedProperty().addListener((o, a, b) -> aplicar.run());
-        // Por confirmar primero; dentro de cada grupo, por edificio y nombre
-        orden = Comparator.<Visita, Boolean>comparing(v -> sesion.activa.get() && sesion.aSalvo.contains(v.id()))
+        // Agrupado por edificio (en el orden de las placas A, B, C…); en cada uno, primero quienes faltan
+        orden = Comparator.<Visita>comparingInt(v -> indiceEmpresa.getOrDefault(v.empresaDestinoId(), Integer.MAX_VALUE))
                 .thenComparing(v -> Objects.toString(v.empresaDestinoNombre(), ""))
+                .thenComparing(v -> sesion.activa.get() && sesion.aSalvo.contains(v.id()))
                 .thenComparing(Visita::personaNombre);
         ordenada = new SortedList<>(filtrada, orden);
         lista.setItems(ordenada);
@@ -144,9 +148,8 @@ public class EvacuacionController implements Disposable {
             }
         });
 
-        planoEnVivo = new PlanoEnVivo(ctx, plano)
-                .filtrar(v -> confirmadosParaPlano == null || !confirmadosParaPlano.contains(v.id()))
-                .alCambiar(this::recordarEdificios);
+        planoEnVivo = new PlanoEnVivo(ctx, null).alCambiar(this::recordarEdificios);
+        Ui.show(quitarFiltro, false);
 
         sesion.activa.addListener(alCambiarEstado);
         sesion.simulacro.addListener(alCambiarEstado);
@@ -164,12 +167,13 @@ public class EvacuacionController implements Disposable {
     }
 
     private void recordarEdificios(EstadoPlano e) {
-        List<Empresa> empresas = e.empresas();
+        empresas = e.empresas();
         indiceEmpresa.clear();
         for (int i = 0; i < empresas.size(); i++) {
             indiceEmpresa.put(empresas.get(i).id(), i);
         }
-        lista.refresh();
+        reordenar();
+        pintarEdificios();
     }
 
     private void cargar() {
@@ -191,7 +195,6 @@ public class EvacuacionController implements Disposable {
 
     /** El orden y el filtro dependen del pase de lista: se recalculan cuando alguien se marca. */
     private void reordenar() {
-        confirmadosParaPlano = sesion.activa.get() ? java.util.Set.copyOf(sesion.aSalvo) : null;
         aplicar.run();
         ordenada.setComparator(null);
         ordenada.setComparator(orden);
@@ -209,10 +212,9 @@ public class EvacuacionController implements Disposable {
         Ui.show(iniciarButton, !activa);
         Ui.show(finalizarButton, activa);
         Ui.show(cronometro, activa);
-        plano.setEvacuacion(activa);
-        planoTitulo.setText(activa ? "Edificios por evacuar" : "Ocupación del complejo");
-        planoNota.setText(activa ? "En rojo: edificios con personas sin confirmar · rutas al punto de encuentro"
-                : "Así se ve el complejo ahora; al iniciar, el plano marca rutas y edificios por evacuar");
+        planoTitulo.setText(activa ? "Edificios por evacuar" : "Ocupación por edificio");
+        planoNota.setText(activa ? "En rojo, los edificios con personas sin confirmar. Pulse uno para pasar lista solo ahí."
+                : "Pulse un edificio para ver solo a quienes están en él.");
         listaAyuda.setText(activa ? "Marque a cada persona al llegar al punto de encuentro (clic o barra espaciadora)"
                 : "Personas dentro del complejo en este momento");
         Ui.show(soloPendientes, activa);
@@ -243,7 +245,72 @@ public class EvacuacionController implements Disposable {
         cronometro.setText(SesionEvacuacion.reloj(sesion.segundos()));
     }
 
+    /** Resumen por edificio: placa, nombre, faltan / dentro y barra de avance del pase de lista. */
+    private void pintarEdificios() {
+        boolean activa = sesion.activa.get();
+        Map<Integer, List<Visita>> porEmpresa = datos.stream()
+                .filter(v -> v.empresaDestinoId() != null)
+                .collect(java.util.stream.Collectors.groupingBy(Visita::empresaDestinoId));
+        edificios.getChildren().clear();
+        for (int i = 0; i < empresas.size(); i++) {
+            Empresa e = empresas.get(i);
+            List<Visita> dentro = porEmpresa.getOrDefault(e.id(), List.of());
+            long salvo = dentro.stream().filter(v -> sesion.aSalvo.contains(v.id())).count();
+            long faltan = dentro.size() - salvo;
+            if (activa && dentro.isEmpty()) {
+                continue;   // durante la evacuación solo importan los edificios con gente
+            }
+            Label placa = new Label(EstadoPlano.codigo(i));
+            placa.getStyleClass().add("edificio-placa");
+            placa.setStyle("-fx-background-color: " + Paleta.edificio(i) + ";");
+            Label nombre = new Label(e.nombre());
+            nombre.getStyleClass().add("edificio-nombre");
+            nombre.setMinWidth(0);
+            String texto = dentro.isEmpty() ? "Sin ocupantes"
+                    : !activa ? dentro.size() + (dentro.size() == 1 ? " persona dentro" : " personas dentro")
+                    : faltan == 0 ? "Despejado · " + salvo + " a salvo"
+                    : "Faltan " + faltan + " de " + dentro.size();
+            Label estado = new Label(texto);
+            estado.getStyleClass().add("evac-edificio-estado");
+            VBox textos = new VBox(1, nombre, estado);
+            textos.setMinWidth(0);
+            HBox.setHgrow(textos, Priority.ALWAYS);
+            HBox cabeza = new HBox(10, placa, textos);
+            cabeza.setAlignment(Pos.CENTER_LEFT);
+            ProgressBar barra = new ProgressBar(dentro.isEmpty() ? 0 : activa ? (double) salvo / dentro.size() : 1);
+            barra.setMaxWidth(Double.MAX_VALUE);
+            barra.getStyleClass().add("evac-progreso");
+            Button b = new Button(null, new VBox(10, cabeza, barra));
+            b.getStyleClass().add("evac-edificio");
+            if (activa && !dentro.isEmpty()) {
+                b.getStyleClass().add(faltan > 0 ? "pendiente" : "despejado");
+            }
+            if (e.id().equals(edificioFiltro)) {
+                b.getStyleClass().add("elegido");
+            }
+            b.setPrefWidth(225);
+            b.setDisable(dentro.isEmpty());
+            b.setAccessibleText("Edificio " + placa.getText() + ", " + e.nombre() + ": " + texto + ". Pulse para filtrar el pase de lista.");
+            b.setOnAction(ev -> {
+                edificioFiltro = e.id().equals(edificioFiltro) ? null : e.id();
+                Ui.show(quitarFiltro, edificioFiltro != null);
+                aplicar.run();
+                pintarEdificios();
+            });
+            edificios.getChildren().add(b);
+        }
+    }
+
+    @FXML
+    private void onVerTodos() {
+        edificioFiltro = null;
+        Ui.show(quitarFiltro, false);
+        aplicar.run();
+        pintarEdificios();
+    }
+
     private void pintarRecuento() {
+        pintarEdificios();
         int total = datos.size();
         long aSalvo = datos.stream().filter(v -> sesion.aSalvo.contains(v.id())).count();
         long faltan = total - aSalvo;
@@ -388,6 +455,8 @@ public class EvacuacionController implements Disposable {
         private final Label entrada = new Label();
         private final StackPane avatar = new StackPane();
         private final HBox fila;
+        private final Label grupo = new Label();
+        private final VBox caja;
 
         PersonaCell() {
             setPrefWidth(0);
@@ -399,7 +468,7 @@ public class EvacuacionController implements Disposable {
             entrada.getStyleClass().add("muted");
             entrada.setMinWidth(USE_PREF_SIZE);
             marcar.getStyleClass().add("pase-marcar");
-            marcar.setMinWidth(USE_PREF_SIZE);
+            marcar.setMinWidth(150);   // mismo ancho con «Marcar a salvo» y «A salvo»: columnas alineadas
             marcar.setFocusTraversable(false);   // la fila se marca con espacio; el botón es para el ratón
             marcar.setOnAction(e -> {
                 if (getItem() != null) {
@@ -416,6 +485,18 @@ public class EvacuacionController implements Disposable {
             fila = new HBox(14, avatar, textos, edificio, entrada, marcar);
             fila.setAlignment(Pos.CENTER_LEFT);
             fila.getStyleClass().add("pase-fila");
+            grupo.getStyleClass().add("pase-grupo");
+            grupo.setMaxWidth(Double.MAX_VALUE);
+            caja = new VBox(4, grupo, fila);
+        }
+
+        /** Cabecera «A · NovaTech Solutions — 1 de 3 a salvo» en la primera fila de cada edificio. */
+        private boolean primeraDelEdificio(Visita v) {
+            int i = getIndex();
+            if (i <= 0 || getListView() == null || i > getListView().getItems().size() - 1) {
+                return true;
+            }
+            return !Objects.equals(getListView().getItems().get(i - 1).empresaDestinoId(), v.empresaDestinoId());
         }
 
         @Override
@@ -444,7 +525,16 @@ public class EvacuacionController implements Disposable {
             if (activa && seguro) {
                 getStyleClass().add("a-salvo");
             }
-            setGraphic(fila);
+            boolean cabecera = primeraDelEdificio(v);
+            if (cabecera) {
+                List<Visita> mismos = datos.stream().filter(x -> Objects.equals(x.empresaDestinoId(), v.empresaDestinoId())).toList();
+                long salvo = mismos.stream().filter(x -> sesion.aSalvo.contains(x.id())).count();
+                grupo.setText(placa.getText() + " · " + empresa.getText() + "  —  "
+                        + (activa ? salvo + " de " + mismos.size() + " a salvo"
+                        : mismos.size() + (mismos.size() == 1 ? " persona" : " personas")));
+            }
+            Ui.show(grupo, cabecera);
+            setGraphic(caja);
             setAccessibleText(v.personaNombre() + ", " + empresa.getText()
                     + (activa ? (seguro ? ", a salvo" : ", por confirmar. Pulse espacio para marcar a salvo") : ""));
         }

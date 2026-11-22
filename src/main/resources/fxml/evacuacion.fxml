@@ -4,7 +4,6 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
-<?import com.acme.sica.view.plano.PlanoComplejo?>
 
 <!-- Modo evacuación como pase de lista: dar la alarma, confirmar a cada persona en el punto de encuentro
      y saber en todo momento cuántas faltan y en qué edificio estaban. -->
@@ -35,9 +34,9 @@
     </Button>
   </HBox>
 
-  <HBox spacing="16">
+  <HBox spacing="16" VBox.vgrow="ALWAYS">
     <!-- Recuento: cuántas personas faltan por confirmar -->
-    <VBox fx:id="panelRecuento" spacing="10" styleClass="card, evac-panel" prefWidth="300" minWidth="260">
+    <VBox fx:id="panelRecuento" spacing="10" styleClass="card, evac-panel" prefWidth="280" minWidth="250">
       <Label fx:id="recuentoEtiqueta" styleClass="evac-etiqueta"/>
       <Label fx:id="contador" text="0" styleClass="evac-counter" accessibleText="Personas por confirmar"/>
       <Label fx:id="recuentoTexto" styleClass="title-4" wrapText="true" minHeight="-Infinity"/>
@@ -52,28 +51,29 @@
         <graphic><FontIcon iconLiteral="fth-download"/></graphic>
       </Button>
     </VBox>
+
+    <!-- Edificios arriba (filtran) y el pase de lista agrupado por edificio debajo -->
     <VBox styleClass="card" spacing="10" HBox.hgrow="ALWAYS">
       <HBox spacing="10" alignment="CENTER_LEFT">
         <Label fx:id="planoTitulo" styleClass="card-title" minWidth="-Infinity"/>
-        <Label fx:id="planoNota" styleClass="muted" wrapText="true"/>
+        <Label fx:id="planoNota" styleClass="muted" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <Button fx:id="quitarFiltro" text="Ver todos" onAction="#onVerTodos" styleClass="flat, small" minWidth="-Infinity">
+          <graphic><FontIcon iconLiteral="fth-x"/></graphic>
+        </Button>
       </HBox>
-      <PlanoComplejo fx:id="plano" minHeight="300" prefHeight="400" VBox.vgrow="ALWAYS"/>
+      <FlowPane fx:id="edificios" hgap="8" vgap="8" styleClass="evac-edificios"/>
+      <Separator/>
+      <HBox spacing="10" alignment="CENTER_LEFT">
+        <VBox spacing="2" HBox.hgrow="ALWAYS" minWidth="0">
+          <Label text="Pase de lista" styleClass="card-title"/>
+          <Label fx:id="listaAyuda" styleClass="muted" wrapText="true"/>
+        </VBox>
+        <TextField fx:id="filtro" promptText="Buscar persona, documento o empresa" prefWidth="240"
+                   accessibleText="Buscar en el pase de lista"/>
+        <CheckBox fx:id="soloPendientes" text="Solo por confirmar" minWidth="-Infinity"/>
+      </HBox>
+      <ListView fx:id="lista" VBox.vgrow="ALWAYS" minHeight="220" styleClass="pase-lista"
+                accessibleText="Pase de lista: espacio para marcar a la persona seleccionada como a salvo"/>
     </VBox>
   </HBox>
-
-  <!-- Pase de lista -->
-  <VBox styleClass="card" VBox.vgrow="ALWAYS" minHeight="240" spacing="8">
-    <HBox spacing="10" alignment="CENTER_LEFT">
-      <VBox spacing="2">
-        <Label text="Pase de lista" styleClass="card-title"/>
-        <Label fx:id="listaAyuda" styleClass="muted" wrapText="true"/>
-      </VBox>
-      <Region HBox.hgrow="ALWAYS"/>
-      <TextField fx:id="filtro" promptText="Buscar persona, documento o empresa" prefWidth="260"
-                 accessibleText="Buscar en el pase de lista"/>
-      <CheckBox fx:id="soloPendientes" text="Solo por confirmar" minWidth="-Infinity"/>
-    </HBox>
-    <ListView fx:id="lista" VBox.vgrow="ALWAYS" styleClass="pase-lista"
-              accessibleText="Pase de lista: espacio para marcar a la persona seleccionada como a salvo"/>
-  </VBox>
 </VBox>

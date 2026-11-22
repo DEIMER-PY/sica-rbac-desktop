@@ -1349,3 +1349,22 @@
 .esquinas-suaves .acceso { -fx-background-radius: 8; -fx-border-radius: 8; }
 .esquinas-suaves .acceso-luz { -fx-background-radius: 8 0 0 8; }
 .esquinas-rectas .acceso, .esquinas-rectas .acceso-luz { -fx-background-radius: 0; -fx-border-radius: 0; }
+
+/* ---------- 20. Evacuación por edificio ------------------------------------ */
+.evac-edificios { -fx-padding: 2; }
+.evac-edificio {
+  -fx-background-color: -sica-hover; -fx-background-radius: 12; -fx-border-color: -color-border-default;
+  -fx-border-radius: 12; -fx-padding: 12 14; -fx-alignment: top-left; -fx-cursor: hand;
+}
+.evac-edificio:hover { -fx-border-color: -sica-acento-borde; }
+.evac-edificio:disabled { -fx-opacity: 0.55; }
+.evac-edificio.pendiente { -fx-border-color: -color-danger-emphasis; }
+.evac-edificio.pendiente .evac-edificio-estado { -fx-text-fill: -color-danger-fg; -fx-font-weight: bold; }
+.evac-edificio.despejado { -fx-border-color: -color-success-emphasis; }
+.evac-edificio.despejado .evac-edificio-estado { -fx-text-fill: -color-success-fg; -fx-font-weight: bold; }
+.evac-edificio.elegido { -fx-border-width: 2; -fx-background-color: -sica-acento-tinte; }
+.evac-edificio-estado { -fx-text-fill: -color-fg-muted; -fx-font-size: 0.9em; }
+.pase-grupo {
+  -fx-font-weight: bold; -fx-text-fill: -color-fg-muted; -fx-font-size: 0.9em; -fx-padding: 8 8 2 8;
+  -fx-border-color: transparent transparent -color-border-default transparent;
+}
