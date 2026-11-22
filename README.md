@@ -437,7 +437,7 @@ La pantalla de inicio de sesión tiene accesos rápidos a estas cuentas.
   - portal móvil: servidor HTTP real en un puerto libre, límite por IP, campo trampa y SSE.
 - **Arquitectura:** 7 reglas de ArchUnit (ver sección 4).
 - **Integración:** los 4 escenarios de ingreso de punta a punta contra MySQL 8 en un contenedor, más RBAC, bitácora
-  inmutable, eventos entre instancias y el alcance por empresa del historial (`-Pintegration`: 80 pruebas en total).
+  inmutable, eventos entre instancias y el alcance por empresa del historial (`-Pintegration`: 82 pruebas en total).
 - **CI:** GitHub Actions compila y prueba en Ubuntu, Windows y macOS, y ejecuta la integración en Ubuntu.
 
 ## 14. Flujo de trabajo Git
